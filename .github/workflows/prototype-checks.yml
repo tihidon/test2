@@ -1,0 +1,35 @@
+name: Prototype checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Check source format and module boundaries
+        run: node --experimental-vm-modules --test tests/structure.check.mjs
+      - name: Run game clock regressions
+        run: node --test
+      - name: Install Chromium for smoke tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/snail-test"
+          "$RUNNER_TEMP/snail-test/bin/python" -m pip install playwright==1.62.0
+          "$RUNNER_TEMP/snail-test/bin/python" -m playwright install --with-deps chromium
+      - name: Test the browser game
+        run: |
+          python3 -m http.server 3000 --bind 127.0.0.1 > "$RUNNER_TEMP/snail-server.log" 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --fail --retry 10 --retry-connrefused --silent http://127.0.0.1:3000/ >/dev/null
+          "$RUNNER_TEMP/snail-test/bin/python" tests/browser_smoke.py

@@ -377,3 +377,10 @@ Codex verified all 14 screens and both menu rows in Chromium at 320 and
 1200 px. Keyboard focus, rejected and valid breeding, hatching, habitat
 production, collection and reload passed. JavaScript syntax and both Node
 clock regression tests also passed.
+
+### GitHub Actions prototype checks
+
+Codex added checks for basic formatting, static module boundaries and
+cycles, the Node clock regressions, and a Chromium smoke test at 320 and
+1200 px. All checks passed locally. The workflow runs on pushes and pull
+requests to main.
