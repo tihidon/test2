@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snail City</title>
+  <link rel="stylesheet" href="./src/ui/style.css">
+  <link rel="stylesheet" href="./src/ui/island.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <!-- Shared balance and save status -->
+    <header>
+      <h1>Snail City</h1>
+      <p>Available <strong id="balance"></strong></p>
+      <p id="save-status" role="status"></p>
+    </header>
+    <!-- Main menu for switching game screens -->
+    <nav class="game-menu" aria-label="Main menu">
+      <button type="button" data-open-screen="island-screen" aria-controls="island-screen"
+              aria-current="page">Island</button>
+      <button type="button" data-open-screen="breeding-screen" aria-controls="breeding-screen">Breeding</button>
+      <button type="button" data-open-screen="habitat-screen" aria-controls="habitat-screen">Habitat</button>
+      <button type="button" data-open-screen="collection-screen" aria-controls="collection-screen">Collection</button>
+      <button type="button" data-open-screen="shop-screen" aria-controls="shop-screen">Shop</button>
+    </nav>
+    <!-- Home screen and interactive island locations -->
+    <section id="island-screen" class="island-screen" aria-labelledby="island-title" data-screen>
+      <h2 id="island-title" tabindex="-1" data-screen-title>Island</h2>
+      <div class="island-map">
+        <div class="island-land" aria-hidden="true"></div>
+        <nav class="island-locations" aria-label="Island locations">
+          <button class="island-location" type="button" data-open-screen="breeding-screen"
+                  aria-controls="breeding-screen">
+            <span class="island-icon island-icon--house" aria-hidden="true"></span>
+            Love House
+          </button>
+          <button class="island-location" type="button" data-open-screen="habitat-screen"
+                  aria-controls="habitat-screen">
+            <span class="island-icon island-icon--shell" aria-hidden="true"></span>
+            Habitat
+          </button>
+        </nav>
+      </div>
+    </section>
+    <!-- Breeding and incubator screen -->
+    <div id="breeding-screen" data-screen hidden>
+      <div class="screen-heading">
+        <h2 tabindex="-1" data-screen-title>Love House</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <div class="island">
+        <section id="breeding" aria-labelledby="breeding-title">
+          <h2 id="breeding-title">Breeding</h2>
+          <div class="parents">
+            <label>First parent <select name="first"></select></label>
+            <label>Second parent <select name="second"></select></label>
+          </div>
+          <p id="cost"></p>
+          <button id="breed" type="button">Start breeding</button>
+          <p id="status" role="status"></p>
+        </section>
+        <section aria-labelledby="incubator-title">
+          <h2 id="incubator-title" tabindex="-1">Incubator</h2>
+          <p id="incubator"></p>
+          <button id="hatch" type="button" hidden>Hatch egg</button>
+        </section>
+      </div>
+    </div>
+    <!-- Habitat and reservoir screen -->
+    <section id="habitat-screen" aria-labelledby="habitat-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="habitat-title" tabindex="-1" data-screen-title>Habitat</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <p id="habitat-resident"></p>
+      <dl class="habitat-stats">
+        <div>
+          <dt>Production</dt>
+          <dd id="habitat-rate"></dd>
+        </div>
+        <div>
+          <dt>Reservoir</dt>
+          <dd id="habitat-reserve"></dd>
+        </div>
+      </dl>
+      <button id="place-parko" type="button" hidden>Place Parko</button>
+      <button id="collect-sliz" type="button" hidden>Collect sliz</button>
+      <p id="habitat-status" role="status"></p>
+    </section>
+    <!-- Snail collection and hatch confirmation -->
+    <section id="collection-screen" aria-labelledby="collection-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="collection-title" tabindex="-1" data-screen-title>Collection</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <ul id="collection"></ul>
+      <p id="collection-status" role="status"></p>
+    </section>
+    <!-- Additional location screens opened from the main menu -->
+    <div id="facility-screens"></div>
+  </main>
+</body>
+</html>

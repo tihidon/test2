@@ -1,0 +1,120 @@
+/* Base colors and typography */
+:root {
+  font-family: system-ui, sans-serif;
+  color: #fff7de;
+  background: #14271f;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #3d5940, #14271f 65%);
+}
+
+/* Content width and header spacing */
+main {
+  max-width: 58rem;
+  margin: auto;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+
+header { margin-bottom: 2rem; }
+h1 { margin: 0; font: bold clamp(3rem, 9vw, 6rem)/1 Georgia, serif; }
+h2 { margin-top: 0; font: bold 1.65rem Georgia, serif; }
+
+/* Breeding and incubator layout */
+.island {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Shared panel styles */
+section {
+  background: #20372b;
+  border: 1px solid #729079;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+/* Parent controls, buttons and keyboard focus */
+.parents { display: grid; gap: .75rem; }
+label { display: grid; gap: .35rem; }
+
+button, select {
+  min-height: 44px;
+  border-radius: .5rem;
+  font: inherit;
+}
+
+select { padding-inline: .55rem; }
+button {
+  padding: .45rem 1rem;
+  border: 1px solid transparent;
+  color: #232218;
+  background: #f2ca85;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { color: #d7ddd2; background: #425448; cursor: default; }
+:focus-visible { outline: 3px solid #fff7de; outline-offset: 3px; }
+
+/* Collection badges and breeding status */
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
+#status { min-height: 1.5rem; color: #f2ca85; }
+
+/* Production, reservoir and habitat status */
+.habitat-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+}
+.habitat-stats dd { margin: .25rem 0 0; font-weight: bold; }
+#habitat-status:empty { display: none; }
+
+/* Screen heading and back-to-island control */
+.screen-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.screen-heading h2 { margin: 0; }
+
+/* Two-row main menu with horizontal scrolling on narrow screens */
+.game-menu {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(5.5rem, 1fr);
+  grid-template-rows: repeat(2, auto);
+  gap: .4rem;
+  margin-bottom: 1rem;
+  padding: .4rem;
+  overflow-x: auto;
+}
+
+.game-menu button {
+  padding: .35rem .4rem;
+  font-size: .875rem;
+  line-height: 1.2;
+}
+
+.game-menu button:not([aria-current]) {
+  background: #20372b;
+  border-color: #729079;
+  color: #fff7de;
+}

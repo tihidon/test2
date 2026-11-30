@@ -1,0 +1,103 @@
+/* Island map and shoreline */
+.island-screen { padding: clamp(.85rem, 3vw, 1.5rem); }
+
+.island-map {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(17rem, 49vw, 26rem);
+  overflow: hidden;
+  border-radius: .8rem;
+  background:
+    repeating-radial-gradient(ellipse at 45% 50%, transparent 0 28px, #c2efe31a 29px 30px),
+    radial-gradient(ellipse at center, #438e83, #215264 80%);
+}
+
+.island-land {
+  position: absolute;
+  z-index: -1;
+  inset: 13% 6%;
+  border: clamp(.4rem, 2vw, 1rem) solid #dbba77;
+  border-radius: 49% 42% 46% 39% / 45% 51% 43% 52%;
+  background:
+    radial-gradient(ellipse at 14% 27%, #a4bd70 0 6%, transparent 7%),
+    radial-gradient(ellipse at 83% 67%, #477254 0 10%, transparent 11%),
+    radial-gradient(ellipse at 75% 23%, #759b60 0 12%, transparent 13%),
+    linear-gradient(155deg, #728f4b, #346b4c);
+  box-shadow: 0 .5rem 0 #977957, 0 1rem 1.25rem #142f3b70;
+}
+
+/* Island locations accessible by touch and keyboard */
+.island-locations {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(.5rem, 8vw, 5rem);
+  padding-inline: .35rem;
+}
+
+.island-location {
+  display: grid;
+  justify-items: center;
+  gap: .6rem;
+  padding: .75rem .6rem;
+  background: #20372b;
+  color: #fff7de;
+  border-color: #e8c982;
+}
+
+.island-location:hover { background: #2c4a38; }
+
+/* House and snail shell silhouettes */
+.island-icon {
+  display: block;
+  position: relative;
+  width: 2.8rem;
+  height: 2.3rem;
+}
+
+.island-icon--house {
+  margin-top: .35rem;
+  border-radius: .25rem;
+  background: linear-gradient(90deg, #d7a36d, #ad7454);
+  box-shadow: 0 .2rem #805442;
+}
+
+.island-icon--house::before {
+  content: '';
+  position: absolute;
+  inset: -.6rem -.22rem auto;
+  height: 1.35rem;
+  background: #e6957a;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.island-icon--house::after {
+  content: '';
+  position: absolute;
+  inset: auto 36% 0;
+  height: .95rem;
+  border-radius: 50% 50% 0 0;
+  background: #604536;
+}
+
+.island-icon--shell {
+  border-radius: 55% 50% 43% 44%;
+  background: repeating-radial-gradient(ellipse at 52% 56%, #efc67c 0 .19rem, #b87348 .21rem .34rem);
+  box-shadow: 0 .2rem #805442;
+}
+
+/* Path connecting locations on the island */
+.island-land::after {
+  content: '';
+  position: absolute;
+  inset: 48% 19% auto;
+  height: .55rem;
+  border-radius: 50%;
+  background: #d7bd83;
+  transform: rotate(18deg);
+}
+
+.island-location:first-child { transform: translateY(-1.1rem); }
+.island-location:last-child { transform: translateY(1.1rem); }
