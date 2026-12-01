@@ -578,3 +578,7 @@ GitHub Actions reported a browser-step failure for a4d433e while the local
 suite passed. Codex paused the Playwright clock between explicit advances
 to remove wall-clock drift from assertions and added a workflow summary
 for future failures. Local Chromium, Node and structure checks passed.
+
+GitHub reproduced horizontal overflow in the Shop at increased text size.
+Codex constrained the offer cards and allowed long purchase labels to wrap
+within the button. The existing all-screen browser regression verifies it.
