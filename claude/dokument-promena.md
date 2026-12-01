@@ -773,3 +773,9 @@ player level cap separately from farm access.
 Evidence for the existing prototype: 16 Node tests, both structure
 checks, git diff --check and the full Chromium suite passed. Farm
 harvest and feeding are specification-only and have no runtime tests.
+
+### Standalone gameplay rules
+
+Added a local gameplay rulebook covering the economy, breeding, egg care,
+races, arena, exhibitions, expeditions, events and the differences between
+source rules and prototype behavior. Indexed it from the local docs.
