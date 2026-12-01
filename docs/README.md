@@ -452,3 +452,12 @@ Sources: https://developers.cloudflare.com/workers/static-assets/routing/advance
 
 [Istorijska ekonomija beta v153](istorija/EKONOMIJA-V153.md) čuva pregled
 valuta, izvora, potrošnje i limita iz novembra 2026.
+
+[Katalog vrsta jaja iz test1](VRSTE-JAJA-TEST1.md) navodi cene, nivoe,
+trajanja i osnovni XP iz referentnog commita.
+
+[Katalog zgrada i staništa iz test1](ZGRADE-I-STANISTA-TEST1.md) navodi
+nivoe, cene, kapacitete, nadogradnje, polja i osnovni rezervoar.
+
+[XP i napredovanje iz test1](XP-I-NIVOI-TEST1.md) čuva formulu nivoa,
+uslove za otključavanje viših nivoa i pravila za glavne izvore XP-a.

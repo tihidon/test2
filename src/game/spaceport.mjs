@@ -1,4 +1,4 @@
-import { fragmentCount } from './crater.mjs';
+import { changeBalances } from './wallet.mjs';
 
 // Solar Core duration and fragment payout from test1.
 export const solarCore = Object.freeze({ durationMs: 86_400_000, fragments: 3, weeklyClaims: 2 });
@@ -35,9 +35,8 @@ export function claimExpedition(game, now) {
   if (claims >= solarCore.weeklyClaims) throw new Error('The weekly fragment limit has been reached.');
 
   return {
-    ...game,
+    ...changeBalances(game, { cosmicFragments: solarCore.fragments }),
     expedition: null,
-    cosmicFragments: fragmentCount(game) + solarCore.fragments,
     spaceportClaims: { week: Math.floor(now / weekMs), count: claims + 1 },
   };
 }
@@ -46,8 +45,6 @@ export function claimExpedition(game, now) {
 export function isValidSpaceProgress(game) {
   const { cosmicFragments, craterEgg, expedition, spaceportClaims } = game;
   const hasDeadline = entry => Number.isSafeInteger(entry?.readyAt) && entry.readyAt > 0;
-  if (cosmicFragments !== undefined
-    && (!Number.isSafeInteger(cosmicFragments) || cosmicFragments < 0)) return false;
   if (craterEgg != null && !hasDeadline(craterEgg)) return false;
   if (expedition != null && (!hasDeadline(expedition) || !Number.isInteger(expedition.entrant)
     || expedition.entrant < 0 || expedition.entrant >= game.collection.length)) return false;

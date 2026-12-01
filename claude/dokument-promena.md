@@ -586,3 +586,63 @@ within the button. The existing all-screen browser regression verifies it.
 After the Shop fix, GitHub's bundled Chromium exposed the same overflow
 in Cosmic Crater. The shared panel and button styles now wrap long labels
 for every screen. Browser failures report the affected screen and elements.
+
+### Snail Show practice exhibition
+
+Codex activated the existing Snail Show destination with entrant selection,
+catalog beauty scores and a saved last entry. This is practice only, with
+no opponents, entry fee or rewards. Save format 9 keeps older saves usable.
+Eight Node tests, format and module structure checks, and Chromium at all
+three viewport sizes passed, including score preview, invalid entry and reload.
+
+### test1 gameplay reference
+
+Codex documented the owner's instruction to use the confirmed test1
+source for gameplay rules, proportions and economy in test2 while
+preserving explicitly approved prototype values. Existing game code
+and save formats were unchanged. The policy and its local links were checked.
+
+### test1 local exhibition rules in test2
+
+Codex implemented local exhibition scoring, three NPC scores, placement,
+rewards, and the three-entry daily rule with test2 modules. Save format
+10 keeps practice records readable and persists new results and rewards.
+The prototype uses the level 22 bracket and base catalog beauty. Progression,
+weather bonuses and Cosmic Show are pending. Eight Node tests, format and
+structure checks, and all three Chromium viewport runs passed.
+
+### Shared wallet
+
+Codex added one wallet authority for sliz, diamonds, stardust, cosmic
+stones, fragments, and both time-token denominations. Existing shop,
+breeding, collection, exhibition, expedition, crater, and token changes
+now use atomic wallet updates. The header displays secondary balances in
+a Wallet disclosure. Save format is unchanged. Nine Node tests, structure
+checks and all Chromium viewports passed, including rejected transactions,
+restored balances, token splitting and fragment collection.
+
+### Egg catalog reference
+
+Codex recorded all nine egg tiers, unlock levels, prices, base incubation
+ranges and base XP from test1 commit 207412f. The reference was linked from
+the docs index. No shop or game behavior was changed.
+
+### Construction and habitat reference
+
+Codex recorded the test1 construction, habitat upgrade, capacity, wheat
+field and reservoir rules from commit 207412f and linked the reference
+from the documentation index. No game behavior was changed.
+
+### XP and progression reference
+
+Codex recorded the source level thresholds, species discovery gates and
+verified XP rules from test1 commit 207412f. Checked representative
+thresholds and linked the reference from the docs index. Runtime unchanged.
+
+### UI baseline verification
+
+Codex verified the first-screen baseline with the local exhibition, wallet
+and reference catalogs. Nine Node tests, format and module checks, and the
+complete Chromium suite in both phone orientations and on desktop passed.
+The browser checks ran against a static directory containing only
+index.html and src, the same files included in the distribution ZIP.

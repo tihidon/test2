@@ -19,6 +19,13 @@ def check_game(browser, origin, width, height, mobile):
     install_test_clock(page)
     assert page.goto(origin).ok
 
+    # The common wallet is reachable and closes without changing the screen.
+    wallet = page.locator("#wallet")
+    wallet.locator("summary").press("Enter")
+    expect(wallet.get_by_role("listitem").filter(has_text="Whole time tokens: 1")).to_be_visible()
+    expect(wallet.get_by_role("listitem").filter(has_text="Diamonds: 0")).to_be_visible()
+    wallet.locator("summary").press("Enter")
+
     menu = page.get_by_role("navigation", name="Main menu")
     buttons = menu.get_by_role("button")
     expect(buttons).to_have_count(14)
@@ -214,6 +221,22 @@ def check_game(browser, origin, width, height, mobile):
     expect(duel_entrant).to_be_enabled()
     expect(page.locator("#arena-title")).to_be_focused()
     expect(balance).to_have_text(before_training)
+    # A local exhibition records placement and XP without changing sliz.
+    exhibition = menu.get_by_role("button", name="Snail Show")
+    exhibition.click()
+    enter = page.get_by_role("button", name="Enter exhibition")
+    enter.press("Enter")
+    expect(page.locator("#show-status")).to_have_text("Choose a snail from your collection.")
+    page.get_by_label("Show snail").select_option(label="Twig-Tail")
+    expect(page.locator("#show-preview")).to_have_text("Base beauty: 5")
+    enter.press("Enter")
+    expect(page.locator("#show-result")).to_have_text("Last entry: Twig-Tail · Score: 5 · Place: 4/4")
+    expect(page.locator("#show-rewards")).to_have_text("Reward: 0 diamonds · 0 stardust · 3 XP")
+    page.reload()
+    exhibition.click()
+    expect(page.locator("#show-result")).to_have_text("Last entry: Twig-Tail · Score: 5 · Place: 4/4")
+    expect(page.locator("#show-rewards")).to_have_text("Reward: 0 diamonds · 0 stardust · 3 XP")
+    expect(balance).to_have_text(before_training)
     assert not errors, errors
     page.close()
 
@@ -286,6 +309,9 @@ def check_shop_tokens(browser, origin):
         if token == "half":
             page.get_by_role("button", name="Split whole token").tap()
             expect(page.locator("#time-token-inventory")).to_have_text("Whole tokens: 0 · Half tokens: 2")
+            page.locator("#wallet summary").press("Enter")
+            expect(page.locator("#wallet-balances")).to_contain_text("Half time tokens: 2")
+            page.locator("#wallet summary").press("Enter")
         page.get_by_role("button", name="Open incubator").tap()
         shortcut = page.get_by_role("button", name=f"Use {token} token")
         shortcut.tap()
@@ -369,6 +395,9 @@ def check_spaceport_crater(browser, origin):
     page.clock.fast_forward(86_400_100)
     page.get_by_role("button", name="Claim fragments").press("Enter")
     expect(page.locator("#spaceport-status")).to_have_text("Collected 3 cosmic fragments.")
+    page.locator("#wallet summary").press("Enter")
+    expect(page.locator("#wallet-balances")).to_contain_text("Cosmic fragments: 70")
+    page.locator("#wallet summary").press("Enter")
     expect(page.get_by_role("button", name="Claim fragments")).to_be_hidden()
 
     menu.get_by_role("button", name="Shop").tap()

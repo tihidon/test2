@@ -1,3 +1,5 @@
+import { changeBalances, currencyBalance } from './wallet.mjs';
+
 // Initial fragment cost and minimum Cosmic Fall incubation time from test1.
 export const cosmicEgg = Object.freeze({
   price: 70,
@@ -6,17 +8,15 @@ export const cosmicEgg = Object.freeze({
 });
 
 export function fragmentCount(game) {
-  return game.cosmicFragments ?? 0;
+  return currencyBalance(game, 'cosmicFragments');
 }
 
 // Spend fragments on the crater's own slot, independent of regular incubation.
 export function placeCosmicEgg(game, now) {
   if (game.craterEgg) throw new Error('The crater already holds an egg.');
-  if (fragmentCount(game) < cosmicEgg.price) throw new Error('Not enough cosmic fragments.');
 
   return {
-    ...game,
-    cosmicFragments: fragmentCount(game) - cosmicEgg.price,
+    ...changeBalances(game, { cosmicFragments: -cosmicEgg.price }),
     craterEgg: { readyAt: now + cosmicEgg.incubationMs },
   };
 }

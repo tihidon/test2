@@ -9,7 +9,7 @@ const islandObjects = [
   { id: 'timebreaker', name: 'Time Breaker' },
   { id: 'crater', name: 'Cosmic Crater' },
   { id: 'expeditions', name: 'Spaceport' },
-  { id: 'pageant', name: 'Snail Show', description: 'A venue for snail shows.' },
+  { id: 'pageant', name: 'Snail Show' },
   { id: 'wheat', name: 'Wheat Field', description: 'Grow and harvest wheat here.' },
   { id: 'mine', name: 'Mine', description: 'A cave and island landmark.' },
   { id: 'fountain', name: 'Fountain and Waterfall', description: 'A decorative landmark by the shore.' },

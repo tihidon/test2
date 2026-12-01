@@ -18,7 +18,7 @@ Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/st
 1. **Jedan vlasnik svakog poslovnog pravila.** Cena recepta dolazi iz domena i služi i prikazu i naplati. Stopa proizvodnje i kapacitet dolaze iz modula staništa. Promena formule se radi kod njenog vlasnika, uz proveru prikaza i izvršenja.
 2. **Radnja ide od prikaza kroz aplikaciju do domena.** Kontrola šalje nameru, aplikacija poziva domensku funkciju sa trenutnim stanjem i vremenom, domen validira i vraća novo stanje. Tek potom aplikacija pokušava čuvanje i osvežava prikaz. Odbijena radnja zadržava saldo, jaje i zbirku.
 3. **Vreme je ulaz u obračun.** Rok jajeta i početak intervala proizvodnje su apsolutne vremenske oznake. Tajmeri osvežavaju prikaz. [Sat igre](../src/game/clock.mjs) koristi monotono vreme dok je stranica otvorena. Pri osvežavanju nastavlja od kasnijeg od sistemskog vremena i poslednje sačuvane tačke. Domen računa proizvodnju prema proteklom vremenu i čuva ostatak ispod jednog sliza pri prikupljanju. Pri promenama vremena proveri osvežavanje, povratak iz pozadine i pomeranje sistemskog sata.
-4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–8. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
+4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–10. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
 5. **Očuvaj pristupačnost pri promeni prikaza.** Koristi postojeće semantičke kontrole, vidljiv fokus i tekstualna stanja. Uzgoj pokreće dugme direktno, što omogućava rad u ugrađenom pregledu koji blokira obrasce. Posle uzgoja fokus ide na inkubator, a posle izleganja na zbirku.
 6. **Proveri izmenu kroz normalan ulaz igre.** Iz korena pokreni `python3 -m http.server 8000`. Proveri sintaksu izmenjenih modula i izvrši odgovarajući pozitivan i negativan slučaj. Za promene uzgoja, staništa ili čuvanja ponovi povezani tok od roditelja do Parka, prikupljanje i osvežavanje. Za promene prikaza proveri tastaturu i uski ekran.
 
@@ -230,3 +230,74 @@ unutar panela. Status učesnika koristi istu oznaku iz zajedničkog izbora
 puževa kao padajuća lista, uključujući broj kod istog imena. Dok Spaceport
 miruje sa iskorišćenim preuzimanjima, zajednički tajmer zakazuje osvežavanje
 na granici sledeće sedmice. Ova tri slučaja pokriva Chromium regresija.
+
+## Organizacija stilova
+
+[style.css](../src/ui/style.css) je ulaz za zajedničke stilove, uključujući
+tipografiju, panele, meni, kontrole, fokus i opšta pravila rasporeda.
+[island.css](../src/ui/island.css) je vlasnik izgleda mape i lokacija.
+Kada drugi ekran dobije veću samostalnu celinu, drži njene stilove u
+jasno imenovanom CSS fajlu unutar `src/ui/`. Veza sa HTML-om i redosled
+učitavanja treba da budu vidljivi u `index.html`.
+
+Pre novog pravila pronađi postojeći selektor koji je vlasnik ponašanja.
+Ako više ekrana deli isto ponašanje, izmeni zajedničko pravilo na jednom
+mestu. Posebne stilove ograniči na ekran kome pripadaju. Kratki komentari
+na engleskom označavaju glavne celine. Kriterijum za podelu je da se
+odgovornost lako nađe i izmeni. Sačuvaj čitljivo uvlačenje i razmake.
+Posle premeštanja stilova proveri oba položaja telefona i uvećan tekst.
+
+## Snail Show
+
+[game/show.mjs](../src/game/show.mjs) implementira pravila lokalne izložbe
+iz test1: osnovnu lepotu, bonus zvezdanog traga, varijaciju ocene, tri
+protivnika, plasman, tabelu nagrada i tri prijave po danu igre. Prototip
+koristi referentni razred nivoa 22 i osnovnu lepotu iz kataloga. Aurora,
+poliranje, napredovanje po nivoima i Cosmic Show još nisu povezani.
+Trenutne osnovne ocene puževa su ispod ocena protivnika u tom razredu.
+
+[ui/show.mjs](../src/ui/show.mjs) prikazuje osnovnu lepotu, plasman i nagradu.
+Zapis verzije 10 čuva poslednji rezultat i dnevni broj prijava. Stariji
+probni unos ostaje vidljiv kao probni unos. Dijamanti, prašina i XP se
+beleže u stanju, a trošenje i otključavanje pripadaju budućim sistemima.
+
+## Prenos pravila iz test1
+
+`tihidon/test1` je referenca pri prenosu pravila igre, proporcija i
+ekonomije u `test2`. Za svaku funkciju potvrdi commit i pronađi vlasnika
+pravila u kodu ili katalogu. Beleži izvor i proveri formulu, uslove,
+rokove, cene, nagrade i limite koji utiču na preneti tok. Kad se prenosi
+raspored ili merilo, proveri proporcije u odnosu na mapu i dodirne površine
+u obe orijentacije. Primer ranije korišćenog izvora je [test1 commit
+207412f](https://github.com/tihidon/test1/tree/207412f8c5edfe691e2723ea44d416d2b8c4d7f6).
+
+Pravila se implementiraju u postojećim modulima test2 za prikaz, pravila
+igre i čuvanje. Test1 služi kao specifikacija ponašanja, a funkcije i UI
+se pišu za arhitekturu test2. Izričito odobrene vrednosti za `test2` imaju prednost. To
+obuhvata Parkovih **15 sliz/s** i skraćenje inkubacije od **10 s** za pola
+tokena i **30 s** za ceo token. Ako preneto pravilo zavisi od sistema koji
+još nismo uveli, zabeleži zavisnost i jasno označi privremeno ponašanje
+prototipa. Novu vrednost ili odstupanje od reference usaglasi sa vlasnikom.
+
+[Ekonomija v153](istorija/EKONOMIJA-V153.md) služi za istorijsko poređenje.
+Pri izmeni postojećeg obračuna proveri uticaj na stare zapise i dodaj
+proveru uspešne radnje, odbijanja i ponašanja posle osvežavanja.
+
+## Valute i transakcije
+
+[game/wallet.mjs](../src/game/wallet.mjs) je vlasnik salda sliza,
+dijamanata, zvezdane prašine, kosmičkog kamenja, fragmenata i vremenskih
+tokena. Modul prima cele promene i vraća novo stanje tek nakon provere.
+Nedovoljan saldo, negativan rezultat ili vrednost van bezbednog opsega
+odbijaju radnju. XP je napredak i vodi se zasebno.
+
+Modul koji poseduje radnju koristi promenu salda i povezani rezultat u
+istom sledećem stanju. Na primer, naplata i jaje nastaju u jednom koraku,
+dok preuzimanje fragmenata zajedno upisuje nagradu i zatvara ekspediciju.
+Aplikacija pokušava jedan upis tog stanja. Ako skladište odbije upis, igra
+prikaže upozorenje, a nastavak u memoriji važi do osvežavanja.
+
+[ui/wallet.mjs](../src/ui/wallet.mjs) prikazuje saldo iz zajedničkog modula.
+Postojeći format zapisa i vrednosti ostaju podržani. Kosmičko kamenje za
+sada ima saldo, dok izvori i potrošnja još nisu implementirani. Za naloge
+sa deljenim napretkom server mora da potvrđuje transakcije.

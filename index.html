@@ -15,6 +15,11 @@
       <h1>Snail City</h1>
       <p>Available <strong id="balance"></strong></p>
       <p id="save-status" role="status"></p>
+      <!-- Shared inventory for currencies used across screens -->
+      <details id="wallet">
+        <summary>Wallet</summary>
+        <ul id="wallet-balances" aria-label="Currency balances"></ul>
+      </details>
     </header>
     <!-- Main menu for switching game screens -->
     <nav class="game-menu" aria-label="Main menu">
@@ -192,6 +197,22 @@
       <button id="launch-expedition" type="button">Launch expedition</button>
       <button id="claim-expedition" type="button" hidden>Claim fragments</button>
       <p id="spaceport-status" role="status"></p>
+    </section>
+    <!-- Local exhibition entrant, beauty score and saved placement -->
+    <section id="pageant-screen" aria-labelledby="pageant-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="pageant-title" tabindex="-1" data-screen-title>Snail Show</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <p>Local exhibition · Up to 3 entries per game day</p>
+      <label>Show snail <select id="show-entrant"></select></label>
+      <p id="show-preview"></p>
+      <button id="enter-show" type="button">Enter exhibition</button>
+      <p id="show-result" role="status"></p>
+      <p id="show-rewards"></p>
+      <p id="show-status" role="status"></p>
     </section>
     <!-- Additional location screens opened from the main menu -->
     <div id="facility-screens"></div>

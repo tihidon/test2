@@ -1,4 +1,5 @@
 import { recipe } from './game.mjs';
+import { changeBalances } from './wallet.mjs';
 
 // Parko's production rate in sliz per second.
 export const productionRate = 15;
@@ -33,8 +34,7 @@ export function collectSliz(game, now) {
   if (amount === 0) throw new Error('There is no whole sliz to collect yet.');
 
   return {
-    ...game,
-    sliz: game.sliz + amount,
+    ...changeBalances(game, { sliz: amount }),
     habitat: {
       lastAt: Math.max(now, game.habitat.lastAt),
       reserveUnits: reserveUnitsAt(game.habitat, now) - amount * unitsPerSliz,

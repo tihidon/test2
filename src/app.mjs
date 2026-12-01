@@ -4,6 +4,7 @@ import { createGameClock } from './game/clock.mjs';
 import { hatchCosmicEgg, placeCosmicEgg } from './game/crater.mjs';
 import { collectSliz, placeParko } from './game/habitat.mjs';
 import { startTraining } from './game/race.mjs';
+import { enterShow } from './game/show.mjs';
 import {
   claimExpedition, launchExpedition, nextFragmentWeekAt, solarCore, weeklyFragmentClaims,
 } from './game/spaceport.mjs';
@@ -16,11 +17,13 @@ import { mountIslandObjects } from './ui/island-objects.mjs';
 import { createHabitatView } from './ui/habitat.mjs';
 import { createRaceView } from './ui/race.mjs';
 import { createTimeBreakerView } from './ui/timebreaker.mjs';
+import { createShowView } from './ui/show.mjs';
 import { createShopView } from './ui/shop.mjs';
 import { createSpaceView } from './ui/space.mjs';
+import { createWalletView } from './ui/wallet.mjs';
 import { bindScreenNavigation } from './ui/navigation.mjs';
 
-const balance = document.querySelector('#balance');
+const renderWallet = createWalletView();
 const collection = createCollectionView();
 const main = document.querySelector('main');
 mountIslandObjects(main);
@@ -44,6 +47,8 @@ const space = createSpaceView({
   onClaim: () => applySpaceAction(claimExpedition, space.showSpaceportStatus,
     `Collected ${solarCore.fragments} cosmic fragments.`, space.focusSpaceport),
 });
+
+const show = createShowView({ onEnter: enterExhibition });
 
 let storage;
 let spaceTimer;
@@ -90,7 +95,7 @@ function updateGame(next) {
 
 // Refresh the balance, collection and game screens.
 function renderGame() {
-  balance.textContent = `${game.sliz} sliz`;
+  renderWallet(game);
   collection.render(game.collection);
   const now = gameNow();
   breeding.render(game, now);
@@ -100,6 +105,7 @@ function renderGame() {
   arena.render(game);
   timeBreaker.render(game.timeTokens);
   space.render(game, now);
+  show.render(game);
 }
 
 // Start breeding and move focus to the incubator.
@@ -143,6 +149,7 @@ function splitToken() {
     timeBreaker.showSplitStatus(error.message);
     return;
   }
+  renderWallet(game);
   timeBreaker.render(game.timeTokens);
   timeBreaker.showSplitStatus('One whole token was split into two halves.');
 }
@@ -159,6 +166,7 @@ function applyToken(type) {
   }
 
   const reduced = Math.ceil((previousDeadline - game.egg.readyAt) / 1000);
+  renderWallet(game);
   timeBreaker.render(game.timeTokens);
   scheduleIncubator();
   timeBreaker.showUseStatus(`Incubation shortened by ${reduced} s.`);
@@ -242,6 +250,19 @@ function scheduleSpace() {
   } else if (weeklyFragmentClaims(game, now) > 0) {
     spaceTimer = setTimeout(scheduleSpace, nextFragmentWeekAt(now) - now);
   }
+}
+
+// Submit the local exhibition entry and persist its rewards.
+function enterExhibition(entrant) {
+  try {
+    updateGame(enterShow(game, entrant, gameNow()));
+  } catch (error) {
+    show.showStatus(error.message);
+    return;
+  }
+  show.showStatus('');
+  renderWallet(game);
+  show.render(game);
 }
 
 // Open a training duel and save the selected participant.

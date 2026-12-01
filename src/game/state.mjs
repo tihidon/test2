@@ -3,8 +3,9 @@ import { cosmicEgg } from './crater.mjs';
 import { getShopEgg, hybridOffspring, recipe, shopEggs } from './game.mjs';
 import { isValidHabitat } from './habitat.mjs';
 import { isValidRace } from './race.mjs';
+import { isValidShow } from './show.mjs';
 import { isValidSpaceProgress } from './spaceport.mjs';
-import { isValidTimeTokens } from './timebreaker.mjs';
+import { isValidWallet } from './wallet.mjs';
 
 // Recognize the legacy recipe egg and the two newer egg sources.
 function isValidEgg(egg) {
@@ -16,14 +17,15 @@ function isValidEgg(egg) {
 
 // Validate the saved collection, egg, habitat and balance together.
 export function isValidGame(game) {
-  if (!game || !Array.isArray(game.collection) || !isValidTimeTokens(game.timeTokens)) return false;
-  if (!Number.isSafeInteger(game.sliz) || game.sliz < 0) return false;
+  if (!game || !Array.isArray(game.collection) || !isValidWallet(game)) return false;
   if (game.clockAt !== undefined
     && (!Number.isSafeInteger(game.clockAt) || game.clockAt <= 0)) return false;
 
   if (!isValidSpaceProgress(game)) return false;
   if (game.duel !== undefined && !isValidDuel(game.duel, game.collection)) return false;
   if (game.race !== undefined && !isValidRace(game.race, game.collection)) return false;
+  if (!isValidShow(game)) return false;
+  if (game.xp !== undefined && (!Number.isSafeInteger(game.xp) || game.xp < 0)) return false;
 
   const [first, second, ...hatched] = game.collection;
   if (first !== recipe.parents[0] || second !== recipe.parents[1]) return false;

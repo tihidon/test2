@@ -1,4 +1,5 @@
 import { startingTimeTokens } from './timebreaker.mjs';
+import { changeBalances } from './wallet.mjs';
 
 // Recipe 104 from the test1 catalog. Love House starts unlocked in this prototype.
 export const recipe = Object.freeze({
@@ -41,7 +42,6 @@ export function breed(state, first, second, now) {
     || !state.collection[first] || !state.collection[second]) {
     throw new Error('Choose two different snails from your collection.');
   }
-  if (state.sliz < recipe.price) throw new Error('Not enough sliz.');
 
   const matchedRecipe = recipe.parents.every(parent =>
     [state.collection[first], state.collection[second]].includes(parent));
@@ -50,7 +50,7 @@ export function breed(state, first, second, now) {
     ? { readyAt: now + recipe.incubationMs }
     : { source: 'hybrid', offspring, readyAt: now + hybridIncubationMs };
 
-  return { ...state, sliz: state.sliz - recipe.price, egg };
+  return { ...changeBalances(state, { sliz: -recipe.price }), egg };
 }
 
 // Check availability before charging for the shop egg and filling the incubator.
@@ -59,11 +59,9 @@ export function buyEgg(state, now, offerId = 'basic') {
   if (!offer) throw new Error('Choose an available egg.');
   if (state.egg) throw new Error('The incubator is occupied.');
   if (!state.habitat) throw new Error('Place Parko in the habitat to unlock this egg.');
-  if (state.sliz < offer.price) throw new Error('Not enough sliz.');
 
   return {
-    ...state,
-    sliz: state.sliz - offer.price,
+    ...changeBalances(state, { sliz: -offer.price }),
     egg: { source: 'shop', offerId, readyAt: now + offer.incubationMs },
   };
 }
