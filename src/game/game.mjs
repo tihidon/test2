@@ -1,3 +1,5 @@
+import { shopEggs } from './egg-catalog.mjs';
+import { gainXp, hatchXp } from './progression.mjs';
 import { startingTimeTokens } from './timebreaker.mjs';
 import { changeBalances } from './wallet.mjs';
 
@@ -9,11 +11,7 @@ export const recipe = Object.freeze({
   incubationMs: 5000,
 });
 
-// Prices and minimum incubation times for the first two egg tiers in test1.
-export const shopEggs = Object.freeze({
-  basic: Object.freeze({ name: 'Basic Egg', offspring: 'Twig-Tail', price: 100, incubationMs: 30_000 }),
-  standard: Object.freeze({ name: 'Standard Egg', offspring: 'Spark-Shell', price: 500, incubationMs: 60_000 }),
-});
+export { shopEggs };
 
 // Older purchased eggs were always Basic and did not record an offer ID.
 export function getShopEgg(offerId = 'basic') {
@@ -23,6 +21,8 @@ export function getShopEgg(offerId = 'basic') {
 // Starting balance and collection.
 export function newGame() {
   return {
+    level: 1,
+    xp: 0,
     sliz: recipe.price,
     egg: null,
     collection: [...recipe.parents],
@@ -53,12 +53,21 @@ export function breed(state, first, second, now) {
   return { ...changeBalances(state, { sliz: -recipe.price }), egg };
 }
 
+// Share purchase restrictions between the domain and the offer cards.
+export function eggPurchaseBlock(state, offer) {
+  if ((state.level ?? 1) < offer.unlockLevel) return `Requires player Level ${offer.unlockLevel}.`;
+  if (state.egg) return 'The incubator is occupied.';
+  if (!state.habitat) return 'Place Parko in the habitat to unlock this egg.';
+  if (state.sliz < offer.price) return 'Not enough sliz.';
+  return '';
+}
+
 // Check availability before charging for the shop egg and filling the incubator.
 export function buyEgg(state, now, offerId = 'basic') {
   const offer = getShopEgg(offerId);
   if (!offer) throw new Error('Choose an available egg.');
-  if (state.egg) throw new Error('The incubator is occupied.');
-  if (!state.habitat) throw new Error('Place Parko in the habitat to unlock this egg.');
+  const reason = eggPurchaseBlock(state, offer);
+  if (reason) throw new Error(reason);
 
   return {
     ...changeBalances(state, { sliz: -offer.price }),
@@ -81,5 +90,7 @@ export function hatch(state, now) {
 
   const offspring = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).offspring
     : state.egg.offspring ?? recipe.offspring;
-  return { ...state, egg: null, collection: [...state.collection, offspring] };
+  const tier = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).tier : 1;
+  const award = hatchXp(tier, state.level ?? 1, state.egg.source === 'hybrid');
+  return gainXp({ ...state, egg: null, collection: [...state.collection, offspring] }, award);
 }

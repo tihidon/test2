@@ -2,7 +2,9 @@ import { arenaOutcome, playDuelTurn, startDuel } from './game/arena.mjs';
 import { breed, buyEgg, eggIncubationMs, hatch, newGame } from './game/game.mjs';
 import { createGameClock } from './game/clock.mjs';
 import { hatchCosmicEgg, placeCosmicEgg } from './game/crater.mjs';
-import { collectSliz, placeParko } from './game/habitat.mjs';
+import {
+  buildSecondHabitat, collectSliz, placeHabitatResident, placeParko, upgradeFirstHabitat,
+} from './game/habitat.mjs';
 import { startTraining } from './game/race.mjs';
 import { enterShow } from './game/show.mjs';
 import {
@@ -15,6 +17,7 @@ import { createBreedingView } from './ui/breeding.mjs';
 import { createCollectionView } from './ui/collection.mjs';
 import { mountIslandObjects } from './ui/island-objects.mjs';
 import { createHabitatView } from './ui/habitat.mjs';
+import { createProgressionView } from './ui/progression.mjs';
 import { createRaceView } from './ui/race.mjs';
 import { createTimeBreakerView } from './ui/timebreaker.mjs';
 import { createShowView } from './ui/show.mjs';
@@ -23,16 +26,27 @@ import { createSpaceView } from './ui/space.mjs';
 import { createWalletView } from './ui/wallet.mjs';
 import { bindScreenNavigation } from './ui/navigation.mjs';
 
+// Create the shared views before wiring player actions.
 const renderWallet = createWalletView();
+const renderProgression = createProgressionView();
 const collection = createCollectionView();
 const main = document.querySelector('main');
 mountIslandObjects(main);
-const openScreen = bindScreenNavigation(main);
 const saveStatus = document.querySelector('#save-status');
 const breeding = createBreedingView({ onBreed: startBreeding, onHatch: hatchEgg });
-const habitat = createHabitatView({ onPlace: placeResident, onCollect: collectProduction });
+const habitat = createHabitatView({
+  onPlace: placeResident,
+  onCollect: collectProduction,
+  onBuild: () => applyHabitatAction(buildSecondHabitat, 'Habitat 2 built.'),
+  onUpgrade: () => applyHabitatAction(upgradeFirstHabitat, 'Habitat 1 upgraded.'),
+  onPlaceResident: slot => applyHabitatAction(
+    (state, now) => placeHabitatResident(state, now, slot), `Parko moved into Habitat ${slot}.`,
+  ),
+});
 
 const shop = createShopView({ onBuy: purchaseEgg });
+// Register navigation after the shop adds its Cosmic Crater shortcut.
+const openScreen = bindScreenNavigation(main);
 const race = createRaceView({ onStart: startRace });
 
 const arena = createArenaView({ onStart: startArena, onTurn: playArenaTurn });
@@ -96,6 +110,7 @@ function updateGame(next) {
 // Refresh the balance, collection and game screens.
 function renderGame() {
   renderWallet(game);
+  renderProgression(game);
   collection.render(game.collection);
   const now = gameNow();
   breeding.render(game, now);
@@ -206,6 +221,20 @@ function placeResident() {
   startReservoirUpdates();
 }
 
+// Apply habitat construction or placement through the existing save path.
+function applyHabitatAction(action, message) {
+  try {
+    updateGame(action(game, gameNow()));
+  } catch (error) {
+    habitat.showStatus(error.message);
+    return;
+  }
+
+  renderGame();
+  habitat.focusTitle();
+  habitat.showStatus(message);
+}
+
 // Collect sliz and show how much was added to the balance.
 function collectProduction() {
   const previousBalance = game.sliz;
@@ -262,6 +291,7 @@ function enterExhibition(entrant) {
   }
   show.showStatus('');
   renderWallet(game);
+  renderProgression(game);
   show.render(game);
 }
 
@@ -313,7 +343,7 @@ function scheduleRace() {
   if (race.render(game, gameNow())) raceTimer = setTimeout(scheduleRace, 250);
 }
 
-// Refresh the reservoir display and announce when the egg is ready.
+// Refresh the reservoir display while the habitat produces sliz.
 function startReservoirUpdates() {
   setInterval(() => habitat.renderReserve(game.habitat, gameNow()), 1000);
 }

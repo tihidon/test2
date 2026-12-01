@@ -1,8 +1,11 @@
 # Progression and XP from test1
 
 Reference for [test1 commit 207412f](https://github.com/tihidon/test1/blob/207412f8c5edfe691e2723ea44d416d2b8c4d7f6/src/js/block-21.js).
-This describes the source build. The current test2 prototype records XP
-from Snail Show and has no level progression yet.
+Test2 uses these level thresholds and discovery gates. Incubator and Cosmic
+Crater hatches and existing Snail Show rewards award XP through the same
+progression module. The header shows the current level and XP. Save schema 11
+stores the level. Older saves with Show XP apply it once on load and carry any
+remainder forward. Egg and building unlocks still use their prototype rules.
 
 ## Level advancement
 

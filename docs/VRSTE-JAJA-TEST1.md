@@ -22,6 +22,21 @@ Crater's separate slot and fragment cost. Its price can change with player
 level in test1. The extra Mythic price and Crater rule come from the
 [test1 game rules](https://github.com/tihidon/test1/blob/207412f8c5edfe691e2723ea44d416d2b8c4d7f6/src/js/block-21.js).
 
-This is a reference for future work. The implemented Basic Egg, Standard
-Egg and Cosmic Crater flows in test2 are described in the
+Test2 offers Basic and Standard at player Level 1 after Parko moves into
+Habitat 1. The shared purchase check also blocks an occupied incubator
+and insufficient funds. Test2 uses the minimum listed incubation time
+for Standard. The Basic, Standard and Cosmic Crater flows are described in the
 [test2 architecture](ARHITEKTURA-TEST2.md).
+
+Test2 also offers Spotted at Level 8 for 15,000 sliz. It uses the minimum
+catalog incubation time of 5 minutes and hatches Speckle-Shell, the first
+Spotted species in the reference catalog. The hatch awards 80 XP at
+Level 8, with the usual tier adjustment at higher levels.
+
+## Catalog in test2
+
+The Shop lists all nine categories. Basic, Standard and Spotted retain
+their existing purchases and offspring. Shiny, Rare, Epic, Heroic and
+Mythic show their requirements without a purchase action until they
+have assigned species. Cosmic Fall links to the existing Cosmic Crater
+screen and continues to use its own slot and fragment balance.

@@ -19,6 +19,9 @@ def check_game(browser, origin, width, height, mobile):
     install_test_clock(page)
     assert page.goto(origin).ok
 
+    progress = page.locator("#level-progress")
+    expect(progress).to_have_text("Level 1 · 0 / 52 XP")
+
     # The common wallet is reachable and closes without changing the screen.
     wallet = page.locator("#wallet")
     wallet.locator("summary").press("Enter")
@@ -48,6 +51,17 @@ def check_game(browser, origin, width, height, mobile):
         marker.press("Enter")
         expect(menu.locator(f'button[data-island-object="{key}"]')).to_have_attribute("aria-current", "page")
         page.get_by_role("button", name="Back to island").press("Enter")
+        expect(marker).to_be_focused()
+
+    habitat_marker = island_locations.get_by_role("button", name="Habitat")
+    if mobile:
+        habitat_marker.tap()
+        page.set_viewport_size({"width": height, "height": width})
+        expect(page.locator("#habitat-title")).to_be_focused()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.get_by_role("button", name="Back to island").tap()
+        expect(habitat_marker).to_be_focused()
+        page.set_viewport_size({"width": width, "height": height})
 
     for button in buttons.all():
         target = button.get_attribute("aria-controls")
@@ -90,6 +104,8 @@ def check_game(browser, origin, width, height, mobile):
     expect(page.locator("#collection-title")).to_be_focused()
     expect(page.locator("#collection").get_by_text("Parko", exact=True)).to_have_count(1)
 
+    expect(progress).to_have_text("Level 1 · 40 / 52 XP")
+
     habitat = menu.get_by_role("button", name="Habitat")
     if mobile:
         habitat.tap()
@@ -108,8 +124,12 @@ def check_game(browser, origin, width, height, mobile):
     shop = menu.get_by_role("button", name="Shop")
     shop.click()
     expect(page.get_by_role("heading", name="Basic Egg")).to_be_visible()
-    page.get_by_role("button", name="Buy Basic Egg").click()
-    expect(page.locator("#shop-status")).to_have_text("Not enough sliz.")
+    expect(page.locator("#shop-offers")).to_contain_text("100 sliz · Level 1")
+    expect(page.locator("#shop-offers")).to_contain_text("500 sliz · Level 1")
+    expect(page.get_by_role("button", name="Buy Spotted Egg")).to_be_disabled()
+    expect(page.locator("#shop-spotted-reason")).to_have_text("Requires player Level 8.")
+    expect(page.get_by_role("button", name="Buy Basic Egg")).to_be_disabled()
+    expect(page.locator("#shop-basic-reason")).to_have_text("Not enough sliz.")
     page.clock.fast_forward(7000)
     habitat.click()
     page.get_by_role("button", name="Collect sliz").click()
@@ -120,8 +140,8 @@ def check_game(browser, origin, width, height, mobile):
     expect(page.locator("#incubator-title")).to_be_focused()
     expect(balance).to_have_text(f"{before - 100} sliz")
     shop.click()
-    page.get_by_role("button", name="Buy Basic Egg").click()
-    expect(page.locator("#shop-status")).to_have_text("The incubator is occupied.")
+    expect(page.get_by_role("button", name="Buy Basic Egg")).to_be_disabled()
+    expect(page.locator("#shop-basic-reason")).to_have_text("The incubator is occupied.")
     expect(balance).to_have_text(f"{before - 100} sliz")
     page.reload()
     breeding.click()
@@ -130,7 +150,9 @@ def check_game(browser, origin, width, height, mobile):
     page.clock.fast_forward(30100)
     page.get_by_role("button", name="Hatch egg").press("Enter")
     expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
+    expect(progress).to_have_text("Level 2 · 8 / 74 XP")
     page.reload()
+    expect(progress).to_have_text("Level 2 · 8 / 74 XP")
     menu.get_by_role("button", name="Collection").click()
     expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
     expect(balance).to_have_text(f"{before - 100} sliz")
@@ -472,6 +494,98 @@ def check_audit_regressions(browser, origin):
     page.close()
 
 
+# Build and occupy the second habitat across rotation and reload.
+def check_habitat_construction(browser, origin):
+    page = browser.new_page(viewport={"width": 320, "height": 650}, has_touch=True, is_mobile=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    install_test_clock(page)
+    assert page.goto(origin).ok
+    menu = page.get_by_role("navigation", name="Main menu")
+    habitat = menu.get_by_role("button", name="Habitat")
+    habitat.tap()
+    build = page.get_by_role("button", name="Build Habitat 2")
+    expect(build).to_be_disabled()
+    page.evaluate("""sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 11, game: {level: 4, xp: 0, sliz: 28000, timeTokens: {whole: 1, half: 0},
+        collection: ['Plamenko', 'Kapljica', 'Parko', 'Parko'], egg: null,
+        habitat: {lastAt: Date.now(), reserveUnits: 0}}
+    }))""")
+    page.reload()
+    habitat.tap()
+    expect(build).to_be_enabled()
+    build.press("Enter")
+    expect(build).to_be_hidden()
+    expect(page.locator("#balance")).to_have_text("3000 sliz")
+    expect(page.locator("#habitat-construction")).to_contain_text("0 / 3")
+    page.set_viewport_size({"width": 650, "height": 320})
+    expect(page.locator("#habitat-screen")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.get_by_role("button", name="Place Parko in Habitat 2").tap()
+    expect(page.locator("#habitat-rate")).to_have_text("30 sliz/s")
+    page.clock.fast_forward(2000)
+    expect(page.locator("#habitat-reserve")).to_contain_text("60 / ")
+    page.reload()
+    habitat.tap()
+    expect(page.locator("#habitat-construction")).to_contain_text("1 / 3")
+    expect(page.locator("#habitat-rate")).to_have_text("30 sliz/s")
+    expect(build).to_be_hidden()
+    upgrade = page.get_by_role("button", name="Upgrade Habitat 1")
+    expect(upgrade).to_be_enabled()
+    upgrade.press("Enter")
+    expect(page.locator("#balance")).to_have_text("0 sliz")
+    expect(page.locator("#habitat-upgrade-details")).to_contain_text("1 / 6")
+    expect(page.locator("#habitat-rate")).to_have_text("30.75 sliz/s")
+    page.set_viewport_size({"width": 320, "height": 650})
+    expect(page.locator("#habitat-screen")).to_be_visible()
+    page.reload()
+    habitat.tap()
+    expect(upgrade).to_be_hidden()
+    expect(page.locator("#habitat-upgrade-details")).to_contain_text("1 / 6")
+    expect(page.locator("#habitat-rate")).to_have_text("30.75 sliz/s")
+    assert not errors, errors
+    page.close()
+
+
+# Verify the real tier unlock, shared incubator and stored hatch reward.
+def check_spotted_egg(browser, origin):
+    page = browser.new_page(viewport={"width": 320, "height": 650}, is_mobile=True, has_touch=True)
+    install_test_clock(page)
+    assert page.goto(origin).ok
+    page.evaluate("""sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 13, game: {level: 8, xp: 0, sliz: 15000, timeTokens: {whole: 1, half: 0},
+        collection: ['Plamenko', 'Kapljica', 'Parko'], egg: null,
+        habitat: {lastAt: Date.now(), reserveUnits: 0}}
+    }))""")
+    page.reload()
+    menu = page.get_by_role("navigation", name="Main menu")
+    menu.get_by_role("button", name="Shop").tap()
+    offers = page.locator("#shop-offers")
+    expect(offers.locator("article")).to_have_count(9)
+    expect(offers).to_contain_text("15,000 sliz · Level 8")
+    expect(offers).to_contain_text("80,000,000 sliz + 1,500 diamonds · Level 44")
+    expect(offers.get_by_text("Species are not available for this category yet.")).to_have_count(5)
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.set_viewport_size({"width": 650, "height": 320})
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    offers.get_by_role("button", name="Open Cosmic Crater").tap()
+    expect(page.locator("#crater-screen")).to_be_visible()
+    menu.get_by_role("button", name="Shop").tap()
+    page.get_by_role("button", name="Buy Spotted Egg").tap()
+    expect(page.locator("#balance")).to_have_text("0 sliz")
+    expect(page.locator("#incubator")).to_have_text("Hatches in 300 s.")
+    page.reload()
+    menu.get_by_role("button", name="Breeding").tap()
+    page.clock.fast_forward(299_000)
+    expect(page.locator("#incubator")).to_have_text("Hatches in 1 s.")
+    page.clock.fast_forward(1000)
+    page.get_by_role("button", name="Hatch egg").tap()
+    expect(page.locator("#collection").get_by_text("Speckle-Shell", exact=True)).to_have_count(1)
+    page.reload()
+    expect(page.locator("#level-progress")).to_contain_text("Level 8 · 80 /")
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -489,3 +603,7 @@ if __name__ == "__main__":
         print("Spaceport and Cosmic Crater regression passed.")
         check_audit_regressions(browser, origin)
         print("Text sizing, entrant labels and idle weekly rollover regressions passed.")
+        check_habitat_construction(browser, origin)
+        print("Habitat construction, upgrade, rotation and reload regression passed.")
+        check_spotted_egg(browser, origin)
+        print("Spotted Egg unlock, incubation and reload regression passed.")

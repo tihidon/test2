@@ -18,7 +18,7 @@ Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/st
 1. **Jedan vlasnik svakog poslovnog pravila.** Cena recepta dolazi iz domena i služi i prikazu i naplati. Stopa proizvodnje i kapacitet dolaze iz modula staništa. Promena formule se radi kod njenog vlasnika, uz proveru prikaza i izvršenja.
 2. **Radnja ide od prikaza kroz aplikaciju do domena.** Kontrola šalje nameru, aplikacija poziva domensku funkciju sa trenutnim stanjem i vremenom, domen validira i vraća novo stanje. Tek potom aplikacija pokušava čuvanje i osvežava prikaz. Odbijena radnja zadržava saldo, jaje i zbirku.
 3. **Vreme je ulaz u obračun.** Rok jajeta i početak intervala proizvodnje su apsolutne vremenske oznake. Tajmeri osvežavaju prikaz. [Sat igre](../src/game/clock.mjs) koristi monotono vreme dok je stranica otvorena. Pri osvežavanju nastavlja od kasnijeg od sistemskog vremena i poslednje sačuvane tačke. Domen računa proizvodnju prema proteklom vremenu i čuva ostatak ispod jednog sliza pri prikupljanju. Pri promenama vremena proveri osvežavanje, povratak iz pozadine i pomeranje sistemskog sata.
-4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–10. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
+4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–13. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
 5. **Očuvaj pristupačnost pri promeni prikaza.** Koristi postojeće semantičke kontrole, vidljiv fokus i tekstualna stanja. Uzgoj pokreće dugme direktno, što omogućava rad u ugrađenom pregledu koji blokira obrasce. Posle uzgoja fokus ide na inkubator, a posle izleganja na zbirku.
 6. **Proveri izmenu kroz normalan ulaz igre.** Iz korena pokreni `python3 -m http.server 8000`. Proveri sintaksu izmenjenih modula i izvrši odgovarajući pozitivan i negativan slučaj. Za promene uzgoja, staništa ili čuvanja ponovi povezani tok od roditelja do Parka, prikupljanje i osvežavanje. Za promene prikaza proveri tastaturu i uski ekran.
 
@@ -301,3 +301,54 @@ prikaže upozorenje, a nastavak u memoriji važi do osvežavanja.
 Postojeći format zapisa i vrednosti ostaju podržani. Kosmičko kamenje za
 sada ima saldo, dok izvori i potrošnja još nisu implementirani. Za naloge
 sa deljenim napretkom server mora da potvrđuje transakcije.
+
+### XP i napredovanje
+
+[Modul napredovanja](../src/game/progression.mjs) računa nagrade, pragove i
+uslove za nivo na jednom mestu. Inkubator i krater upisuju potomka i XP
+istom izmenom stanja, pa ponovno učitavanje ne može ponovo nagraditi
+izleganje. Snail Show koristi isti obračun za već postojeću nagradu.
+[Prikaz nivoa](../src/ui/progression.mjs) samo čita stanje, a
+[čuvanje](../src/storage/save.mjs) prevodi ranije sačuvan XP u nivo i
+preostali XP. [Pravila i poreklo vrednosti](XP-I-NIVOI-TEST1.md).
+
+### Gradnja drugog staništa
+
+[Modul staništa](../src/game/habitat.mjs) proverava slobodan slot, nivo i
+cenu i koristi postojeći novčanik za naplatu. Drugo stanište čuva indekse
+stanara u zbirci kojoj se puževi samo dodaju. Novi stanar menja proizvodnju
+od trenutka smeštanja. Zato domen obračunava prethodni interval pre promene
+stope. Sva proizvodnja ulazi u isti rezervoar, a prikaz koristi postojeći
+sat i tajmer. Zapis verzije 12 čuva stanare samo kad je Habitat 2 izgrađen.
+U starijem zapisu bez tog polja drugi slot je slobodan.
+
+### Prva nadogradnja staništa
+
+Domen staništa zadržava prethodno proizvedeni sliz pre promene stope.
+Obračun koristi stotinke sliza po sekundi da bonus od 5% ne izgubi
+decimalni deo. Indeks puža sme da pripada samo jednom staništu. Zapis
+verzije 13 čuva nivo i dodatne stanare prvog staništa. Bez tih polja
+prvo stanište ostaje na nivou 1 sa prvobitnim Parkom.
+
+### Kupovina jaja i provera početne ekonomije
+
+Ponuda u [domenu igre](../src/game/game.mjs) određuje cenu, nivo i trajanje
+inkubacije. I kupovina i kartice prodavnice koriste isti razlog blokade.
+Prikaz ne menja saldo i ne obračunava uslove samostalno. Basic i Standard
+traže nivo 1 i Parka u prvom staništu.
+
+[Simulacija početka](../tests/early-economy.test.mjs) kreće od novog zapisa
+i zarađuje sav sliz za kupovine iz proizvodnje. U ovoj ruti prvo Basic
+jaje se kupuje na 0:12, prva nadogradnja na 2:45, a drugo stanište na
+8:16. Igrač između ciljeva kupuje jaje, ponavlja uzgoj i smešta stanare.
+Posle popunjavanja prvog staništa ostaje 4:21 do izgradnje drugog.
+To je simulirano vreme igre uz trenutne akcije, bez nagrada sa drugih ekrana.
+
+Marker Habitat koristi isti ključ i odredište kao glavni meni. Zajednički
+modul navigacije vraća fokus na marker kad se igrač sa tog ekrana vrati
+na ostrvo. Rotacija zadržava otvoreni ekran.
+
+[Jedinstveni katalog jaja](../src/game/egg-catalog.mjs) sadrži svih devet
+kategorija. Prodavnica prikazuje ceo katalog. Kupovina prihvata samo
+ponude sa postojećim potomkom koje koriste sliz, dok Cosmic Fall
+koristi zasebnu transakciju kratera.

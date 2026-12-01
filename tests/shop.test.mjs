@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { breed, buyEgg, hatch, newGame, recipe, shopEggs } from '../src/game/game.mjs';
+import { eggCategories } from '../src/game/egg-catalog.mjs';
+import { breed, buyEgg, eggPurchaseBlock, hatch, newGame, recipe, shopEggs } from '../src/game/game.mjs';
+import { showBeauty } from '../src/game/show.mjs';
 import { placeParko } from '../src/game/habitat.mjs';
 import { loadGame, saveGame } from '../src/storage/save.mjs';
 
@@ -22,6 +24,9 @@ test('shop purchase respects progression, balance and incubator capacity', () =>
   assert.equal(short.egg, null);
 
   const funded = { ...habitat, sliz: shopEgg.price };
+  const higherTier = { ...shopEgg, unlockLevel: 2 };
+  assert.equal(eggPurchaseBlock(funded, higherTier), 'Requires player Level 2.');
+  assert.equal(eggPurchaseBlock({ ...funded, level: 2 }, higherTier), '');
   const purchased = buyEgg(funded, readyAt);
   assert.equal(funded.sliz, shopEgg.price);
   assert.equal(purchased.sliz, 0);
@@ -57,4 +62,44 @@ test('shop purchase respects progression, balance and incubator capacity', () =>
   assert.deepEqual(loadGame(storage), expanded);
   saveGame(storage, hatched);
   assert.deepEqual(loadGame(storage), hatched);
+});
+
+// Exercise the real level gate and the saved incubation and reward.
+test('Spotted Egg unlocks at level 8 and awards 80 XP once', () => {
+  const egg = breed(newGame(), 0, 1, 1000);
+  const now = egg.egg.readyAt;
+  const game = { ...placeParko(hatch(egg, now), now), level: 7, xp: 0, sliz: 15_000 };
+  assert.throws(() => buyEgg(game, now, 'spotted'), /Level 8/);
+  assert.equal(game.sliz, 15_000);
+  assert.equal(game.egg, null);
+
+  const purchased = buyEgg({ ...game, level: 8 }, now, 'spotted');
+  assert.equal(purchased.sliz, 0);
+  assert.equal(purchased.egg.readyAt, now + 300_000);
+  let value;
+  const storage = { getItem: () => value, setItem: (_key, next) => { value = next; } };
+  saveGame(storage, purchased);
+  const restored = loadGame(storage);
+  assert.throws(() => hatch(restored, restored.egg.readyAt - 1), /not ready/);
+  const hatched = hatch(restored, restored.egg.readyAt);
+  assert.equal(hatched.collection.at(-1), 'Speckle-Shell');
+  assert.equal(hatched.xp, 80);
+  assert.equal(showBeauty('Speckle-Shell'), 14);
+  saveGame(storage, hatched);
+  assert.deepEqual(loadGame(storage), hatched);
+  assert.throws(() => hatch(loadGame(storage), restored.egg.readyAt), /not ready/);
+});
+
+// All categories are catalogued without creating a purchase or hatch for new species.
+test('catalog lists all nine tiers and protects preview-only offers', () => {
+  assert.deepEqual(Object.keys(eggCategories), [
+    'basic', 'standard', 'spotted', 'shiny', 'rare', 'epic', 'heroic', 'mythic', 'cosmic',
+  ]);
+  const game = { ...newGame(), level: 99, sliz: 80_000_000, diamonds: 1500 };
+  for (const id of ['shiny', 'rare', 'epic', 'heroic', 'mythic', 'cosmic']) {
+    assert.throws(() => buyEgg(game, 1000, id), /available egg/);
+  }
+  assert.equal(game.sliz, 80_000_000);
+  assert.equal(game.diamonds, 1500);
+  assert.equal(game.egg, null);
 });

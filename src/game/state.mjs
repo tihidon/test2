@@ -2,6 +2,7 @@ import { isValidDuel } from './arena.mjs';
 import { cosmicEgg } from './crater.mjs';
 import { getShopEgg, hybridOffspring, recipe, shopEggs } from './game.mjs';
 import { isValidHabitat } from './habitat.mjs';
+import { isValidProgress } from './progression.mjs';
 import { isValidRace } from './race.mjs';
 import { isValidShow } from './show.mjs';
 import { isValidSpaceProgress } from './spaceport.mjs';
@@ -25,7 +26,7 @@ export function isValidGame(game) {
   if (game.duel !== undefined && !isValidDuel(game.duel, game.collection)) return false;
   if (game.race !== undefined && !isValidRace(game.race, game.collection)) return false;
   if (!isValidShow(game)) return false;
-  if (game.xp !== undefined && (!Number.isSafeInteger(game.xp) || game.xp < 0)) return false;
+  if (!isValidProgress(game)) return false;
 
   const [first, second, ...hatched] = game.collection;
   if (first !== recipe.parents[0] || second !== recipe.parents[1]) return false;
@@ -41,6 +42,6 @@ export function isValidGame(game) {
 
   if (hatched[0] !== recipe.offspring) return false;
   if (game.habitat === null) return hatched.length === 1 && game.sliz === 0 && game.egg === null;
-  return isValidHabitat(game.habitat)
+  return isValidHabitat(game.habitat, game.collection, game.level ?? 1)
     && (game.egg === null || isValidEgg(game.egg));
 }

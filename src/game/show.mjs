@@ -1,5 +1,6 @@
 import { cosmicEgg } from './crater.mjs';
 import { hybridOffspring, recipe, shopEggs } from './game.mjs';
+import { gainXp } from './progression.mjs';
 import { changeBalances } from './wallet.mjs';
 
 // Local exhibition rules from test1. The prototype uses the unlock-level bracket.
@@ -16,6 +17,7 @@ const rewards = [
 
 const beauty = new Map([
   [shopEggs.basic.offspring, 5],
+  [shopEggs.spotted.offspring, 14],
   [cosmicEgg.offspring, 60],
   ...[...recipe.parents, recipe.offspring, shopEggs.standard.offspring, ...hybridOffspring]
     .map(name => [name, 10]),
@@ -50,13 +52,12 @@ export function enterShow(game, entrant, now, random = Math.random) {
   const place = 1 + opponents.filter(value => value > score).length;
   const reward = rewards[place - 1];
 
-  return {
+  return gainXp({
     ...changeBalances(game, { diamonds: reward.diamonds, dust: reward.dust }),
     showEntrant: entrant,
     showDaily: { day, count: count + 1 },
     showResult: { score, opponents, place },
-    xp: (game.xp ?? 0) + reward.xp,
-  };
+  }, reward.xp);
 }
 
 // Check that the stored placement agrees with the recorded scores.

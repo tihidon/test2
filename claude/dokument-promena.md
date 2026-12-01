@@ -646,3 +646,130 @@ and reference catalogs. Nine Node tests, format and module checks, and the
 complete Chromium suite in both phone orientations and on desktop passed.
 The browser checks ran against a static directory containing only
 index.html and src, the same files included in the distribution ZIP.
+
+### Hatch XP and player progression
+
+Codex implemented the next prototype step on baseline ffdfc49. The
+progression module owns XP awards, level thresholds and discovery gates
+from test1 commit 207412f. The incubator and Cosmic Crater settle XP with
+the hatch, and Snail Show uses the same level calculation. The header
+shows the result. Save schema 11 carries forward existing Show XP
+without awarding it again. Parko uses Standard-tier XP for the fixed
+starter recipe. Shop and building unlocks retain their prototype rules.
+
+Evidence: 11 Node tests and two source structure checks passed. Chromium
+smoke tests passed at 320 × 650, 650 × 320 and 1200 × 700, including the
+first level-up and persistence after reload in each viewport. Physical
+phones and the deployed build were outside this verification.
+
+### Habitat 2 construction
+
+Codex added the second habitat on the existing Habitat screen in test2.
+The test1 catalog at 207412f supplies the player level (4), price
+(25,000 sliz), and capacity (three residents). The prototype reserves one
+build slot and accepts additional Parkos at the approved rate of 15
+sliz/s each. The habitat domain settles the old rate before placement,
+and wallet, clock and reservoir remain shared. Save schema 12 records
+the assigned residents and accepts the previous empty-slot format.
+
+Evidence: 12 Node tests, two structure checks and git diff --check passed.
+The full Chromium suite passed on a byte-identical static publish copy,
+including keyboard construction, rotation, touch placement, production
+and reload. The first Chromium run rejected a test fixture missing the
+required token balances. It passed after the fixture was corrected.
+Physical devices and live hosting were outside this verification.
+
+### Starting habitat upgrade
+
+The starting habitat can now be upgraded from level 1 to 2 for 3,000
+sliz at player level 2, using test1 commit 207412f. The upgrade expands
+capacity from three to six and raises production in that habitat by 5%.
+The domain settles the shared reservoir before changing the rate and
+prevents one snail from occupying both habitats. Save schema 13 records
+the extra starter residents and upgrade. Existing saves default to
+Habitat Level 1.
+
+Evidence: 13 Node tests, two format and module checks, git diff --check
+and the full Chromium suite passed against an identical static copy of
+index.html and src. Gameplay checks covered the charge, production
+before and after the upgrade, full occupancy, rotation and reload.
+Physical phones and Cloudflare were outside this verification.
+
+### Egg purchase requirements, opening economy and island navigation
+
+Basic and Standard show their test1 Level 1 requirement, price and
+incubation time. The offer cards and purchase transaction use the same
+availability check. The existing island marker uses the same Habitat
+screen as the menu. Returning directly to the island restores marker
+focus. No economy values changed.
+
+A fresh simulated route reached the Basic purchase at 0:12, the starter
+habitat upgrade at 2:45 and Habitat 2 at 8:16. The final 4:21 went to
+accumulating sliz after filling Habitat 1. The route used production,
+egg purchases, breeding and placement, without activity rewards.
+
+Evidence: 14 Node tests, two source format and module checks and
+git diff --check passed. The full Chromium suite passed against an
+identical static copy at desktop and both phone orientations, including
+locked offers, keyboard and touch navigation, rotation and reload.
+Physical devices and hosted deployments were outside verification.
+
+### Spotted Egg
+
+Added the first level-gated shop tier from test1 commit 207412f. Spotted
+unlocks at level 8 for 15,000 sliz. The prototype uses the five-minute
+minimum and chooses Speckle-Shell as its fixed offspring. It uses the
+shared incubator, wallet and XP calculation, and the existing save
+format. The offspring has the catalog base beauty of 14.
+
+Evidence: 15 Node tests, two format and module checks, git diff --check
+and the full Chromium suite passed on an identical static copy. The
+browser verified the locked offer, purchase from a level-8 fixture, the
+countdown across reload, and persistent hatch XP. No physical device
+or hosted deployment was used.
+
+### Complete egg category catalog
+
+Added the nine test1 categories to one catalog. The five newly listed
+shop tiers show their source prices, unlock levels and minimum durations
+without adding species or enabling purchases. Basic, Standard and
+Spotted still use the shared incubator. Cosmic Fall opens the existing
+Cosmic Crater. Save format is unchanged.
+
+Evidence: 16 Node tests, two source format and module checks, git diff
+--check and the full Chromium suite passed. The browser verified all
+nine cards, the Mythic price, rotation and the Cosmic Crater link.
+
+### Prototype review after the egg category update
+
+Reviewed the catalog, shop actions, navigation, progression, habitat and
+save boundaries. Added English comments for the navigation binding
+order, habitat capacity and progression validation. Corrected the
+reservoir timer comment to describe its actual responsibility.
+
+Evidence: 16 Node tests, two source format and module checks, 86 unique
+HTML IDs and three local entry assets, git diff --check, and the full
+Chromium suite passed against a byte-identical static copy. Physical
+devices and the hosted deployment were outside verification.
+
+Open content limit: the prototype has 10 obtainable species. The
+reference level 44 gate requires 30 distinct species, so the Mythic
+level requirement remains unreachable with the current content.
+
+### Starter farm specification
+
+Recorded the test2 farm unlock after the first hatch at player Level 1,
+the free first Wheat Field, the reference harvest and feeding costs,
+and the proposed first feed at player Level 2 under the snail level cap.
+This is a documentation update checked against test1 commit 207412f.
+
+### Starter farm specification review
+
+Clarified that the level-5 first field belongs to test1, and documented
+one ready harvest per field, the older-save timer, and individual snail
+levels for duplicate species. The first feeding test must cover the
+player level cap separately from farm access.
+
+Evidence for the existing prototype: 16 Node tests, both structure
+checks, git diff --check and the full Chromium suite passed. Farm
+harvest and feeding are specification-only and have no runtime tests.

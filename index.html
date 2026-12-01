@@ -14,6 +14,8 @@
     <header>
       <h1>Snail City</h1>
       <p>Available <strong id="balance"></strong></p>
+      <!-- Current level and experience toward the next level -->
+      <p id="level-progress" role="status"></p>
       <p id="save-status" role="status"></p>
       <!-- Shared inventory for currencies used across screens -->
       <details id="wallet">
@@ -74,6 +76,7 @@
           Back to island
         </button>
       </div>
+      <h3>Habitat 1</h3>
       <p id="habitat-resident"></p>
       <dl class="habitat-stats">
         <div>
@@ -87,6 +90,15 @@
       </dl>
       <button id="place-parko" type="button" hidden>Place Parko</button>
       <button id="collect-sliz" type="button" hidden>Collect sliz</button>
+      <!-- Starter habitat occupancy and upgrade controls -->
+      <p id="habitat-upgrade-details"></p>
+      <button id="upgrade-habitat" type="button" hidden>Upgrade Habitat 1</button>
+      <button id="place-first-resident" type="button" hidden>Place Parko in Habitat 1</button>
+      <!-- Construction and resident controls for the second habitat slot -->
+      <h3>Habitat 2</h3>
+      <p id="habitat-construction"></p>
+      <button id="build-habitat" type="button" hidden>Build Habitat 2</button>
+      <button id="place-second-resident" type="button" hidden>Place Parko in Habitat 2</button>
       <p id="habitat-status" role="status"></p>
     </section>
     <!-- Snail collection and hatch confirmation -->

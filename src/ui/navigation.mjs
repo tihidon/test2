@@ -3,7 +3,10 @@ export function bindScreenNavigation(root) {
   const screens = [...root.querySelectorAll('[data-screen]')];
   const menuButtons = root.querySelectorAll('.game-menu [data-open-screen]');
 
-  function openScreen(id) {
+  let islandMarker;
+  const island = root.querySelector('#island-screen');
+
+  function openScreen(id, trigger) {
     const destination = screens.find(screen => screen.id === id);
     if (!destination || !destination.hidden) return;
 
@@ -15,11 +18,15 @@ export function bindScreenNavigation(root) {
         button.removeAttribute('aria-current');
       }
     }
-    destination.querySelector('[data-screen-title]').focus();
+    // Returning from a map location restores focus to the same marker.
+    const focusTarget = destination === island && islandMarker
+      ? islandMarker : destination.querySelector('[data-screen-title]');
+    islandMarker = trigger && island.contains(trigger) ? trigger : undefined;
+    focusTarget.focus();
   }
 
   for (const button of root.querySelectorAll('[data-open-screen]')) {
-    button.addEventListener('click', () => openScreen(button.dataset.openScreen));
+    button.addEventListener('click', () => openScreen(button.dataset.openScreen, button));
   }
 
   return openScreen;
