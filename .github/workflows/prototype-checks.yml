@@ -32,4 +32,15 @@ jobs:
           python3 -m http.server 3000 --bind 127.0.0.1 > "$RUNNER_TEMP/snail-server.log" 2>&1 &
           trap 'kill "$!"' EXIT
           curl --fail --retry 10 --retry-connrefused --silent http://127.0.0.1:3000/ >/dev/null
-          "$RUNNER_TEMP/snail-test/bin/python" tests/browser_smoke.py
+          if "$RUNNER_TEMP/snail-test/bin/python" tests/browser_smoke.py > "$RUNNER_TEMP/snail-smoke.log" 2>&1; then
+            cat "$RUNNER_TEMP/snail-smoke.log"
+          else
+            cat "$RUNNER_TEMP/snail-smoke.log"
+            {
+              echo '### Chromium smoke test failure'
+              echo '```text'
+              tail -n 40 "$RUNNER_TEMP/snail-smoke.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

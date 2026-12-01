@@ -1,7 +1,14 @@
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from playwright.sync_api import expect, sync_playwright
+
+
+# Only the explicit fast-forward calls should advance the game during assertions.
+def install_test_clock(page, start=None):
+    start = start or datetime(2026, 12, 1, tzinfo=timezone.utc)
+    page.clock.install(time=start - timedelta(seconds=1))
+    page.clock.pause_at(start)
 
 
 # Exercise navigation, breeding, habitat and persistence on narrow and wide screens.
@@ -9,7 +16,7 @@ def check_game(browser, origin, width, height, mobile):
     page = browser.new_page(viewport={"width": width, "height": height}, has_touch=mobile, is_mobile=mobile)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.clock.install()
+    install_test_clock(page)
     assert page.goto(origin).ok
 
     menu = page.get_by_role("navigation", name="Main menu")
@@ -266,7 +273,7 @@ def check_incubator_timer(browser, origin):
 def check_shop_tokens(browser, origin):
     for width, height, token, remaining in ((320, 650, "half", 50), (650, 320, "whole", 30)):
         page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
-        page.clock.install()
+        install_test_clock(page)
         page.goto(origin)
         page.evaluate("""() => sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
           schema: 6, game: {sliz: 1000, collection: ['Plamenko', 'Kapljica', 'Parko', 'Twig-Tail'],
@@ -314,7 +321,7 @@ def check_shop_tokens(browser, origin):
 def check_token_hatch_focus(browser, origin):
     for token, width, height in (("whole", 320, 650), ("half", 650, 320)):
         page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
-        page.clock.install()
+        install_test_clock(page)
         page.goto(origin)
         menu = page.get_by_role("navigation", name="Main menu")
         if token == "half":
@@ -336,7 +343,7 @@ def check_token_hatch_focus(browser, origin):
 # One expedition funds the last fragments for a crater egg while the regular slot stays independent.
 def check_spaceport_crater(browser, origin):
     page = browser.new_page(viewport={"width": 650, "height": 320}, is_mobile=True, has_touch=True)
-    page.clock.install()
+    install_test_clock(page)
     page.goto(origin)
     page.evaluate("""() => sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
       schema: 8, game: {sliz: 100, collection: ['Plamenko', 'Kapljica', 'Parko'],
@@ -388,7 +395,7 @@ def check_spaceport_crater(browser, origin):
 def check_audit_regressions(browser, origin):
     page = browser.new_page(viewport={"width": 320, "height": 650}, is_mobile=True, has_touch=True)
     boundary = datetime.fromtimestamp(7 * 86400 * 2969 - 30, tz=timezone.utc)
-    page.clock.install(time=boundary)
+    install_test_clock(page, boundary)
     page.goto(origin)
     page.evaluate("""() => {
       const now = Date.now();

@@ -571,3 +571,10 @@ Spaceport counter at the next game-week boundary. Chromium checked all
 14 screens at 320 × 650 with 32 px root text, duplicate entrant names
 and idle weekly rollover. Seven Node tests, format and structure checks,
 the three viewport runs and the existing focused regressions passed.
+
+### Browser test clock in CI
+
+GitHub Actions reported a browser-step failure for a4d433e while the local
+suite passed. Codex paused the Playwright clock between explicit advances
+to remove wall-clock drift from assertions and added a workflow summary
+for future failures. Local Chromium, Node and structure checks passed.
