@@ -9,19 +9,33 @@
 body {
   margin: 0;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: radial-gradient(ellipse at top, #3d5940, #14271f 65%);
 }
 
 /* Content width and header spacing */
 main {
-  max-width: 58rem;
-  margin: auto;
-  padding: clamp(1rem, 5vw, 3rem);
+  --page-padding: clamp(1rem, 5vw, 3rem);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(58rem + 2 * var(--page-padding));
+  margin-inline: auto;
+  padding: var(--page-padding);
 }
 
 header { margin-bottom: 2rem; }
 h1 { margin: 0; font: bold clamp(3rem, 9vw, 6rem)/1 Georgia, serif; }
 h2 { margin-top: 0; font: bold 1.65rem Georgia, serif; }
+
+/* Keep the release label below the controls and at the bottom of short pages. */
+.app-version {
+  margin-block-start: auto;
+  padding: .5rem max(1rem, env(safe-area-inset-right))
+    max(.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  color: #d8e0d1;
+  font-size: .8rem;
+}
 
 /* Breeding and incubator layout */
 .island {

@@ -779,3 +779,9 @@ harvest and feeding are specification-only and have no runtime tests.
 Added a local gameplay rulebook covering the economy, breeding, egg care,
 races, arena, exhibitions, expeditions, events and the differences between
 source rules and prototype behavior. Indexed it from the local docs.
+
+### App version label
+
+Assigned the prototype its first explicit app version, 0.1.0. The
+static footer shows it at the bottom left, independently of the game
+scripts and save-format version.
