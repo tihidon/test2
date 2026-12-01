@@ -31,8 +31,10 @@ h2 { margin-top: 0; font: bold 1.65rem Georgia, serif; }
   margin-bottom: 1rem;
 }
 
-/* Shared panel styles */
+/* Let long text wrap inside narrow panels, including when the font is enlarged. */
 section {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   background: #20372b;
   border: 1px solid #729079;
   border-radius: 1rem;
@@ -57,7 +59,9 @@ button, select {
 select, progress { min-inline-size: 0; max-inline-size: 100%; }
 select { padding-inline: .55rem; }
 button {
-  padding: .45rem 1rem;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding: .45rem min(1rem, 5vw);
   border: 1px solid transparent;
   color: #232218;
   background: #f2ca85;
@@ -157,14 +161,6 @@ li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
   border-radius: .65rem;
   padding: .8rem;
   min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
 #shop-offers h3 { margin-top: 0; }
-
-/* Allow long offer labels to wrap inside the card at larger text sizes. */
-#shop-offers button {
-  max-inline-size: 100%;
-  padding-inline: min(1rem, 5vw);
-  overflow-wrap: anywhere;
-}

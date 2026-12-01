@@ -582,3 +582,7 @@ for future failures. Local Chromium, Node and structure checks passed.
 GitHub reproduced horizontal overflow in the Shop at increased text size.
 Codex constrained the offer cards and allowed long purchase labels to wrap
 within the button. The existing all-screen browser regression verifies it.
+
+After the Shop fix, GitHub's bundled Chromium exposed the same overflow
+in Cosmic Crater. The shared panel and button styles now wrap long labels
+for every screen. Browser failures report the affected screen and elements.

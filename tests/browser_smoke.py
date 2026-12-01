@@ -411,7 +411,16 @@ def check_audit_regressions(browser, origin):
     for button in menu.get_by_role("button").all():
         screen = button.get_attribute("aria-controls")
         button.press("Enter")
-        assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth"), screen
+        overflow = page.evaluate("""screen => {
+          const width = document.documentElement.clientWidth;
+          if (document.documentElement.scrollWidth === width) return null;
+          const panel = document.getElementById(screen);
+          return [...panel.querySelectorAll('*')].filter(node => {
+            const bounds = node.getBoundingClientRect();
+            return bounds.width && bounds.right > width;
+          }).map(node => node.id || node.tagName);
+        }""", screen)
+        assert overflow is None, (screen, overflow)
 
     menu.get_by_role("button", name="Racetrack").press("Enter")
     page.get_by_label("Racing snail").select_option(label="Twig-Tail #2")
