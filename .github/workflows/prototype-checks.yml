@@ -42,5 +42,7 @@ jobs:
               tail -n 40 "$RUNNER_TEMP/snail-smoke.log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            detail=$(tail -n 28 "$RUNNER_TEMP/snail-smoke.log" | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=Chromium smoke test failed::$detail"
             exit 1
           fi
