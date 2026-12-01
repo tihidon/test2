@@ -41,7 +41,11 @@ section {
 
 /* Parent controls, buttons and keyboard focus */
 .parents { display: grid; gap: .75rem; }
-label { display: grid; gap: .35rem; }
+label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .35rem;
+}
 
 button, select {
   min-height: 44px;
@@ -49,6 +53,8 @@ button, select {
   font: inherit;
 }
 
+/* Keep native controls within their panels when text is enlarged. */
+select, progress { min-inline-size: 0; max-inline-size: 100%; }
 select { padding-inline: .55rem; }
 button {
   padding: .45rem 1rem;
@@ -118,3 +124,38 @@ li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
   border-color: #729079;
   color: #fff7de;
 }
+
+/* Compact the header and place breeding panels side by side on short landscape screens. */
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 30rem) {
+  main { padding: .75rem clamp(1rem, 4vw, 2rem); }
+
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: .25rem 1rem;
+    margin-bottom: .5rem;
+  }
+
+  header h1 { font-size: clamp(2rem, 6vw, 3rem); }
+  header p { margin: 0; }
+  #save-status { grid-column: 1 / -1; }
+  .game-menu { margin-bottom: .5rem; }
+  .screen-heading { margin-bottom: .65rem; }
+  #breeding-screen .island { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Lay out the egg offers without clipping labels on narrow screens. */
+#shop-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+#shop-offers article {
+  border: 1px solid #729079;
+  border-radius: .65rem;
+  padding: .8rem;
+}
+
+#shop-offers h3 { margin-top: 0; }

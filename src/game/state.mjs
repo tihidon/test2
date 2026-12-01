@@ -1,27 +1,44 @@
-import { recipe } from './game.mjs';
+import { isValidDuel } from './arena.mjs';
+import { cosmicEgg } from './crater.mjs';
+import { getShopEgg, hybridOffspring, recipe, shopEggs } from './game.mjs';
 import { isValidHabitat } from './habitat.mjs';
+import { isValidRace } from './race.mjs';
+import { isValidSpaceProgress } from './spaceport.mjs';
+import { isValidTimeTokens } from './timebreaker.mjs';
+
+// Recognize the legacy recipe egg and the two newer egg sources.
+function isValidEgg(egg) {
+  if (!Number.isSafeInteger(egg?.readyAt) || egg.readyAt <= 0) return false;
+  if (egg.source === undefined) return egg.offspring === undefined;
+  if (egg.source === 'shop') return Boolean(getShopEgg(egg.offerId));
+  return egg.source === 'hybrid' && hybridOffspring.includes(egg.offspring);
+}
 
 // Validate the saved collection, egg, habitat and balance together.
 export function isValidGame(game) {
-  if (!game || !Array.isArray(game.collection)) return false;
-
+  if (!game || !Array.isArray(game.collection) || !isValidTimeTokens(game.timeTokens)) return false;
+  if (!Number.isSafeInteger(game.sliz) || game.sliz < 0) return false;
   if (game.clockAt !== undefined
     && (!Number.isSafeInteger(game.clockAt) || game.clockAt <= 0)) return false;
 
-  const [first, second] = recipe.parents;
-  const [a, b, offspring] = game.collection;
-  if (a !== first || b !== second) return false;
+  if (!isValidSpaceProgress(game)) return false;
+  if (game.duel !== undefined && !isValidDuel(game.duel, game.collection)) return false;
+  if (game.race !== undefined && !isValidRace(game.race, game.collection)) return false;
 
-  if (game.collection.length === 3) {
-    return offspring === recipe.offspring && game.egg === null
-      && (game.habitat === null
-        ? game.sliz === 0
-        : isValidHabitat(game.habitat) && Number.isSafeInteger(game.sliz) && game.sliz >= 0);
+  const [first, second, ...hatched] = game.collection;
+  if (first !== recipe.parents[0] || second !== recipe.parents[1]) return false;
+  const allowed = [recipe.offspring, cosmicEgg.offspring, ...Object.values(shopEggs).map(offer => offer.offspring), ...hybridOffspring];
+  if (!hatched.every(name => allowed.includes(name))) return false;
+
+  if (!hatched.length) {
+    if (game.habitat !== null) return false;
+    if (game.egg === null) return game.sliz === recipe.price;
+    return game.sliz === 0 && isValidEgg(game.egg)
+      && game.egg.source === undefined;
   }
-  if (game.collection.length !== 2 || game.habitat !== null) return false;
-  if (game.egg === null) return game.sliz === recipe.price;
 
-  return game.sliz === 0
-    && Number.isSafeInteger(game.egg?.readyAt)
-    && game.egg.readyAt > 0;
+  if (hatched[0] !== recipe.offspring) return false;
+  if (game.habitat === null) return hatched.length === 1 && game.sliz === 0 && game.egg === null;
+  return isValidHabitat(game.habitat)
+    && (game.egg === null || isValidEgg(game.egg));
 }

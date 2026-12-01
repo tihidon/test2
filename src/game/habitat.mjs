@@ -1,10 +1,10 @@
 import { recipe } from './game.mjs';
 
-// test1: class 1 base × Parko's species factor, using the midpoint roll.
-const rateHundredths = Math.round(0.5 * 1.2 * 100);
+// Parko's production rate in sliz per second.
+export const productionRate = 15;
+const rateHundredths = productionRate * 100;
 const unitsPerSliz = 100_000;
 const maxElapsedMs = 86_400_000;
-export const productionRate = rateHundredths / 100;
 // Level 1: the larger of the base capacity and six hours of production.
 export const reservoirCapacity = Math.max(1_400, Math.round(productionRate * 6 * 3600));
 const capacityUnits = reservoirCapacity * unitsPerSliz;

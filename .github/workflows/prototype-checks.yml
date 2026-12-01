@@ -20,7 +20,7 @@ jobs:
           node-version: '24'
       - name: Check source format and module boundaries
         run: node --experimental-vm-modules --test tests/structure.check.mjs
-      - name: Run game clock regressions
+      - name: Run game regressions
         run: node --test
       - name: Install Chromium for smoke tests
         run: |

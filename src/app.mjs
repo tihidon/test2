@@ -1,23 +1,54 @@
-import { breed, hatch, newGame, recipe } from './game/game.mjs';
+import { arenaOutcome, playDuelTurn, startDuel } from './game/arena.mjs';
+import { breed, buyEgg, eggIncubationMs, hatch, newGame } from './game/game.mjs';
 import { createGameClock } from './game/clock.mjs';
+import { hatchCosmicEgg, placeCosmicEgg } from './game/crater.mjs';
 import { collectSliz, placeParko } from './game/habitat.mjs';
+import { startTraining } from './game/race.mjs';
+import {
+  claimExpedition, launchExpedition, nextFragmentWeekAt, solarCore, weeklyFragmentClaims,
+} from './game/spaceport.mjs';
+import { splitTimeToken, useTimeToken } from './game/timebreaker.mjs';
 import { loadGame, saveGame } from './storage/save.mjs';
+import { createArenaView } from './ui/arena.mjs';
 import { createBreedingView } from './ui/breeding.mjs';
 import { createCollectionView } from './ui/collection.mjs';
-import { mountFacilityScreens } from './ui/facilities.mjs';
+import { mountIslandObjects } from './ui/island-objects.mjs';
 import { createHabitatView } from './ui/habitat.mjs';
+import { createRaceView } from './ui/race.mjs';
+import { createTimeBreakerView } from './ui/timebreaker.mjs';
+import { createShopView } from './ui/shop.mjs';
+import { createSpaceView } from './ui/space.mjs';
 import { bindScreenNavigation } from './ui/navigation.mjs';
 
 const balance = document.querySelector('#balance');
 const collection = createCollectionView();
 const main = document.querySelector('main');
-mountFacilityScreens(main);
+mountIslandObjects(main);
 const openScreen = bindScreenNavigation(main);
 const saveStatus = document.querySelector('#save-status');
 const breeding = createBreedingView({ onBreed: startBreeding, onHatch: hatchEgg });
 const habitat = createHabitatView({ onPlace: placeResident, onCollect: collectProduction });
 
+const shop = createShopView({ onBuy: purchaseEgg });
+const race = createRaceView({ onStart: startRace });
+
+const arena = createArenaView({ onStart: startArena, onTurn: playArenaTurn });
+
+const timeBreaker = createTimeBreakerView({ onSplit: splitToken, onUse: applyToken });
+
+const space = createSpaceView({
+  onPlace: () => applySpaceAction(placeCosmicEgg, space.showCraterStatus, 'Cosmic Egg placed.', space.focusCrater),
+  onHatch: hatchInCrater,
+  onLaunch: entrant => applySpaceAction((state, now) => launchExpedition(state, entrant, now),
+    space.showSpaceportStatus, 'Expedition launched.', space.focusSpaceport),
+  onClaim: () => applySpaceAction(claimExpedition, space.showSpaceportStatus,
+    `Collected ${solarCore.fragments} cosmic fragments.`, space.focusSpaceport),
+});
+
 let storage;
+let spaceTimer;
+let raceTimer;
+let incubatorTimer;
 let game = newGame();
 
 // Load progress saved in the current tab.
@@ -34,7 +65,8 @@ try {
 const lastKnownTime = Math.max(
   game.clockAt ?? 0,
   game.habitat?.lastAt ?? 0,
-  game.egg ? game.egg.readyAt - recipe.incubationMs : 0,
+  game.race?.startedAt ?? 0,
+  game.egg ? game.egg.readyAt - eggIncubationMs(game.egg) : 0,
 );
 const gameNow = createGameClock(lastKnownTime);
 
@@ -63,6 +95,11 @@ function renderGame() {
   const now = gameNow();
   breeding.render(game, now);
   habitat.render(game, now);
+  shop.render(game);
+  race.render(game, now);
+  arena.render(game);
+  timeBreaker.render(game.timeTokens);
+  space.render(game, now);
 }
 
 // Start breeding and move focus to the incubator.
@@ -74,10 +111,59 @@ function startBreeding(first, second) {
     return;
   }
 
+  timeBreaker.showUseStatus('');
   breeding.showStatus('Breeding started. The egg is in the incubator.');
   renderGame();
   breeding.focusIncubator();
   scheduleIncubator();
+}
+
+// Buy an egg and take the player to the shared incubator.
+function purchaseEgg(offerId) {
+  try {
+    updateGame(buyEgg(game, gameNow(), offerId));
+  } catch (error) {
+    shop.showStatus(error.message);
+    return;
+  }
+
+  timeBreaker.showUseStatus('');
+  breeding.showStatus('Egg purchased. It is now in the incubator.');
+  renderGame();
+  openScreen('breeding-screen');
+  breeding.focusIncubator();
+  scheduleIncubator();
+}
+
+// Save token exchanges before updating both inventory displays.
+function splitToken() {
+  try {
+    updateGame(splitTimeToken(game));
+  } catch (error) {
+    timeBreaker.showSplitStatus(error.message);
+    return;
+  }
+  timeBreaker.render(game.timeTokens);
+  timeBreaker.showSplitStatus('One whole token was split into two halves.');
+}
+
+// Reschedule the incubator from the shortened deadline after spending a token.
+function applyToken(type) {
+  const now = gameNow();
+  const previousDeadline = game.egg?.readyAt;
+  try {
+    updateGame(useTimeToken(game, type, now));
+  } catch (error) {
+    timeBreaker.showUseStatus(error.message);
+    return;
+  }
+
+  const reduced = Math.ceil((previousDeadline - game.egg.readyAt) / 1000);
+  timeBreaker.render(game.timeTokens);
+  scheduleIncubator();
+  timeBreaker.showUseStatus(`Incubation shortened by ${reduced} s.`);
+  // A token that finishes incubation makes hatching the next keyboard action.
+  if (game.egg.readyAt <= now) breeding.focusHatch();
 }
 
 // Hatch the egg and open the collection.
@@ -89,10 +175,12 @@ function hatchEgg() {
     return;
   }
 
+  scheduleIncubator();
   renderGame();
   breeding.showStatus('');
+  timeBreaker.showUseStatus('');
   openScreen('collection-screen');
-  collection.showStatus(`${recipe.offspring} was added to your collection!`);
+  collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
 }
 
 // Place Parko in the habitat and start updating production.
@@ -124,28 +212,114 @@ function collectProduction() {
   habitat.showStatus(`Collected: ${game.sliz - previousBalance} sliz.`);
 }
 
+// Persist each space action before reporting progress or rewards.
+function applySpaceAction(action, showStatus, message, focus) {
+  try {
+    updateGame(action(game, gameNow()));
+  } catch (error) {
+    showStatus(error.message);
+    return false;
+  }
+  renderGame();
+  scheduleSpace();
+  focus?.();
+  showStatus(message);
+  return true;
+}
+
+function hatchInCrater() {
+  if (!applySpaceAction(hatchCosmicEgg, space.showCraterStatus, '')) return;
+  openScreen('collection-screen');
+  collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
+}
+
+// Refresh active countdowns or wake once at the weekly rollover while idle.
+function scheduleSpace() {
+  clearTimeout(spaceTimer);
+  const now = gameNow();
+  if (space.render(game, now)) {
+    spaceTimer = setTimeout(scheduleSpace, 1000);
+  } else if (weeklyFragmentClaims(game, now) > 0) {
+    spaceTimer = setTimeout(scheduleSpace, nextFragmentWeekAt(now) - now);
+  }
+}
+
+// Open a training duel and save the selected participant.
+function startArena(entrant) {
+  try {
+    updateGame(startDuel(game, entrant));
+  } catch (error) {
+    arena.showStatus(error.message);
+    return;
+  }
+
+  arena.showStatus('');
+  arena.render(game);
+  arena.focusTitle();
+}
+
+// Save each completed turn before showing the opponent's response.
+function playArenaTurn(move) {
+  try {
+    updateGame(playDuelTurn(game, move));
+  } catch (error) {
+    arena.showStatus(error.message);
+    return;
+  }
+
+  arena.showStatus('');
+  arena.render(game);
+  if (arenaOutcome(game.duel)) arena.focusTitle();
+}
+
+// Start a training run and keep the result tied to the game clock.
+function startRace(entrant) {
+  try {
+    updateGame(startTraining(game, entrant, gameNow()));
+  } catch (error) {
+    race.showStatus(error.message);
+    return;
+  }
+
+  race.showStatus('');
+  race.focusTitle();
+  scheduleRace();
+}
+
+// Replace any pending refresh when a new run starts between timer ticks.
+function scheduleRace() {
+  clearTimeout(raceTimer);
+  if (race.render(game, gameNow())) raceTimer = setTimeout(scheduleRace, 250);
+}
+
 // Refresh the reservoir display and announce when the egg is ready.
 function startReservoirUpdates() {
   setInterval(() => habitat.renderReserve(game.habitat, gameNow()), 1000);
 }
 
+// Replace the pending refresh and prevent an old egg callback from taking over.
 function scheduleIncubator() {
-  if (!game.egg) return;
+  clearTimeout(incubatorTimer);
+  const egg = game.egg;
+  if (!egg) return;
 
   const now = gameNow();
-  const remaining = game.egg.readyAt - now;
-  if (remaining <= 0) {
-    breeding.renderIncubator(game.egg, now);
-    return;
+  const remaining = egg.readyAt - now;
+  breeding.renderIncubator(egg, now);
+  if (remaining > 0) {
+    incubatorTimer = setTimeout(() => {
+      if (game.egg === egg) scheduleIncubator();
+    }, Math.min(remaining, 1000));
   }
-  setTimeout(scheduleIncubator, Math.min(remaining, recipe.incubationMs));
 }
 
 // Save elapsed time on reload even when no new action was taken.
 window.addEventListener('pagehide', () => {
-  if (game.egg || game.habitat) persistGame(game);
+  if (game.egg || game.habitat || game.race || game.craterEgg || game.expedition) persistGame(game);
 });
 
 renderGame();
 if (game.habitat) startReservoirUpdates();
 scheduleIncubator();
+if (game.race) scheduleRace();
+if (game.craterEgg || game.expedition || game.spaceportClaims) scheduleSpace();

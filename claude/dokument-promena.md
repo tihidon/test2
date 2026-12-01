@@ -384,3 +384,190 @@ Codex added checks for basic formatting, static module boundaries and
 cycles, the Node clock regressions, and a Chromium smoke test at 320 and
 1200 px. All checks passed locally. The workflow runs on pushes and pull
 requests to main.
+
+### Basic Egg shop purchase
+
+Codex implemented the initial shop offer. It unlocks after Parko moves into
+the habitat. The test1 lowest-tier price and incubation time are preserved
+at 100 sliz and 30 seconds. The prototype uses one purchase with Twig-Tail
+as the fixed hatch outcome. Save format 3 supports purchased eggs.
+The Node tests and structure checks passed. Chromium at 320 and 1200 px
+passed insufficient balance, one charge, occupied incubator rejection,
+hatching and reload, alongside the original breeding and habitat flow.
+
+### Parko production rate
+
+At the owner's request, Codex raised Parko's production to 15 sliz per
+second. The six-hour reservoir now holds 324,000 sliz. Saved balances are
+retained, and uncollected production uses the new rate from the saved
+production checkpoint. Node, structure and Chromium checks passed at
+320 and 1200 px, including the shop purchase funded by production.
+
+### Incubator countdown and collection parents
+
+Codex added a countdown in seconds for recipe, shop and alternate breeding
+eggs. Newly hatched snails appear in both parent selectors. Alternate pairs
+use the standard-tier cost, a 60-second window and a small deterministic
+offspring pool from test1. Save format 4 preserves alternate eggs.
+Chromium at 320 and 1200 px passed both countdowns, reload, a Parko and
+Twig-Tail pairing, and Leaf-Shell becoming selectable. Node and structure
+checks passed.
+
+### Racetrack training
+
+Codex activated Flower Valley as a 10-second training course. The player
+selects a snail, sees progress and can resume or read the last result
+after reloading the same tab. Training has no cost or rewards. Save
+format 5 remains compatible with older saves. The Node tests and structure
+checks passed. Chromium passed at 320 and 1200 px, including a run with a
+newly hatched Leaf-Shell, reload during training and an unchanged balance.
+
+### Portrait and landscape phone layouts
+
+Codex added a compact short-landscape header and island layout, with
+breeding and incubation side by side. Chromium smoke tests passed at
+320 × 650, 650 × 320 and 1200 × 700 px. Resizing during training preserved
+the screen, selected snail and active run. Node and structure checks passed.
+Physical phones were not tested.
+
+### Orientation handoff rules
+
+Codex documented file ownership, the short-landscape media query,
+layout and state invariants, and the checks required in both phone
+orientations. Verified the documented breakpoint, test sizes and
+destination files against the checkout. Documentation-only change.
+
+### Arena training duel
+
+Codex added a turn-based training duel with one opponent, Attack, Guard,
+and a charged Trail. Combat stats are fixed for the prototype. Saves record
+each turn, and training has no fee or rewards. Node verified invalid moves,
+a win, a loss and save compatibility. Chromium passed at 320 × 650,
+650 × 320 and 1200 × 700 px, including reload and rotation during a duel.
+Physical phones were not tested.
+
+### Full prototype review after Arena
+
+Codex reviewed the runtime and checked JavaScript syntax, basic formatting,
+module boundaries and five Node regressions. Chromium passed the full
+flow at 320 × 650, 650 × 320 and 1200 × 700 px. All 14 screens fit at
+480 × 320 px. An additional check reproduced a shared UI defect: after
+reloading an active race or duel, the saved participant still appears
+in the status, but its disabled dropdown shows the empty placeholder.
+The expected display is the participant recorded in the save. This review
+did not change the runtime. Other browsers and physical phones remain
+unverified.
+
+### Restore training selectors after reload
+
+Codex fixed the reported blank selection in an active race or duel.
+Both screens restore the saved participant after building the options.
+Chromium verified that Leaf-Shell remains selected while the selector is
+locked after reload and that selection becomes available after completion.
+All three viewport runs, five Node tests and both structure checks passed.
+
+### Rescan after training selector fix
+
+Codex reran syntax, formatting, dependency checks, five Node tests and
+the full Chromium smoke test at all three viewports. The restored
+Racetrack and Arena selectors passed. A controlled Chromium timer check
+reproduced a separate edge case: when a prior incubator refresh is delayed
+until after another action reveals the ready egg and the next egg is
+started, the stale callback schedules a second refresh for the new egg.
+The test observed two pending refreshes; no extra debit or hatch was
+observed. No runtime code changed during the rescan.
+
+### Incubator timer and future building screens
+
+Codex fixed the stale incubator timer and added a regression that holds
+the old callback until the next egg starts. Time Breaker and Cosmic
+Crater now have dedicated screens with direct navigation. Token splitting
+and cosmic hatching are still pending. Five Node tests, structure checks,
+three Chromium viewport runs and the delayed timer regression passed.
+
+### Shared island object registry
+
+Codex registered every menu destination except Island as an island
+object. The main menu and existing Love House and Habitat markers share
+the same keys and screen routes. Remaining map positions and artwork
+are pending. The browser test checks all 13 object routes and both markers.
+
+Codex rescanned the object registry. All five Node tests, format and
+structure checks, three Chromium viewport runs and the incubator timer
+regression passed. The rescan made no runtime changes.
+
+### Historical economy reference
+
+Codex recorded the owner-supplied v153 economy summary as a historical
+reference and linked it from the docs index. Runtime code was not changed.
+
+### Time Breaker and expanded egg shop
+
+Codex implemented token splitting and incubation reductions of 10 seconds
+per half and 30 seconds per whole token. The prototype starts with one
+whole token. Save format 7 preserves the inventory and shortened deadline.
+The shop offers repeatable Basic and Standard eggs with the same shared
+incubator. Node verified both token values, an empty or ready incubator,
+repeat purchases and legacy eggs. Chromium passed both orientations,
+desktop, time token spending and reload, and hatching both offer tiers.
+
+### Time Breaker and shop QA review
+
+Codex reran six Node tests, format and structure checks, the full Chromium
+smoke suite at all three viewport sizes, and both timer and shop/token
+regressions. A separate keyboard check reproduced a focus issue with both
+token types: when a token makes the egg ready immediately, the next Tab
+skips Hatch egg because that button appears before the focused token
+control. Token spending and hatching state remained correct. This review
+did not change runtime code.
+
+### Keyboard focus after instant incubation
+
+Codex fixed the Time Breaker QA finding. When a token makes the egg ready
+immediately, focus moves to Hatch egg. Chromium verified Enter-to-hatch
+with both token types in portrait and landscape. The full browser suite,
+six Node tests, format and module structure checks passed.
+
+### Cosmic Crater and Spaceport
+
+Codex implemented a separate cosmic incubation slot and one Solar Core
+expedition. The prototype preserves the test1 timing and fragment values.
+Save format 8 stores both deadlines, fragments, and weekly claims.
+Seven Node tests, format and structure checks, all three Chromium viewport
+runs, and the combined expedition and crater regression passed. The browser
+test advances the game clock and seeds existing fragment progress.
+
+### Space feature defensive review
+
+Codex reran seven Node tests, format and structure checks, and all
+Chromium viewport and focused regressions. A separate auditor reviewed
+the captured state flow. A controlled browser check confirmed a low-severity
+Spaceport display defect: the weekly claim counter can remain at 2/2
+after the week changes in an idle tab. The domain allows the new launch
+and the counter then updates to 0/2. The crater's independent slot and
+single claim/hatch behavior passed. No runtime code changed.
+
+### Expanded prototype review
+
+Codex reran the full Chromium suite, seven Node tests, JavaScript syntax,
+format and module checks. Additional Chromium probes covered all 14 menu
+destinations at 280 × 640 and 480 × 320, increased root text size in
+portrait and landscape, failed session writes, and malformed saves.
+The failed write warning worked and the malformed record survived unchanged.
+The tested navigation pages made no external requests.
+
+Confirmed findings: at 320 × 650 with the root text size increased to
+32 px, Breeding, Racetrack, Arena and Spaceport extend beyond the page
+width. A duplicate snail selected as Twig-Tail #2 retains the correct
+entrant but appears without its number in the race status. The previously
+confirmed idle weekly counter mismatch remains open. Runtime was unchanged.
+Other browsers, screen readers and physical phones remain unverified.
+
+### Fix the three expanded audit findings
+
+Codex constrained native controls to their panels, reused numbered snail
+labels in race, arena and expedition status, and refreshed the idle
+Spaceport counter at the next game-week boundary. Chromium checked all
+14 screens at 320 × 650 with 32 px root text, duplicate entrant names
+and idle weekly rollover. Seven Node tests, format and structure checks,
+the three viewport runs and the existing focused regressions passed.

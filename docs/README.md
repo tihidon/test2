@@ -449,3 +449,6 @@ Sources: https://developers.cloudflare.com/workers/static-assets/routing/advance
 ## Prototip u test2
 
 [Arhitektura prototipa](ARHITEKTURA-TEST2.md) opisuje podelu koda i pravila izmena u test2.
+
+[Istorijska ekonomija beta v153](istorija/EKONOMIJA-V153.md) čuva pregled
+valuta, izvora, potrošnje i limita iz novembra 2026.

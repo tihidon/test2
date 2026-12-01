@@ -1,11 +1,12 @@
 import os
+from datetime import datetime, timezone
 
 from playwright.sync_api import expect, sync_playwright
 
 
 # Exercise navigation, breeding, habitat and persistence on narrow and wide screens.
-def check_game(browser, origin, width):
-    page = browser.new_page(viewport={"width": width, "height": 700}, has_touch=width == 320)
+def check_game(browser, origin, width, height, mobile):
+    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=mobile, is_mobile=mobile)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.clock.install()
@@ -16,6 +17,24 @@ def check_game(browser, origin, width):
     expect(buttons).to_have_count(14)
     assert buttons.evaluate_all("(items) => new Set(items.map(item => item.offsetTop)).size") == 2
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    # Every object menu item points to its own registered screen.
+    object_buttons = menu.locator("button[data-island-object]")
+    expect(object_buttons).to_have_count(13)
+    assert object_buttons.evaluate_all("""(controls) => {
+      const keys = controls.map(control => control.dataset.islandObject);
+      return new Set(keys).size === controls.length && controls.every(control => {
+        const screen = document.getElementById(control.getAttribute('aria-controls'));
+        return screen?.dataset.islandObject === control.dataset.islandObject;
+      });
+    }""")
+    island_locations = page.get_by_role("navigation", name="Island locations")
+    for name, key in (("Love House", "breeding"), ("Habitat", "habitat")):
+        marker = island_locations.get_by_role("button", name=name)
+        expect(marker).to_have_attribute("data-island-object", key)
+        marker.press("Enter")
+        expect(menu.locator(f'button[data-island-object="{key}"]')).to_have_attribute("aria-current", "page")
+        page.get_by_role("button", name="Back to island").press("Enter")
+
     for button in buttons.all():
         target = button.get_attribute("aria-controls")
         button.press("Enter")
@@ -23,38 +42,388 @@ def check_game(browser, origin, width):
         expect(page.locator(f"#{target}")).to_be_visible()
         expect(page.locator("[data-screen]:visible")).to_have_count(1)
 
+    # Keep both future buildings directly reachable and preserve their return paths.
+    menu.get_by_role("button", name="Time Breaker").press("Enter")
+    expect(page.get_by_role("heading", name="Time Breaker")).to_be_focused()
+    page.get_by_role("button", name="Open incubator").press("Enter")
+    expect(page.locator("#incubator")).to_be_visible()
+    menu.get_by_role("button", name="Cosmic Crater").press("Enter")
+    expect(page.get_by_role("heading", name="Cosmic egg slot")).to_be_visible()
+    page.get_by_role("button", name="Back to island").press("Enter")
+    expect(page.locator("#island-title")).to_be_focused()
+
     breeding = menu.get_by_role("button", name="Breeding")
     breeding.press("Enter")
-    page.get_by_label("First parent").select_option("Plamenko")
+    page.get_by_label("First parent").select_option(label="Plamenko")
     second_parent = page.get_by_label("Second parent")
-    second_parent.select_option("Plamenko")
+    second_parent.select_option(label="Plamenko")
     start = page.get_by_role("button", name="Start breeding")
     start.press("Enter")
-    expect(page.locator("#status")).to_have_text("Choose Plamenko and Kapljica.")
+    expect(page.locator("#status")).to_have_text("Choose two different snails from your collection.")
     expect(page.locator("#balance")).to_have_text("750 sliz")
-    second_parent.select_option("Kapljica")
+    second_parent.select_option(label="Kapljica")
     start.press("Enter")
     expect(page.locator("#incubator-title")).to_be_focused()
+    expect(page.locator("#incubator")).to_have_text("Hatches in 5 s.")
 
     page.reload()
     expect(page.locator("#balance")).to_have_text("0 sliz")
     breeding.press("Enter")
-    page.clock.fast_forward(5100)
+    page.clock.fast_forward(2100)
+    expect(page.locator("#incubator")).to_have_text("Hatches in 3 s.")
+    page.clock.fast_forward(3000)
     page.get_by_role("button", name="Hatch egg").press("Enter")
     expect(page.locator("#collection-title")).to_be_focused()
     expect(page.locator("#collection").get_by_text("Parko", exact=True)).to_have_count(1)
 
     habitat = menu.get_by_role("button", name="Habitat")
-    if width == 320:
+    if mobile:
         habitat.tap()
     else:
         habitat.click()
     page.get_by_role("button", name="Place Parko").click()
+    expect(page.locator("#habitat-rate")).to_have_text("15 sliz/s")
     page.clock.fast_forward(2100)
     page.get_by_role("button", name="Collect sliz").click()
+    balance = page.locator("#balance")
+    collected = int(balance.inner_text().split()[0])
+    assert 31 <= collected < 100
     page.reload()
-    expect(page.locator("#balance")).to_have_text("1 sliz")
+    expect(balance).to_have_text(f"{collected} sliz")
+    # Earn the shop price through production, then buy and hatch a second egg.
+    shop = menu.get_by_role("button", name="Shop")
+    shop.click()
+    expect(page.get_by_role("heading", name="Basic Egg")).to_be_visible()
+    page.get_by_role("button", name="Buy Basic Egg").click()
+    expect(page.locator("#shop-status")).to_have_text("Not enough sliz.")
+    page.clock.fast_forward(7000)
+    habitat.click()
+    page.get_by_role("button", name="Collect sliz").click()
+    before = int(balance.inner_text().split()[0])
+    assert before >= 100
+    shop.click()
+    page.get_by_role("button", name="Buy Basic Egg").press("Enter")
+    expect(page.locator("#incubator-title")).to_be_focused()
+    expect(balance).to_have_text(f"{before - 100} sliz")
+    shop.click()
+    page.get_by_role("button", name="Buy Basic Egg").click()
+    expect(page.locator("#shop-status")).to_have_text("The incubator is occupied.")
+    expect(balance).to_have_text(f"{before - 100} sliz")
+    page.reload()
+    breeding.click()
+    expect(page.get_by_role("button", name="Hatch egg")).to_be_hidden()
+    expect(page.locator("#incubator")).to_have_text("Hatches in 30 s.")
+    page.clock.fast_forward(30100)
+    page.get_by_role("button", name="Hatch egg").press("Enter")
+    expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
+    page.reload()
+    menu.get_by_role("button", name="Collection").click()
+    expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
+    expect(balance).to_have_text(f"{before - 100} sliz")
+    # Breed a newly hatched shop snail with Parko after earning the breeding cost.
+    habitat.click()
+    page.clock.fast_forward(51000)
+    page.get_by_role("button", name="Collect sliz").click()
+    breeding.click()
+    page.get_by_label("First parent").select_option(label="Parko")
+    second_parent.select_option(label="Twig-Tail")
+    start.press("Enter")
+    expect(page.locator("#incubator")).to_have_text("Hatches in 60 s.")
+    page.reload()
+    breeding.click()
+    page.clock.fast_forward(60100)
+    page.get_by_role("button", name="Hatch egg").press("Enter")
+    expect(page.locator("#collection").get_by_text("Leaf-Shell", exact=True)).to_have_count(1)
+    breeding.click()
+    if mobile:
+        columns = page.locator("#breeding-screen .island").evaluate(
+            "(layout) => getComputedStyle(layout).gridTemplateColumns.split(' ').length"
+        )
+        assert columns == (2 if width > height else 1)
+    expect(page.get_by_label("First parent").locator("option", has_text="Leaf-Shell")).to_have_count(1)
+    # Use a newly hatched snail in training and resume the run after reloading.
+    racetrack = menu.get_by_role("button", name="Racetrack")
+    racetrack.click()
+    training = page.get_by_role("button", name="Start training")
+    training.press("Enter")
+    expect(page.locator("#race-status")).to_have_text("Choose a snail from your collection.")
+    race_entrant = page.get_by_label("Racing snail")
+    selected_entrant = race_entrant.select_option(label="Leaf-Shell")[0]
+    before_training = balance.inner_text()
+    training.press("Enter")
+    expect(page.locator("#races-title")).to_be_focused()
+    expect(training).to_be_disabled()
+    if mobile:
+        # Rotate an active run without reloading or losing the selected snail.
+        page.set_viewport_size({"width": height, "height": width})
+        expect(page.locator("#races-screen")).to_be_visible()
+        expect(race_entrant).to_have_value(selected_entrant)
+        expect(page.locator("#race-result")).to_have_text("Leaf-Shell is racing.")
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.set_viewport_size({"width": width, "height": height})
+        expect(training).to_be_disabled()
+    page.clock.fast_forward(4500)
+    page.reload()
+    racetrack.click()
+    expect(page.locator("#race-result")).to_have_text("Leaf-Shell is racing.")
+    expect(race_entrant).to_be_disabled()
+    expect(race_entrant).to_have_value(selected_entrant)
+    page.clock.fast_forward(5600)
+    expect(page.locator("#race-result")).to_have_text("Leaf-Shell finished in 10 s.")
+    expect(training).to_be_enabled()
+    expect(race_entrant).to_be_enabled()
+    expect(balance).to_have_text(before_training)
+    page.reload()
+    racetrack.click()
+    expect(page.locator("#race-result")).to_have_text("Leaf-Shell finished in 10 s.")
+    # A saved Arena turn resumes with the same health and energy.
+    arena = menu.get_by_role("button", name="Arena")
+    arena.click()
+    duel = page.get_by_role("button", name="Start duel")
+    duel.press("Enter")
+    expect(page.locator("#arena-status")).to_have_text("Choose a snail from your collection.")
+    duel_entrant = page.get_by_label("Dueling snail")
+    selected_duelist = duel_entrant.select_option(label="Leaf-Shell")[0]
+    duel.press("Enter")
+    expect(page.locator("#arena-title")).to_be_focused()
+    trail = page.get_by_role("button", name="Trail", exact=True)
+    trail.click()
+    expect(page.locator("#arena-status")).to_have_text("Trail needs 3 energy.")
+    page.get_by_role("button", name="Guard", exact=True).click()
+    page.reload()
+    arena.click()
+    expect(page.locator("#arena-stats")).to_have_text("Leaf-Shell: 33 HP · Opponent: 34 HP · Energy: 1/3")
+    expect(duel_entrant).to_be_disabled()
+    expect(duel_entrant).to_have_value(selected_duelist)
+    if mobile:
+        page.set_viewport_size({"width": height, "height": width})
+        expect(duel).to_be_disabled()
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    attack = page.get_by_role("button", name="Attack", exact=True)
+    attack.click()
+    attack.click()
+    trail.press("Enter")
+    expect(page.locator("#arena-result")).to_have_text("Training won.")
+    expect(duel_entrant).to_be_enabled()
+    expect(page.locator("#arena-title")).to_be_focused()
+    expect(balance).to_have_text(before_training)
     assert not errors, errors
+    page.close()
+
+
+# Hold the old countdown callback until a new egg owns the incubator.
+def check_incubator_timer(browser, origin):
+    page = browser.new_page()
+    page.add_init_script("""
+      window.simulatedTime = 0;
+      performance.now = () => window.simulatedTime;
+      sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+        schema: 6,
+        game: {sliz: 1600, collection: ['Plamenko', 'Kapljica', 'Parko'],
+          egg: null, habitat: {lastAt: Date.now() - 5000, reserveUnits: 0}}
+      }));
+    """)
+    page.goto(origin)
+    page.evaluate("""() => {
+      window.pendingIncubatorTicks = new Map();
+      window.nextTickId = 0;
+      window.setTimeout = callback => {
+        const id = ++window.nextTickId;
+        window.pendingIncubatorTicks.set(id, callback);
+        return id;
+      };
+      window.clearTimeout = id => window.pendingIncubatorTicks.delete(id);
+    }""")
+
+    menu = page.get_by_role("navigation", name="Main menu")
+    breeding = menu.get_by_role("button", name="Breeding")
+    breeding.click()
+    page.get_by_label("First parent").select_option(label="Plamenko")
+    page.get_by_label("Second parent").select_option(label="Kapljica")
+    start = page.get_by_role("button", name="Start breeding")
+    start.click()
+    page.evaluate("""() => {
+      window.oldTick = [...window.pendingIncubatorTicks.values()][0];
+      window.simulatedTime = 5100;
+    }""")
+    menu.get_by_role("button", name="Habitat").click()
+    page.get_by_role("button", name="Collect sliz").click()
+    breeding.click()
+    page.get_by_role("button", name="Hatch egg").click()
+    assert page.evaluate("window.pendingIncubatorTicks.size") == 0
+
+    breeding.click()
+    start.click()
+    charged = page.locator("#balance").inner_text()
+    page.evaluate("window.oldTick()")
+    assert page.evaluate("window.pendingIncubatorTicks.size") == 1
+    expect(page.locator("#balance")).to_have_text(charged)
+    expect(page.locator("#incubator")).to_have_text("Hatches in 5 s.")
+    page.close()
+
+
+# Buy both egg tiers and verify token spending and reload in the browser.
+def check_shop_tokens(browser, origin):
+    for width, height, token, remaining in ((320, 650, "half", 50), (650, 320, "whole", 30)):
+        page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
+        page.clock.install()
+        page.goto(origin)
+        page.evaluate("""() => sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+          schema: 6, game: {sliz: 1000, collection: ['Plamenko', 'Kapljica', 'Parko', 'Twig-Tail'],
+            egg: null, habitat: {lastAt: Date.now(), reserveUnits: 0}}
+        }))""")
+        page.reload()
+        menu = page.get_by_role("navigation", name="Main menu")
+        menu.get_by_role("button", name="Time Breaker").tap()
+        expect(page.locator("#time-token-inventory")).to_have_text("Whole tokens: 1 · Half tokens: 0")
+        if token == "half":
+            page.get_by_role("button", name="Split whole token").tap()
+            expect(page.locator("#time-token-inventory")).to_have_text("Whole tokens: 0 · Half tokens: 2")
+        page.get_by_role("button", name="Open incubator").tap()
+        shortcut = page.get_by_role("button", name=f"Use {token} token")
+        shortcut.tap()
+        expect(page.locator("#incubator-token-status")).to_have_text("No egg is still incubating.")
+
+        menu.get_by_role("button", name="Shop").tap()
+        page.get_by_role("button", name="Buy Standard Egg").tap()
+        expect(page.locator("#balance")).to_have_text("500 sliz")
+        shortcut.tap()
+        expect(page.locator("#incubator")).to_have_text(f"Hatches in {remaining} s.")
+        page.reload()
+        menu.get_by_role("button", name="Breeding").tap()
+        expect(page.locator("#incubator")).to_have_text(f"Hatches in {remaining} s.")
+        halves = 1 if token == "half" else 0
+        expect(page.locator("#incubator-token-inventory")).to_have_text(f"Whole tokens: 0 · Half tokens: {halves}")
+        page.clock.fast_forward(remaining * 1000 + 100)
+        page.get_by_role("button", name="Hatch egg").tap()
+        expect(page.locator("#collection").get_by_text("Spark-Shell", exact=True)).to_have_count(1)
+
+        menu.get_by_role("button", name="Shop").tap()
+        page.get_by_role("button", name="Buy Basic Egg").tap()
+        expect(page.locator("#balance")).to_have_text("400 sliz")
+        page.clock.fast_forward(30100)
+        page.get_by_role("button", name="Hatch egg").tap()
+        page.reload()
+        menu.get_by_role("button", name="Collection").tap()
+        expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(2)
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        page.close()
+
+
+# Instant incubation puts the next action under keyboard focus for either token.
+def check_token_hatch_focus(browser, origin):
+    for token, width, height in (("whole", 320, 650), ("half", 650, 320)):
+        page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
+        page.clock.install()
+        page.goto(origin)
+        menu = page.get_by_role("navigation", name="Main menu")
+        if token == "half":
+            menu.get_by_role("button", name="Time Breaker").press("Enter")
+            page.get_by_role("button", name="Split whole token").press("Enter")
+        menu.get_by_role("button", name="Breeding").press("Enter")
+        page.get_by_label("First parent").select_option(label="Plamenko")
+        page.get_by_label("Second parent").select_option(label="Kapljica")
+        page.get_by_role("button", name="Start breeding").press("Enter")
+        page.get_by_role("button", name=f"Use {token} token").press("Enter")
+        hatch = page.get_by_role("button", name="Hatch egg")
+        expect(hatch).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#collection-title")).to_be_focused()
+        expect(page.locator("#collection").get_by_text("Parko", exact=True)).to_have_count(1)
+        page.close()
+
+
+# One expedition funds the last fragments for a crater egg while the regular slot stays independent.
+def check_spaceport_crater(browser, origin):
+    page = browser.new_page(viewport={"width": 650, "height": 320}, is_mobile=True, has_touch=True)
+    page.clock.install()
+    page.goto(origin)
+    page.evaluate("""() => sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 8, game: {sliz: 100, collection: ['Plamenko', 'Kapljica', 'Parko'],
+        egg: null, habitat: {lastAt: Date.now(), reserveUnits: 0},
+        timeTokens: {whole: 1, half: 0}, cosmicFragments: 67}
+    }))""")
+    page.reload()
+    menu = page.get_by_role("navigation", name="Main menu")
+    crater = menu.get_by_role("button", name="Cosmic Crater")
+    spaceport = menu.get_by_role("button", name="Spaceport")
+    crater.press("Enter")
+    page.get_by_role("button", name="Place Cosmic Egg").press("Enter")
+    expect(page.locator("#crater-status")).to_have_text("Not enough cosmic fragments.")
+
+    spaceport.tap()
+    page.get_by_label("Expedition snail").select_option(label="Kapljica")
+    page.get_by_role("button", name="Launch expedition").press("Enter")
+    expect(page.locator("#expeditions-title")).to_be_focused()
+    page.reload()
+    spaceport.tap()
+    expect(page.get_by_label("Expedition snail")).to_have_value("1")
+    expect(page.get_by_role("button", name="Claim fragments")).to_be_hidden()
+    page.clock.fast_forward(86_400_100)
+    page.get_by_role("button", name="Claim fragments").press("Enter")
+    expect(page.locator("#spaceport-status")).to_have_text("Collected 3 cosmic fragments.")
+    expect(page.get_by_role("button", name="Claim fragments")).to_be_hidden()
+
+    menu.get_by_role("button", name="Shop").tap()
+    page.get_by_role("button", name="Buy Basic Egg").tap()
+    crater.tap()
+    expect(page.locator("#cosmic-fragments")).to_have_text("Cosmic fragments: 70 / 70")
+    page.get_by_role("button", name="Place Cosmic Egg").press("Enter")
+    expect(page.locator("#crater-title")).to_be_focused()
+    expect(page.locator("#cosmic-fragments")).to_have_text("Cosmic fragments: 0 / 70")
+    expect(page.get_by_role("button", name="Hatch Cosmic Egg")).to_be_hidden()
+    page.reload()
+    page.clock.fast_forward(432_000_100)
+    crater.tap()
+    page.get_by_role("button", name="Hatch Cosmic Egg").press("Enter")
+    expect(page.locator("#collection").get_by_text("Starfall-Infant", exact=True)).to_have_count(1)
+    menu.get_by_role("button", name="Breeding").tap()
+    page.get_by_role("button", name="Hatch egg", exact=True).press("Enter")
+    expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.close()
+
+
+# Cover the three audit findings with larger text, matching labels and an idle rollover.
+def check_audit_regressions(browser, origin):
+    page = browser.new_page(viewport={"width": 320, "height": 650}, is_mobile=True, has_touch=True)
+    boundary = datetime.fromtimestamp(7 * 86400 * 2969 - 30, tz=timezone.utc)
+    page.clock.install(time=boundary)
+    page.goto(origin)
+    page.evaluate("""() => {
+      const now = Date.now();
+      sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+        schema: 8, game: {sliz: 0, collection: ['Plamenko', 'Kapljica', 'Parko', 'Twig-Tail', 'Twig-Tail'],
+          egg: null, habitat: {lastAt: now, reserveUnits: 0}, timeTokens: {whole: 1, half: 0},
+          cosmicFragments: 6, spaceportClaims: {week: Math.floor(now / 604800000), count: 2}}
+      }));
+    }""")
+    page.reload()
+    page.evaluate("document.documentElement.style.fontSize = '32px'")
+    menu = page.get_by_role("navigation", name="Main menu")
+    for button in menu.get_by_role("button").all():
+        screen = button.get_attribute("aria-controls")
+        button.press("Enter")
+        assert page.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth"), screen
+
+    menu.get_by_role("button", name="Racetrack").press("Enter")
+    page.get_by_label("Racing snail").select_option(label="Twig-Tail #2")
+    page.get_by_role("button", name="Start training").press("Enter")
+    expect(page.locator("#race-result")).to_have_text("Twig-Tail #2 is racing.")
+
+    menu.get_by_role("button", name="Arena").press("Enter")
+    page.get_by_label("Dueling snail").select_option(label="Twig-Tail #2")
+    page.get_by_role("button", name="Start duel").press("Enter")
+    expect(page.locator("#arena-stats")).to_contain_text("Twig-Tail #2: 40 HP")
+
+    menu.get_by_role("button", name="Spaceport").press("Enter")
+    weekly = page.locator("#expedition-weekly")
+    expect(weekly).to_contain_text("2 / 2")
+    page.clock.fast_forward(31_000)
+    expect(weekly).to_contain_text("0 / 2")
+    page.get_by_label("Expedition snail").select_option(label="Twig-Tail #2")
+    page.get_by_role("button", name="Launch expedition").press("Enter")
+    expect(page.locator("#expedition-progress")).to_contain_text("Twig-Tail #2 returns in")
     page.close()
 
 
@@ -62,6 +431,16 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         origin = os.environ.get("SNAIL_TEST_URL", "http://127.0.0.1:3000/")
-        for width in (320, 1200):
-            check_game(browser, origin, width)
-            print(f"Chromium smoke test passed at {width} px.")
+        for width, height, mobile in ((320, 650, True), (650, 320, True), (1200, 700, False)):
+            check_game(browser, origin, width, height, mobile)
+            print(f"Chromium smoke test passed at {width} × {height} px.")
+        check_incubator_timer(browser, origin)
+        print("Incubator timer regression passed.")
+        check_shop_tokens(browser, origin)
+        print("Shop offers and time token regression passed.")
+        check_token_hatch_focus(browser, origin)
+        print("Token hatch keyboard focus regression passed.")
+        check_spaceport_crater(browser, origin)
+        print("Spaceport and Cosmic Crater regression passed.")
+        check_audit_regressions(browser, origin)
+        print("Text sizing, entrant labels and idle weekly rollover regressions passed.")

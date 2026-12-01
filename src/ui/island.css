@@ -101,3 +101,8 @@
 
 .island-location:first-child { transform: translateY(-1.1rem); }
 .island-location:last-child { transform: translateY(1.1rem); }
+
+/* Keep island locations within reach on short landscape screens. */
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 30rem) {
+  .island-map { min-height: clamp(10rem, 45vh, 15rem); }
+}

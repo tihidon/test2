@@ -13,7 +13,7 @@ test('clock rollback does not lock a ready egg', ({ mock }) => {
   mock.method(performance, 'now', () => elapsed);
 
   const now = createGameClock();
-  const game = breed(newGame(), ...recipe.parents, now());
+  const game = breed(newGame(), 0, 1, now());
   elapsed = recipe.incubationMs - 1;
   assert.throws(() => hatch(game, now()), /not ready/);
 
@@ -34,10 +34,11 @@ test('clock rollback preserves the reserve and collection is credited once', ({ 
   mock.method(performance, 'now', () => elapsed);
 
   const now = createGameClock();
-  const egg = breed(newGame(), ...recipe.parents, now());
+  const egg = breed(newGame(), 0, 1, now());
   elapsed = recipe.incubationMs;
   const game = placeParko(hatch(egg, now()), now());
-  elapsed += 5_000;
+  assert.equal(availableSliz(game.habitat, now() + 1_000), 15);
+  elapsed += 200;
   assert.equal(availableSliz(game.habitat, now()), 3);
 
   wallTime = 99_000;

@@ -18,7 +18,7 @@ Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/st
 1. **Jedan vlasnik svakog poslovnog pravila.** Cena recepta dolazi iz domena i služi i prikazu i naplati. Stopa proizvodnje i kapacitet dolaze iz modula staništa. Promena formule se radi kod njenog vlasnika, uz proveru prikaza i izvršenja.
 2. **Radnja ide od prikaza kroz aplikaciju do domena.** Kontrola šalje nameru, aplikacija poziva domensku funkciju sa trenutnim stanjem i vremenom, domen validira i vraća novo stanje. Tek potom aplikacija pokušava čuvanje i osvežava prikaz. Odbijena radnja zadržava saldo, jaje i zbirku.
 3. **Vreme je ulaz u obračun.** Rok jajeta i početak intervala proizvodnje su apsolutne vremenske oznake. Tajmeri osvežavaju prikaz. [Sat igre](../src/game/clock.mjs) koristi monotono vreme dok je stranica otvorena. Pri osvežavanju nastavlja od kasnijeg od sistemskog vremena i poslednje sačuvane tačke. Domen računa proizvodnju prema proteklom vremenu i čuva ostatak ispod jednog sliza pri prikupljanju. Pri promenama vremena proveri osvežavanje, povratak iz pozadine i pomeranje sistemskog sata.
-4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1 i 2. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
+4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–8. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
 5. **Očuvaj pristupačnost pri promeni prikaza.** Koristi postojeće semantičke kontrole, vidljiv fokus i tekstualna stanja. Uzgoj pokreće dugme direktno, što omogućava rad u ugrađenom pregledu koji blokira obrasce. Posle uzgoja fokus ide na inkubator, a posle izleganja na zbirku.
 6. **Proveri izmenu kroz normalan ulaz igre.** Iz korena pokreni `python3 -m http.server 8000`. Proveri sintaksu izmenjenih modula i izvrši odgovarajući pozitivan i negativan slučaj. Za promene uzgoja, staništa ili čuvanja ponovi povezani tok od roditelja do Parka, prikupljanje i osvežavanje. Za promene prikaza proveri tastaturu i uski ekran.
 
@@ -88,8 +88,8 @@ usklađeni i pri povratku sa ostrva ili automatskom otvaranju zbirke.
 Prikaz zbirke je u [ui/collection.mjs](../src/ui/collection.mjs).
 
 Prodavnica, Trkalište, Arena i dodatne lokacije iz test1 otvaraju se
-direktno iz glavnog menija. Njihove nazive, kratke opise i ulazne ekrane
-održava [ui/facilities.mjs](../src/ui/facilities.mjs). Meni koristi dva
+direktno iz glavnog menija. Nazive, kratke opise i ulazne ekrane ostalih lokacija
+održava [ui/island-objects.mjs](../src/ui/island-objects.mjs). Meni koristi dva
 reda i može da se pomera vodoravno na uskim ekranima. Nova lokacija
 koristi postojeći modul za otvaranje ekrana i fokus.
 
@@ -97,3 +97,136 @@ U početnom dizajnu postojeći ekrani ostaju direktno dostupni iz glavnog
 menija. Novi sloj navigacije opravdan je kada rešava konkretan problem
 snalaženja igrača. Pri reorganizaciji se uklanjaju zastareli ekrani, kontrole,
 selektori i logika, a komentari uz preostale celine ostaju ažurni.
+
+## Prodavnica i inkubator
+
+Prikaz ponude je u [ui/shop.mjs](../src/ui/shop.mjs). Cena, trajanje i
+pravilo kupovine su u [game/game.mjs](../src/game/game.mjs). Prvi artikal
+košta 100 sliza i koristi isti inkubator kao uzgoj. Otključava se kada je
+Parko smešten u stanište, čime početni budžet ostaje dovoljan za prvi uzgoj.
+Basic Egg košta 100 sliza, traje 30 sekundi i daje Twig-Tail. Standard Egg
+košta 500 sliza, traje 60 sekundi i daje Spark-Shell. Kupovine se mogu
+ponavljati kada je inkubator slobodan. Zapis verzije 7 čuva vrstu ponude.
+Starije kupljeno jaje bez oznake ponude učitava se kao Basic Egg.
+
+## Odbrojavanje i roditelji iz zbirke
+
+Inkubator prikazuje preostale sekunde prema sačuvanom roku i satu igre.
+Aplikacija osvežava prikaz, a domen proverava rok pri izleganju. Oba izbora
+roditelja prate zbirku i koriste indeks pojedinačnog puža, uz broj u oznaci
+ako više puževa ima isto ime. Prvi recept ostaje Parko. Za ostale parove
+prototip koristi standardnu cenu od 750 sliza, 60 sekundi inkubacije i mali
+izbor vrsta iz test1. Očekivani potomak se čuva uz jaje u zapisu verzije 4.
+
+## Trkalište
+
+[game/race.mjs](../src/game/race.mjs) definiše trening na stazi Flower Valley.
+Prototip ima fiksno trajanje od 10 sekundi, jedan aktivan trening i nema
+nagrade. Stanje čuva vreme starta i poziciju izabranog puža u zbirci.
+Pozicija je stabilna dok se zbirka samo dopunjava. Pre brisanja ili promene
+redosleda puževa uvedi trajne identifikatore i migraciju.
+
+[ui/race.mjs](../src/ui/race.mjs) prikazuje napredak i rezultat. Koristi
+isti izbor pojedinačnih puževa kao uzgoj. Aplikacija pokreće tajmer prikaza
+i prosleđuje zajednički sat. Zapis verzije 5 učitava i ranije verzije.
+
+## Orijentacija telefona
+
+**Uspravno (portrait)** znači da je prikaz viši nego što je širok.
+**Položeno (landscape)** znači da je prikaz širi nego što je visok.
+Svaki ekran igre mora da bude upotrebljiv u oba položaja. Rotacija menja
+raspored istih elemenata i zadržava otvoreni ekran, izabranog puža, započetu
+radnju, saldo i rokove na zajedničkom satu.
+
+| Šta se menja | Gde je vlasnik |
+|---|---|
+| Redosled i značenje ekrana, navigacije i dugmadi | [index.html](../index.html) |
+| Zaglavlje, meni, kontrole i raspored uzgoja i inkubatora | [src/ui/style.css](../src/ui/style.css) |
+| Visina mape i izgled lokacija na ostrvu | [src/ui/island.css](../src/ui/island.css) |
+| Otvaranje ekrana i prelazak fokusa | [src/ui/navigation.mjs](../src/ui/navigation.mjs) |
+| Stanje i vreme inkubacije, proizvodnje i trke | [src/game/](../src/game/) i [src/app.mjs](../src/app.mjs) |
+
+Osnovni raspored je prilagodljiv. Dodatni kompaktni raspored važi za
+položen prikaz visine najviše `30rem` i širine najmanje `30rem`.
+Tada je zaglavlje niže, mapa kraća, a uzgoj i inkubator su jedan pored
+drugog. Ostale dimenzije koriste osnovni raspored. Vertikalno pomeranje
+stranice je dozvoljeno, a horizontalno pomeranje je ograničeno na meni
+kada sve njegove stavke ne stanu. Kontrole zadržavaju najmanje 44 CSS px
+visine, čitljive nazive i vidljiv fokus tastature.
+
+Pri promeni prikaza ponovi [Chromium proveru](../tests/browser_smoke.py)
+na 320 × 650 px (uspravno), 650 × 320 px (položeno) i 1200 × 700 px
+(desktop kontrola). Proveri dostupnost menija, prelivanje stranice,
+dodir i tastaturu. Rotiraj telefon ili emulirani prikaz tokom aktivne
+radnje i potvrdi da se nastavlja sa istog ekrana i istim izborom.
+Postojeći automatski scenario to proverava tokom treninga. Pri izmeni
+inkubatora ili staništa probu rotacije ponovi i u pogođenom toku. U izveštaju
+navedi da li je provera bila emulirana ili na fizičkom telefonu.
+
+## Arena
+
+[game/arena.mjs](../src/game/arena.mjs) definiše trening protiv jednog
+protivnika. Attack i Guard pune energiju, Guard umanjuje protivudar, a
+Trail se koristi sa punom energijom. Trening koristi fiksne vrednosti,
+bez ulazne cene i nagrade. Igra upisuje stanje posle svakog poteza,
+uključujući izbor puža, zdravlje i energiju.
+
+[ui/arena.mjs](../src/ui/arena.mjs) prikazuje stanje i šalje izabrani potez.
+Koristi zajedničke kontrole za izbor puža. Zapis verzije 6 učitava i ranije
+verzije. Rotacija zadržava ekran i započeti duel.
+
+Pri učitavanju aktivnog treninga Trkalište i Arena obnavljaju vrednost
+zaključanog izbora iz sačuvanog učesnika. Kada se trening završi,
+izbor se ponovo otključava. Chromium test proverava oba slučaja.
+
+## Time Breaker i Cosmic Crater
+
+Time Breaker i Cosmic Crater imaju zasebne ekrane u `index.html` i stabilna
+odredišta `timebreaker-screen` i `crater-screen` u postojećoj navigaciji.
+Za njih važi isto pravilo kao za sve druge objekte ostrva. Time Breaker
+deli jedan ceo token na dve polovine i nudi prečicu do inkubatora.
+Inkubator troši ceo token za najviše 30 sekundi ili polovinu za najviše
+10 sekundi, samo dok jaje čeka. Rok i inventar se upisuju zajedno.
+Prototip počinje sa jednim celim tokenom. Stari zapisi ga dobijaju pri
+prvom učitavanju novog formata.
+
+Odbrojavanje standardnog inkubatora ima samo jedno zakazano osvežavanje.
+Aplikacija ga otkazuje po izleganju, a zakašnjeli poziv proverava da li i
+dalje pripada istom jajetu. Chromium regresija zadržava stari poziv do
+sledećeg jajeta i proverava da se novi tajmer ne umnoži.
+
+## Objekti na ostrvu
+
+Ostrvo je početni ekran. Svih 13 ostalih stavki menija predstavljaju
+objekte na mapi, uključujući Love House, Habitat, Collection, Shop,
+Racetrack, Arenu, Time Breaker i Cosmic Crater. Svaki objekat ima stabilan
+ključ u [spisku objekata](../src/ui/island-objects.mjs) i jedno odredište
+u navigaciji. Stavka menija i oznaka na mapi otvaraju isti ekran.
+
+Trenutno su na nacrtu ostrva vidljive oznake za Love House i Habitat.
+Ostali objekti imaju upisano odredište, a položaj i izgled dobijaju kad
+budemo radili mapu. Prikaz oznake pripada UI-u. Buduće pravilo o položaju,
+gradnji ili stanju objekta pripada domenu igre i koristi isti stabilan
+ključ. Provera u Chromiumu pokriva jedinstvenost ključeva, vezu sa ekranima
+i otvaranje postojećih oznaka na mapi.
+
+## Spaceport i kosmička jaja
+
+[Spaceport](../src/game/spaceport.mjs) koristi misiju Solar Core iz test1
+sa trajanjem od 24 sata, 3 fragmenta po preuzimanju i najviše dve nagrade
+sa fragmentima po sedmici igre. Prototip ima jedno mesto za ekspediciju
+i bira jednog puža nakon uspostavljanja staništa. Ekspedicija trenutno
+čuva izbor puža bez simulacije odsustva, zamena u staništu ili dodatnih nagrada.
+
+[Cosmic Crater](../src/game/crater.mjs) troši 70 fragmenata i koristi
+posebno mesto za jaje. Inkubacija traje 5 dana, što odgovara najkraćem
+roku za Cosmic Fall u test1. Ishod prototipa je fiksni Starfall-Infant.
+Oba ekrana koriste [zajednički prikaz](../src/ui/space.mjs) i sat igre.
+Zapis verzije 8 čuva fragmente, ekspediciju i kosmičko jaje. Standardni
+inkubator ostaje zaseban.
+
+Pri uvećanju teksta nativni izbor i pokazivač napretka moraju ostati
+unutar panela. Status učesnika koristi istu oznaku iz zajedničkog izbora
+puževa kao padajuća lista, uključujući broj kod istog imena. Dok Spaceport
+miruje sa iskorišćenim preuzimanjima, zajednički tajmer zakazuje osvežavanje
+na granici sledeće sedmice. Ova tri slučaja pokriva Chromium regresija.

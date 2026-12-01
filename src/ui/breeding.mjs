@@ -1,4 +1,5 @@
 import { recipe } from '../game/game.mjs';
+import { createSnailSelects, selectedSnail } from './snail-select.mjs';
 
 // Controls for parent selection, breeding and hatching.
 export function createBreedingView({ onBreed, onHatch }) {
@@ -11,32 +12,30 @@ export function createBreedingView({ onBreed, onHatch }) {
   const incubatorTitle = document.querySelector('#incubator-title');
   const hatchButton = document.querySelector('#hatch');
 
-  for (const select of [firstParent, secondParent]) {
-    select.add(new Option('Choose a snail', ''));
-    for (const parent of recipe.parents) select.add(new Option(parent, parent));
-  }
+  const renderParents = createSnailSelects([firstParent, secondParent]);
   breeding.querySelector('#cost').textContent = `Breeding cost · ${recipe.price} sliz`;
   breeding.addEventListener('change', () => {
     if (!breedButton.disabled) status.textContent = '';
   });
-  breedButton.addEventListener('click', () => onBreed(firstParent.value, secondParent.value));
+  breedButton.addEventListener('click', () => onBreed(selectedSnail(firstParent), selectedSnail(secondParent)));
   hatchButton.addEventListener('click', onHatch);
 
   // Show readiness and reveal the hatch button.
   function renderIncubator(egg, now) {
-    const ready = Boolean(egg && now >= egg.readyAt);
+    const seconds = egg ? Math.max(0, Math.ceil((egg.readyAt - now) / 1000)) : 0;
+    const ready = Boolean(egg && seconds === 0);
     const wasHidden = hatchButton.hidden;
     hatchButton.hidden = !ready;
     incubator.textContent = ready
       ? 'The egg is ready to hatch.'
-      : egg ? 'The egg is in the incubator.' : 'The incubator is empty.';
+      : egg ? `Hatches in ${seconds} s.` : 'The incubator is empty.';
     if (ready && wasHidden) status.textContent = incubator.textContent;
   }
 
   return {
     render(game, now) {
-      const completed = game.collection.includes(recipe.offspring);
-      breedButton.disabled = completed || Boolean(game.egg) || game.sliz < recipe.price;
+      renderParents(game.collection);
+      breedButton.disabled = Boolean(game.egg) || game.sliz < recipe.price;
       renderIncubator(game.egg, now);
     },
     renderIncubator,
@@ -45,6 +44,9 @@ export function createBreedingView({ onBreed, onHatch }) {
     },
     focusIncubator() {
       incubatorTitle.focus();
+    },
+    focusHatch() {
+      hatchButton.focus();
     },
   };
 }

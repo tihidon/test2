@@ -20,28 +20,13 @@
     <nav class="game-menu" aria-label="Main menu">
       <button type="button" data-open-screen="island-screen" aria-controls="island-screen"
               aria-current="page">Island</button>
-      <button type="button" data-open-screen="breeding-screen" aria-controls="breeding-screen">Breeding</button>
-      <button type="button" data-open-screen="habitat-screen" aria-controls="habitat-screen">Habitat</button>
-      <button type="button" data-open-screen="collection-screen" aria-controls="collection-screen">Collection</button>
-      <button type="button" data-open-screen="shop-screen" aria-controls="shop-screen">Shop</button>
     </nav>
     <!-- Home screen and interactive island locations -->
     <section id="island-screen" class="island-screen" aria-labelledby="island-title" data-screen>
       <h2 id="island-title" tabindex="-1" data-screen-title>Island</h2>
       <div class="island-map">
         <div class="island-land" aria-hidden="true"></div>
-        <nav class="island-locations" aria-label="Island locations">
-          <button class="island-location" type="button" data-open-screen="breeding-screen"
-                  aria-controls="breeding-screen">
-            <span class="island-icon island-icon--house" aria-hidden="true"></span>
-            Love House
-          </button>
-          <button class="island-location" type="button" data-open-screen="habitat-screen"
-                  aria-controls="habitat-screen">
-            <span class="island-icon island-icon--shell" aria-hidden="true"></span>
-            Habitat
-          </button>
-        </nav>
+        <nav class="island-locations" aria-label="Island locations"></nav>
       </div>
     </section>
     <!-- Breeding and incubator screen -->
@@ -67,6 +52,12 @@
           <h2 id="incubator-title" tabindex="-1">Incubator</h2>
           <p id="incubator"></p>
           <button id="hatch" type="button" hidden>Hatch egg</button>
+          <!-- Token inventory and controls for the current egg -->
+          <h3>Time tokens</h3>
+          <p id="incubator-token-inventory"></p>
+          <button type="button" data-use-time-token="whole"></button>
+          <button type="button" data-use-time-token="half"></button>
+          <p id="incubator-token-status" role="status"></p>
         </section>
       </div>
     </div>
@@ -103,6 +94,104 @@
       </div>
       <ul id="collection"></ul>
       <p id="collection-status" role="status"></p>
+    </section>
+    <!-- Shop offer and purchase feedback -->
+    <section id="shop-screen" aria-labelledby="shop-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="shop-title" tabindex="-1" data-screen-title>Shop</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <p id="shop-availability"></p>
+      <div id="shop-offers"></div>
+      <p id="shop-status" role="status"></p>
+    </section>
+    <!-- Racetrack training controls, progress and result -->
+    <section id="races-screen" aria-labelledby="races-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="races-title" tabindex="-1" data-screen-title>Racetrack</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <h3 id="race-track"></h3>
+      <p>Training run · No entry fee or rewards</p>
+      <label>Racing snail <select id="race-entrant"></select></label>
+      <p><button id="race-start" type="button">Start training</button></p>
+      <label>Race progress <progress id="race-progress" value="0"></progress></label>
+      <p id="race-result" role="status"></p>
+      <p id="race-status" role="status"></p>
+    </section>
+    <!-- Arena training controls, turn actions and result -->
+    <section id="arena-screen" aria-labelledby="arena-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="arena-title" tabindex="-1" data-screen-title>Arena</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <p>Training duel · No entry fee or rewards</p>
+      <label>Dueling snail <select id="arena-entrant"></select></label>
+      <p><button id="arena-start" type="button">Start duel</button></p>
+      <p id="arena-stats" role="status"></p>
+      <div id="arena-moves" hidden>
+        <p>Attack and Guard charge energy. Guard halves the counterattack. Trail needs full energy.</p>
+        <button type="button" data-arena-move="attack">Attack</button>
+        <button type="button" data-arena-move="guard">Guard</button>
+        <button type="button" data-arena-move="trail">Trail</button>
+      </div>
+      <p id="arena-result" role="status"></p>
+      <p id="arena-status" role="status"></p>
+    </section>
+    <!-- Time Breaker workshop and shortcut to the shared incubator -->
+    <section id="timebreaker-screen" aria-labelledby="timebreaker-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="timebreaker-title" tabindex="-1" data-screen-title>Time Breaker</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <h3>Time tokens</h3>
+      <p id="time-token-inventory"></p>
+      <p>Split one whole token into two halves, or use it whole in the incubator.</p>
+      <button id="split-token" type="button">Split whole token</button>
+      <p id="timebreaker-status" role="status"></p>
+      <button type="button" data-open-screen="breeding-screen" aria-controls="breeding-screen">
+        Open incubator
+      </button>
+    </section>
+    <!-- Cosmic eggs use a dedicated slot separate from the standard incubator -->
+    <section id="crater-screen" aria-labelledby="crater-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="crater-title" tabindex="-1" data-screen-title>Cosmic Crater</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <h3>Cosmic egg slot</h3>
+      <p id="cosmic-fragments"></p>
+      <p id="crater-progress"></p>
+      <button id="place-cosmic-egg" type="button"></button>
+      <button id="hatch-cosmic-egg" type="button" hidden>Hatch Cosmic Egg</button>
+      <p id="crater-status" role="status"></p>
+    </section>
+    <!-- Solar Core expedition crew, progress and fragment claim -->
+    <section id="expeditions-screen" aria-labelledby="expeditions-title" data-screen hidden>
+      <div class="screen-heading">
+        <h2 id="expeditions-title" tabindex="-1" data-screen-title>Spaceport</h2>
+        <button type="button" data-open-screen="island-screen" aria-controls="island-screen">
+          Back to island
+        </button>
+      </div>
+      <h3>Solar Core</h3>
+      <p>Set up your habitat, then send one snail on a 24-hour expedition.</p>
+      <p id="expedition-weekly"></p>
+      <label>Expedition snail <select id="expedition-entrant"></select></label>
+      <p id="expedition-progress"></p>
+      <button id="launch-expedition" type="button">Launch expedition</button>
+      <button id="claim-expedition" type="button" hidden>Claim fragments</button>
+      <p id="spaceport-status" role="status"></p>
     </section>
     <!-- Additional location screens opened from the main menu -->
     <div id="facility-screens"></div>
