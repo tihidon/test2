@@ -747,9 +747,23 @@ def check_timed_view_lifecycle(browser, origin):
     page.get_by_role("button", name="Launch expedition").tap()
     crater_before = page.locator("#crater-progress").inner_text()
     expedition_before = page.locator("#expedition-progress").inner_text()
+    # A countdown advances without rewriting the unchanged controls or weekly label.
+    page.evaluate("""() => {
+      const selectors = ['#expedition-weekly', '#launch-expedition', '#claim-fragments', '#expedition-entrant'];
+      window.staticViewProbe = selectors.map(selector => {
+        const records = [];
+        const observer = new MutationObserver(items => records.push(...items));
+        observer.observe(document.querySelector(selector), {
+          subtree: true, childList: true, attributes: true, characterData: true,
+        });
+        return {records, observer};
+      });
+    }""")
     page.clock.fast_forward(2100)
     assert page.locator("#crater-progress").inner_text() == crater_before
     assert page.locator("#expedition-progress").inner_text() != expedition_before
+    assert page.evaluate("""() => staticViewProbe.every(p =>
+      p.records.length + p.observer.takeRecords().length === 0)""")
     arena.tap()
     expedition_before = page.locator("#expedition-progress").inner_text()
     page.clock.fast_forward(86400100)
@@ -856,6 +870,44 @@ def check_shop_feedback_lifecycle(browser, origin):
     page.close()
 
 
+
+# Check the mounted DOM and CSSOM, not only the static markup.
+def check_shared_structure(browser, origin):
+    page = browser.new_page(viewport={"width": 1200, "height": 700})
+    assert page.goto(origin).ok
+    expect(page.get_by_role("navigation", name="Main menu").get_by_role("button", name="Shop")).to_be_visible()
+    violations = page.evaluate("""() => {
+      const errors = [];
+      const ids = new Set();
+      for (const node of document.querySelectorAll('[id]')) {
+        if (ids.has(node.id)) errors.push('duplicate ID: ' + node.id);
+        ids.add(node.id);
+      }
+      for (const button of document.querySelectorAll('[data-open-screen]')) {
+        const target = button.dataset.openScreen;
+        if (button.getAttribute('aria-controls') !== target || !document.getElementById(target)?.hasAttribute('data-screen')) {
+          errors.push('invalid navigation target: ' + target);
+        }
+      }
+      const selectors = new Map();
+      function inspect(rules, context = '') {
+        for (const rule of rules) {
+          if (rule instanceof CSSStyleRule) {
+            const key = context + '|' + rule.selectorText;
+            if (selectors.has(key)) errors.push('duplicate selector in context: ' + key);
+            selectors.set(key, true);
+          } else if (rule.cssRules) {
+            inspect(rule.cssRules, context + '/' + (rule.conditionText ?? rule.cssText.split('{')[0]));
+          }
+        }
+      }
+      for (const sheet of document.styleSheets) inspect(sheet.cssRules);
+      return errors;
+    }""")
+    assert not violations, violations
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -885,3 +937,5 @@ if __name__ == "__main__":
         print("Show level-up cross-screen dependency regression passed.")
         check_shop_feedback_lifecycle(browser, origin)
         print("Shop feedback, rejected intent and shared CSS color regression passed.")
+        check_shared_structure(browser, origin)
+        print("Mounted DOM identity, navigation targets and contextual CSS selectors passed.")

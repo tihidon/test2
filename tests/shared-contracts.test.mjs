@@ -3,7 +3,7 @@ import test from 'node:test';
 import { arenaOutcome, isValidDuel, startDuel } from '../src/game/arena.mjs';
 import { DAY_MS, hasValidDeadline, isDeadlineReady, remainingMs } from '../src/game/clock.mjs';
 import { hatchCosmicEgg } from '../src/game/crater.mjs';
-import { breed, hatch, isCollectionEntrant, isCollectionExtension, newGame, recipe } from '../src/game/game.mjs';
+import { breed, breedingBlock, eggPurchaseBlock, hatch, isCollectionEntrant, isCollectionExtension, newGame, recipe, shopEggs } from '../src/game/game.mjs';
 import {
   buildHabitatBlock, buildSecondHabitat, collectSliz, placeParko, placeParkoBlock,
   upgradeFirstHabitat, upgradeHabitatBlock,
@@ -11,6 +11,8 @@ import {
 import { isRaceEntrant, isValidRace, startTraining } from '../src/game/race.mjs';
 import { enterShow, isValidShow } from '../src/game/show.mjs';
 import { claimExpedition, isValidSpaceProgress, launchExpedition, nextFragmentWeekAt } from '../src/game/spaceport.mjs';
+import { changeBalances, currencyShortfall } from '../src/game/wallet.mjs';
+import { setViewProperty } from '../src/ui/view-properties.mjs';
 
 // Use duplicate species names to distinguish individual index identity from the species.
 const now = 1_000_000;
@@ -115,4 +117,38 @@ test('the saved exhibition rank uses the same strict tie rule as the award', () 
   };
   assert.equal(isValidShow(saved), true);
   assert.equal(isValidShow({ ...saved, showResult: { ...saved.showResult, place: 3 } }), false);
+});
+
+test('shared slot and wallet previews preserve rejection order and transaction authority', () => {
+  const game = fundedGame();
+  const empty = { ...game, sliz: 0 };
+  const occupied = { ...empty, egg: { readyAt: now + 1000 } };
+  assert.equal(breedingBlock(game), '');
+  assert.equal(breedingBlock(empty), 'Not enough sliz.');
+  assert.equal(eggPurchaseBlock(empty, shopEggs.basic), 'Not enough sliz.');
+  assert.equal(breedingBlock(occupied), 'The incubator is occupied.');
+  assert.equal(eggPurchaseBlock(occupied, shopEggs.basic), 'The incubator is occupied.');
+  assert.throws(() => breed(occupied, null, 1, now), /occupied/);
+  assert.throws(() => breed(empty, null, 1, now), /two different snails/);
+  assert.throws(() => breed(empty, 0, 1, now), /Not enough sliz/);
+  assert.equal(currencyShortfall(empty, 'sliz', 1), 'Not enough sliz.');
+  assert.equal(currencyShortfall(empty, 'sliz', 0), '');
+  assert.throws(() => changeBalances(empty, { sliz: -1 }), { message: currencyShortfall(empty, 'sliz', 1) });
+  assert.equal(empty.sliz, 0);
+});
+
+test('state-derived property updates write only a real change', () => {
+  let current = 'old';
+  let writes = 0;
+  const element = {
+    get textContent() { return current; },
+    set textContent(value) { current = value; writes += 1; },
+  };
+  setViewProperty(element, 'textContent', 'old');
+  assert.equal(writes, 0);
+  setViewProperty(element, 'textContent', 'new');
+  assert.equal(writes, 1);
+  setViewProperty(element, 'textContent', 'new');
+  assert.equal(writes, 1);
+  assert.equal(current, 'new');
 });

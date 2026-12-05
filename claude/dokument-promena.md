@@ -2,6 +2,9 @@
 
 ## 06.12.2026 — Faza 3B, semantička kontrola duplikata
 
+- Originalni CI kandidata 7130998550af1dd3799ef87aa3183355bf8bec16 i 4b4a096169a31b77ab2db205f83c59847b996e1c PASS, svaki 3/3 struktura, 20/20 Node, svi Chromium scenariji; logovi 47583284615 i 47583522512 sačuvani. D14–D15: zajednički slot/affordability, habitat/Arena akcije, minimalni state-derived DOM setter. Dodat oracle za odbijanje i setter, countdown observer i montirani DOM/CSSOM.
+- Faza 3C: vlasnik zahteva spisak funkcija i neprihvatljivost duplikata. Proširen postojeći SC-FUNC generator i pripremljen CI izlaz tačnog inventara; postojeći pinned Acorn dev alati, bez runtime zavisnosti. Prvi generisani izlaz i pregled clone kandidata prethode upisu izvedenog indeksa i strogom gate-u. Nema D7 ili merge-a.
+
 - Vlasnik zahteva detaljnu semantičku kontrolu i status PR #4. Baza main ae47a48cb209ee830bfc915c2b627f190ce2e6b2 (PR #6 spojen, post-merge CI 47582631748 PASS). Izvršilac ChatGPT, Coordinator/Engineering/Architecture/QA sekvencijalno; nezavisni D7 nije izvršen. Postojeći ARHITEKTURA-TEST2 dobija D01–D13, vlasnike, NO-CHANGE i granice; nema nove paralelne dokumentacije. PR #4 konfliktan SVG eksperiment, komentar sa statusom, nije spojen ni zatvoren.
 - Kandidati c6ce6ea06b8c51f704103eee80da9f89201596a8 i 19c59cbfaa25bab0b983f3918a57ccc655da1c04, nastavak na istoj grani: objedinjene domenske provere, rokovi, eligibility, rang, proizvodnja, transakcioni put, timeout guard, incremental kolekcija/select, navigation button, CSS tokeni i statusi. Očuvani domain rezultati, save schema 13 i pravila, bez novih biblioteka i test1 koda. Dopunjeni postojeći structure/browser testovi i jedan cross-system test. Originalni CI i ograničenja u razvojnom PR-u; nema merge/deploy ili tvrdnje o formalnom dokazivanju svih klonova.
 

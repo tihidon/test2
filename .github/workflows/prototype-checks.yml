@@ -18,6 +18,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
+      - name: Generate SC-FUNC-01 inventory for review
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sc-func" --ignore-scripts --no-audit --no-fund acorn@8.19.0 acorn-walk@8.3.5
+          export NODE_PATH="$RUNNER_TEMP/sc-func/node_modules"
+          node docs/alati/sc-func-01-registar.cjs --self-test
+          node docs/alati/sc-func-01-registar.cjs --test2 > "$RUNNER_TEMP/sc-func-register.md"
+          sed 's/^/SC-FUNC-REGISTER|/' "$RUNNER_TEMP/sc-func-register.md"
       - name: Check source format and module boundaries
         run: node --experimental-vm-modules --test tests/structure.check.mjs
       - name: Run game regressions
