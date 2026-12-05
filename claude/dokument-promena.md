@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Evolutivna anatomija i lokalni video pregled
+
+- Vlasnik zahteva pripremu dizajna za buduće ruke od prve kreacije, uz sliku astronauta u referencama; jedan par očnih pipaka bez donjeg para. SC-A10.1 dopunjen; LAB README upućuje na isti izvor. Slika vlasnika kao dokumentacioni WebP 800×731, blob `f347991dc436194d8e466283ed654696618b8de1`; nije produkcijski asset. Uslovi i vreme evolucije otvoreni, bez novih pravila igre.
+- Dostavljeni MP4 57,728 s: OpenCV, 20 pregledanih kadrova na 3 s, opažanja i granice u standardu; ne tvrditi da su svi frejmovi ili sva tri ranija YouTube izvora pregledani. Video nije uvezen u repo. Bez izmene izvršnog LAB-a, ekonomije ili produkcije. D7 NOT RUN. Izvršilac ChatGPT. [PR #3](https://github.com/tihidon/test2/pull/3).
+
 ## 05.12.2026 — Referentna priprema pre kreacije puževa
 
 - Dopuna vlasnika: steći celovitu sliku o puževima pre izrade; reference nisu obavezni elementi dizajna. SC-A10.1 proširen postupkom istraživanja i tri dostavljena video-linka. Otvaranje sva tri YouTube URL-a i pretraga po ID-u nisu vratili sadržaj; neposredni pregled BLOCKED. Dodatni stručni izvor McKee i dr. (2013) potvrđuje varijacije načina puzanja prema podlozi kod Cornu aspersum. Bez izmene LAB koda, kataloga ili ekonomije. Izvršilac ChatGPT; D7 NOT RUN. PR #3.

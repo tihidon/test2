@@ -38,7 +38,11 @@ Raniji dokaz LAB 0.1: blob `f1b4ae1267c383c9e817b8ef810717680fcbd18d`, 24 stanja
 
 ## Otvorena korekcija prirodnog kretanja i dodira
 
-Vidi [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Prirodna biomehanika i refleks dodira“ i „Raznolikost prirodnih vrsta“. Tu su video i naučne reference, kao i veliki, lepi i otrovni puževi kao umetnička inspiracija. Crawl mora napredovati u smeru glave, a dodir prvo izazvati skupljanje i oporavak. Trenutni SVG koristi sinusno pomeranje i pozdrav na dodir; korekcija nije implementirana ovim dokumentacionim upisom. Direktan pregled referentnih video frejmova i novi runtime QA ostaju otvoreni. Nove vrste/sposobnosti nisu dodate.
+Vidi [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Prirodna biomehanika i refleks dodira“ i „Raznolikost prirodnih vrsta“. Tu su video i naučne reference, kao i veliki, lepi i otrovni puževi kao umetnička inspiracija. Crawl mora napredovati u smeru glave, a dodir prvo izazvati skupljanje i oporavak. Trenutni SVG koristi sinusno pomeranje i pozdrav na dodir; korekcija nije implementirana ovim dokumentacionim upisom. Dostavljeni MP4 pregledan je u 20 uzorkovanih kadrova; detaljan pregled refleksa dodira i novi runtime QA ostaju otvoreni. Vidi beleške u SC-A10.1. Nove vrste/sposobnosti nisu dodate.
+
+## Priprema za buduću evoluciju ruku
+
+Prema SC-A10.1, od prve kreacije predvideti tačke vezivanja i prostor za budući par ruku, bez dodavanja ruku u trenutne modele. [Astronaut — referenca vlasnika](../../docs/tehnika/standardi/references/snail-astronaut-reference.webp) pokazuje moguću stilizaciju i opremu, ne finalni asset. Vreme/uslovi evolucije i akcije nisu dogovoreni. Tačke i kompatibilnost riga još nisu implementirane/proverene. Jedan par očnih pipaka, bez donjeg para, ostaje obavezan.
 
 ## Sledeći korak
 
