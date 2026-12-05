@@ -1,4 +1,5 @@
 import { tokenReductionMs } from '../game/timebreaker.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Show the shared token inventory in the workshop and the incubator.
 export function createTimeBreakerView({ onSplit, onUse }) {
@@ -19,8 +20,8 @@ export function createTimeBreakerView({ onSplit, onUse }) {
   return {
     render({ whole, half }) {
       const text = `Whole tokens: ${whole} · Half tokens: ${half}`;
-      inventory.textContent = text;
-      incubatorInventory.textContent = text;
+      setViewProperty(inventory, 'textContent', text);
+      setViewProperty(incubatorInventory, 'textContent', text);
     },
     showSplitStatus(message) {
       workshopStatus.textContent = message;

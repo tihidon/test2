@@ -1,4 +1,5 @@
 import { levelProgress } from '../game/progression.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Show level progress without changing the save or awarding XP from the UI.
 export function createProgressionView() {
@@ -9,6 +10,6 @@ export function createProgressionView() {
     const progress = required === null ? 'Max level' : `${xp} / ${required} XP`;
     const gate = missingSpecies && xp >= required ? ` · Discover ${missingSpecies} more species` : '';
     const text = `Level ${level} · ${progress}${gate}`;
-    if (output.textContent !== text) output.textContent = text;
+    setViewProperty(output, 'textContent', text);
   };
 }

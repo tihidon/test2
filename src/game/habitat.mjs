@@ -1,6 +1,6 @@
 import { DAY_MS } from './clock.mjs';
 import { isCollectionEntrant, recipe } from './game.mjs';
-import { changeBalances } from './wallet.mjs';
+import { changeBalances, currencyShortfall } from './wallet.mjs';
 
 // Parko's production rate in sliz per second.
 const rateHundredths = 1500;
@@ -54,7 +54,7 @@ export function buildHabitatBlock(game) {
   if (game.habitat?.secondResidents) return 'Habitat 2 is already built.';
   if (!game.habitat) return 'Place Parko in Habitat 1 first.';
   if ((game.level ?? 1) < secondHabitat.level) return `Habitat 2 requires Level ${secondHabitat.level}.`;
-  return game.sliz < secondHabitat.price ? 'Not enough sliz.' : '';
+  return currencyShortfall(game, 'sliz', secondHabitat.price);
 }
 
 export function buildSecondHabitat(game) {
@@ -73,7 +73,7 @@ export function upgradeHabitatBlock(game) {
   if ((game.level ?? 1) < firstHabitatUpgrade.level) {
     return `The upgrade requires Level ${firstHabitatUpgrade.level}.`;
   }
-  return game.sliz < firstHabitatUpgrade.price ? 'Not enough sliz.' : '';
+  return currencyShortfall(game, 'sliz', firstHabitatUpgrade.price);
 }
 
 // Charge once and settle production at the old rate before upgrading.

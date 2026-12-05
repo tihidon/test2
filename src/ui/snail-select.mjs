@@ -1,4 +1,5 @@
 import { isCollectionExtension } from '../game/game.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Keep an individual option for each snail and preserve the selected position.
 export function createSnailSelects(selects) {
@@ -18,7 +19,7 @@ export function createSnailSelects(selects) {
       const selected = select.value;
       if (start === 0) select.replaceChildren(new Option('Choose a snail', ''));
       labels.forEach((label, index) => select.add(new Option(label, String(start + index))));
-      if (select.value !== selected) select.value = selected;
+      setViewProperty(select, 'value', selected);
     }
     renderedCollection = collection;
   };
@@ -36,6 +37,6 @@ export function snailOptionLabel(select, index) {
 
 // Keep the saved entrant selected while its activity prevents a new selection.
 export function lockSnailSelect(select, entry, locked) {
-  if (locked && select.value !== String(entry.entrant)) select.value = String(entry.entrant);
-  if (select.disabled !== locked) select.disabled = locked;
+  if (locked) setViewProperty(select, 'value', String(entry.entrant));
+  setViewProperty(select, 'disabled', locked);
 }

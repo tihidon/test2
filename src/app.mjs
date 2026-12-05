@@ -55,7 +55,10 @@ const expeditionScreen = main.querySelector('#expeditions-screen');
 const openScreen = bindScreenNavigation(main, syncVisibleUpdates);
 const race = createRaceView({ onStart: startRace });
 
-const arena = createArenaView({ onStart: startArena, onTurn: playArenaTurn });
+const arena = createArenaView({
+  onStart: entrant => applyArenaAction(state => startDuel(state, entrant), true),
+  onTurn: move => applyArenaAction(state => playDuelTurn(state, move)),
+});
 
 const timeBreaker = createTimeBreakerView({ onSplit: splitToken, onUse: applyToken });
 
@@ -213,25 +216,20 @@ function hatchEgg() {
   openHatchedCollection();
 }
 
-// Place Parko in the habitat and start updating production.
+// Start production only when the shared habitat action successfully places Parko.
 function placeResident() {
-  const previous = updateGame(state => placeParko(state, gameNow()), habitat.showStatus);
-  if (!previous) return;
-
-  renderGame(previous);
-  habitat.focusTitle();
-  habitat.showStatus('Parko moved into the habitat.');
-  syncReservoirUpdates(false);
+  if (applyHabitatAction(placeParko, 'Parko moved into the habitat.')) syncReservoirUpdates(false);
 }
 
 // Apply habitat construction or placement through the existing save path.
 function applyHabitatAction(action, message) {
   const previous = updateGame(state => action(state, gameNow()), habitat.showStatus);
-  if (!previous) return;
+  if (!previous) return false;
 
   renderGame(previous);
   habitat.focusTitle();
   habitat.showStatus(message);
+  return true;
 }
 
 // Collect sliz and show how much was added to the balance.
@@ -311,24 +309,14 @@ function enterExhibition(entrant) {
   renderGame(previous);
 }
 
-// Open a training duel and save the selected participant.
-function startArena(entrant) {
-  const previous = updateGame(state => startDuel(state, entrant), arena.showStatus);
+// Use the same acceptance and presentation path for starting and advancing a duel.
+function applyArenaAction(action, focusOnStart = false) {
+  const previous = updateGame(action, arena.showStatus);
   if (!previous) return;
 
   arena.showStatus('');
   renderGame(previous);
-  arena.focusTitle();
-}
-
-// Save each completed turn before showing the opponent's response.
-function playArenaTurn(move) {
-  const previous = updateGame(state => playDuelTurn(state, move), arena.showStatus);
-  if (!previous) return;
-
-  arena.showStatus('');
-  renderGame(previous);
-  if (arenaOutcome(game.duel)) arena.focusTitle();
+  if (focusOnStart || arenaOutcome(game.duel)) arena.focusTitle();
 }
 
 // Start a training run; its existing scheduler owns the timed race display.

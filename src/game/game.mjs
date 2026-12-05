@@ -2,7 +2,7 @@ import { isDeadlineReady } from './clock.mjs';
 import { eggCategories, shopEggs } from './egg-catalog.mjs';
 import { gainXp, hatchXp } from './progression.mjs';
 import { startingTimeTokens } from './timebreaker.mjs';
-import { changeBalances } from './wallet.mjs';
+import { changeBalances, currencyShortfall } from './wallet.mjs';
 
 // Recipe 104 from the test1 catalog. Love House starts unlocked in this prototype.
 export const recipe = Object.freeze({
@@ -47,9 +47,20 @@ export function isCollectionExtension(previous, next) {
 export const hybridOffspring = Object.freeze(['Leaf-Shell', 'Pebble-Creep', 'Moss-Back']);
 const hybridIncubationMs = 60_000;
 
+// Keep the shared slot restriction independent of the selected egg source.
+function incubatorBlock(state) {
+  return state.egg ? 'The incubator is occupied.' : '';
+}
+
+// A breeding control previews funding and capacity; the action still validates parents.
+export function breedingBlock(state) {
+  return incubatorBlock(state) || currencyShortfall(state, 'sliz', recipe.price);
+}
+
 // Validate two distinct snails from the collection and create their egg.
 export function breed(state, first, second, now) {
-  if (state.egg) throw new Error('The incubator is occupied.');
+  const occupied = incubatorBlock(state);
+  if (occupied) throw new Error(occupied);
   if (first === second || !isCollectionEntrant(first, state.collection)
     || !isCollectionEntrant(second, state.collection)) {
     throw new Error('Choose two different snails from your collection.');
@@ -68,10 +79,10 @@ export function breed(state, first, second, now) {
 // Share purchase restrictions between the domain and the offer cards.
 export function eggPurchaseBlock(state, offer) {
   if ((state.level ?? 1) < offer.unlockLevel) return `Requires player Level ${offer.unlockLevel}.`;
-  if (state.egg) return 'The incubator is occupied.';
+  const occupied = incubatorBlock(state);
+  if (occupied) return occupied;
   if (!state.habitat) return 'Place Parko in the habitat to unlock this egg.';
-  if (state.sliz < offer.price) return 'Not enough sliz.';
-  return '';
+  return currencyShortfall(state, 'sliz', offer.price);
 }
 
 // Check availability before charging for the shop egg and filling the incubator.

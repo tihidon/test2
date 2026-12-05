@@ -1,6 +1,7 @@
 import { eggCategories, shopEggs } from '../game/egg-catalog.mjs';
 import { eggPurchaseBlock } from '../game/game.mjs';
 import { createScreenButton } from './navigation.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Use compact units for the catalog. The incubator still counts down in seconds.
 function catalogDuration(ms) {
@@ -61,9 +62,9 @@ export function createShopView({ onBuy }) {
       for (const { id, offer, reason, button } of cards) {
         const message = eggPurchaseBlock(game, offer);
         const disabled = Boolean(message);
-        if (reason.textContent !== message) reason.textContent = message;
-        if (reason.hidden !== !disabled) reason.hidden = !disabled;
-        if (button.disabled !== disabled) button.disabled = disabled;
+        setViewProperty(reason, 'textContent', message);
+        setViewProperty(reason, 'hidden', !disabled);
+        setViewProperty(button, 'disabled', disabled);
         // Clear feedback only when that offer's previous rejection no longer applies.
         if (failedOffer === id && status.textContent !== message) {
           status.textContent = '';

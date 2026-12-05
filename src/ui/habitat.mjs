@@ -3,6 +3,7 @@ import {
   availableSliz, buildHabitatBlock, firstHabitatCapacity, firstHabitatUpgrade, habitatProduction,
   nextHabitatResident, placeParkoBlock, reservoirCapacity, secondHabitat, upgradeHabitatBlock,
 } from '../game/habitat.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Controls for moving a snail into the habitat and collecting sliz.
 export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPlaceResident }) {
@@ -32,14 +33,14 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
   // Explain the build requirements or show occupancy after construction.
   function renderConstruction(game) {
     const residents = game.habitat?.secondResidents;
-    buildButton.hidden = Boolean(residents);
-    buildButton.disabled = Boolean(buildHabitatBlock(game));
+    setViewProperty(buildButton, 'hidden', Boolean(residents));
+    setViewProperty(buildButton, 'disabled', Boolean(buildHabitatBlock(game)));
     const canPlace = nextHabitatResident(game, 2) !== -1;
-    placeSecondButton.hidden = !canPlace;
-    construction.textContent = residents
+    setViewProperty(placeSecondButton, 'hidden', !canPlace);
+    setViewProperty(construction, 'textContent', residents
       ? `Habitat Level 1 · ${residents.length} / ${secondHabitat.capacity} slots occupied.`
         + (!canPlace && residents.length < secondHabitat.capacity ? ' Hatch another Parko to fill an open slot.' : '')
-      : `Requires player Level ${secondHabitat.level}, Parko in Habitat 1 and ${numbers.format(secondHabitat.price)} sliz.`;
+      : `Requires player Level ${secondHabitat.level}, Parko in Habitat 1 and ${numbers.format(secondHabitat.price)} sliz.`);
   }
 
   // Show occupied slots and explain the starter habitat upgrade.
@@ -48,31 +49,31 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
     const level = habitat?.firstLevel ?? 1;
     const occupied = habitat ? 1 + (habitat.firstResidents?.length ?? 0) : 0;
     const { level: requiredLevel, habitatLevel, price, bonusPercent } = firstHabitatUpgrade;
-    upgrade.hidden = !habitat || level === habitatLevel;
-    upgrade.disabled = Boolean(upgradeHabitatBlock(game));
-    placeFirstButton.hidden = nextHabitatResident(game, 1) === -1;
+    setViewProperty(upgrade, 'hidden', !habitat || level === habitatLevel);
+    setViewProperty(upgrade, 'disabled', Boolean(upgradeHabitatBlock(game)));
+    setViewProperty(placeFirstButton, 'hidden', nextHabitatResident(game, 1) === -1);
     const occupancy = `Habitat Level ${level} · ${occupied} / ${firstHabitatCapacity(habitat)} slots occupied.`;
     const details = level === habitatLevel ? ` Production +${bonusPercent}%.`
       : ` Upgrade at player Level ${requiredLevel} for ${numbers.format(price)} sliz.`;
-    upgradeDetails.textContent = occupancy + details;
+    setViewProperty(upgradeDetails, 'textContent', occupancy + details);
   }
 
   // Show the current reserve and reservoir capacity.
   function renderReserve(habitat, now) {
     const amount = availableSliz(habitat, now);
     const label = `${numbers.format(amount)} / ${numbers.format(reservoirCapacity(habitat))} sliz`;
-    if (reserve.textContent !== label) reserve.textContent = label;
+    setViewProperty(reserve, 'textContent', label);
   }
 
   return {
     render(game, now) {
       const occupied = Boolean(game.habitat);
       const hasParko = game.collection.includes(recipe.offspring);
-      resident.textContent = occupied ? 'Parko lives here.'
-        : hasParko ? 'The habitat is ready for Parko.' : 'Hatch Parko to populate the habitat.';
-      rate.textContent = `${numbers.format(habitatProduction(game.habitat))} sliz/s`;
-      placeButton.hidden = Boolean(placeParkoBlock(game));
-      collectButton.hidden = !occupied;
+      setViewProperty(resident, 'textContent', occupied ? 'Parko lives here.'
+        : hasParko ? 'The habitat is ready for Parko.' : 'Hatch Parko to populate the habitat.');
+      setViewProperty(rate, 'textContent', `${numbers.format(habitatProduction(game.habitat))} sliz/s`);
+      setViewProperty(placeButton, 'hidden', Boolean(placeParkoBlock(game)));
+      setViewProperty(collectButton, 'hidden', !occupied);
       renderUpgrade(game);
       renderConstruction(game);
       renderReserve(game.habitat, now);

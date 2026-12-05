@@ -1,5 +1,6 @@
 import { arenaOutcome, arenaTraining } from '../game/arena.mjs';
 import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Show the current duel and send move requests to the application.
 export function createArenaView({ onStart, onTurn }) {
@@ -25,16 +26,16 @@ export function createArenaView({ onStart, onTurn }) {
       const outcome = duel && arenaOutcome(duel);
       const active = Boolean(duel && !outcome);
       lockSnailSelect(entrant, duel, active);
-      start.disabled = active;
-      moves.hidden = !active;
+      setViewProperty(start, 'disabled', active);
+      setViewProperty(moves, 'hidden', !active);
       if (duel) {
-        stats.textContent = `${snailOptionLabel(entrant, duel.entrant)}: ${duel.playerHp} HP · Opponent: ${duel.opponentHp} HP · Energy: ${duel.energy}/${arenaTraining.maxEnergy}`;
+        setViewProperty(stats, 'textContent', `${snailOptionLabel(entrant, duel.entrant)}: ${duel.playerHp} HP · Opponent: ${duel.opponentHp} HP · Energy: ${duel.energy}/${arenaTraining.maxEnergy}`);
       }
       if (outcome || !duel) {
-        result.textContent = outcome === 'win' ? 'Training won.'
-          : outcome === 'loss' ? 'Training lost.' : 'Choose a snail to start training.';
+        setViewProperty(result, 'textContent', outcome === 'win' ? 'Training won.'
+          : outcome === 'loss' ? 'Training lost.' : 'Choose a snail to start training.');
       } else {
-        result.textContent = 'Choose your next move.';
+        setViewProperty(result, 'textContent', 'Choose your next move.');
       }
     },
     showStatus(message) {

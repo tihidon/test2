@@ -1,4 +1,5 @@
 import { currencies, currencyBalance } from '../game/wallet.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Keep the primary balance in the header and secondary currencies in a disclosure.
 export function createWalletView() {
@@ -12,9 +13,9 @@ export function createWalletView() {
   const numbers = new Intl.NumberFormat('en');
 
   return game => {
-    sliz.textContent = `${currencyBalance(game, 'sliz')} sliz`;
+    setViewProperty(sliz, 'textContent', `${currencyBalance(game, 'sliz')} sliz`);
     for (const { id, label, item } of fields) {
-      item.textContent = `${label}: ${numbers.format(currencyBalance(game, id))}`;
+      setViewProperty(item, 'textContent', `${label}: ${numbers.format(currencyBalance(game, id))}`);
     }
   };
 }
