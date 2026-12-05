@@ -2,6 +2,9 @@
 name: snail-city-stress-test-specialist
 description: Stress-test Snail City gameplay, performance, lifecycle and offline save regressions using Chromium Runtime QA and independent controls.
 ---
+> **Primenljivost u test2 — kandidat za dokumentaciono usklađivanje.** Aktivni target je `tihidon/test2`; preflight i stvarni vlasnici u [AGENTS.md](../../../AGENTS.md), [arhitekturi test2](../../../docs/ARHITEKTURA-TEST2.md) i [indeksu](../../../docs/README.md#primenljivost-standarda-i-istorijskih-dokaza). `test1` je istorijska referenca. Sadržaj ispod i prateće reference čuvaju stručna pravila, statuse i poreklo; njihovi stari SHA, monolitni build, SW, komande, alati i rezultati nisu aktuelni test2 runtime/gate. Koristi postojeće test2 module i CI; ne pokreći stare procedure nad src/. Ako nedostaje obavezan dokaz, BLOCKED, ne PASS. D7/D8 i odobrenja ostaju; ovo nije potvrda instalacije, aktivacije ili kvalifikacije.
+
+
 
 # Snail City Stress Test Specialist
 

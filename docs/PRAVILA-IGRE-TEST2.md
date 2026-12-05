@@ -1,9 +1,26 @@
 # Snail City test2 — pravila igre
 
-Ovaj dokument i lokalne tabele u nastavku čine referencu za samostalni
-test2. Vrednosti iz referentnog snimka `207412f` su prepisane kao pravila.
+Ovaj dokument razdvaja izvršeno ponašanje test2 od istorijske specifikacije test1 (`207412f`). Referentne vrednosti nisu tvrdnja da su implementirane ili novo odobrenje. Stvarni vlasnici su u [arhitekturi](ARHITEKTURA-TEST2.md).
 Prototip radi iz svog `index.html` i `src/`. Za pokretanje igre nisu
 potrebni drugi repozitorijumi, udaljeni moduli ni baza.
+
+## Stanje implementacije (pregled koda 0.1.0)
+
+| Sistem | Izvršena pravila u izvoru (nije nova runtime provera) |
+|---|---|
+| Početak | 750 sliza, Plamenko/Kapljica, recept Parko 5 s, 750 sliza; kolekcija imena |
+| Uzgoj | dva različita indeksa, jedan zajednički inkubator; drugi parovi 750 sliza, 60 s, postojeći hibridi |
+| Shop | Basic 100/30 s, Standard 500/60 s, Spotted 15.000/300 s na nivou 8; ostale kategorije nisu kupive bez potomka; uslovi u game.mjs |
+| Staništa | Parko 15 sliz/s; prva nadogradnja nivo 2, 3.000, kapacitet 6, bonus 5%; drugo stanište nivo 4, 25.000, kapacitet 3 |
+| Trka i arena | trening bez nagrada; Flower Valley 10 s, duel sa fiksnim vrednostima |
+| Time Breaker | početni ceo token, cepanje na dve polovine; 30/10 s |
+| Spaceport | jedan Solar Core 24 h, 3 fragmenta, dve nedeljne nagrade, nakon staništa |
+| Crater | zasebno jaje 70 fragmenata, 5 dana, Starfall-Infant |
+| Show | lokalni prototip, referentni razred 22, tri prijave po danu igre i postojeće nagrade; ne tvrditi da je nivo 22 uslov ulaza |
+| Njiva/rudnik/fontana | odredišta sa nedostupnom mehanikom |
+| Sejv | schema 13, sesija kartice, kompatibilnost 1–13 |
+
+Tabele ispod su istorijska specifikacija tamo gde je označeno „referentno“ ili gde funkcija nije navedena kao postojeća. Ne menjati formule ili ekonomiju radi usklađivanja teksta.
 
 ## Početak, napredak i ekonomija
 

@@ -1,5 +1,8 @@
 # SC-CODE-01 — Pravila pisanja: CSS, DOM i funkcije
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Tvrdnje o test1, inline blokovima, starim alatima, verzijama i metrikama ne opisuju test2 niti dokazuju njegov PASS. Nedostajuće obavezne kontrole ostaju BLOCKED; novi postupci podležu SC-KG-01, D7 i D8.
+
+
 > **Stanje identiteta (25.11.2026):** ovaj dokument navodi p1 (`2d66e55`, `index.html` SHA-256 `c19cc1ac…`). Istorijski snapshot izvršnog koda bio je **p3** (`5b4b030`, SHA `594026b9…`, `VERSION = '0.8.92-css-unified-p3'`). Tvrdnje o proverama u ovom dokumentu važe za p1 i **nisu ponovo proverene na p3 niti P10**. Merodavan izvor je [docs/README.md](https://github.com/tihidon/test1/blob/main/docs/README.md).
 
 > **Kopija za `tihidon/test1` (0.8.92-css-unified-p1).** Izvor: [snail-city-test@12f986c](https://github.com/tihidon/snail-city-test/blob/12f986c/docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md) (grana otvorenog PR #12). Provereno prema test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026: `sc_code_metrics.py` nad test1 prema `baseline-0.8.92-css-unified-p1.json` daje RATCHET PASS i **0 razlika** u svim brojevima kolone 0.8.92 iz §3; pravila C/D/J ne zavise od builda. Izmene u odnosu na izvor: u §8 dodato kako se alat pokreće nad test1. Pregled svih kopija: [docs/README.md](../../README.md).

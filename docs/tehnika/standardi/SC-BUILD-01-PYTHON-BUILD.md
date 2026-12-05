@@ -1,5 +1,8 @@
 # SC-BUILD-01 — Python build i zaštita izvora
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Tvrdnje o test1, inline blokovima, starim alatima, verzijama i metrikama ne opisuju test2 niti dokazuju njegov PASS. Nedostajuće obavezne kontrole ostaju BLOCKED; novi postupci podležu SC-KG-01, D7 i D8.
+
+
 Status: vlasnik prihvatio nadogradnju 25.11.2026; kandidat za proveru u test1. Osnova: 360efc7a88897c50a7d58305e1cbef0794191c53. Ne menja SC-RAD, SC-AGENT, ARCH, FUNC, CODE, REND, PL-01, PW-01.
 
 ## Dokazane činjenice (pregled izvora, ne runtime test)

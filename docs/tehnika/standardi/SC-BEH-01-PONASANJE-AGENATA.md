@@ -1,5 +1,8 @@
 # SC-BEH-01 — zajedničko ponašanje i autonomija agenata
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj je `tihidon/test2`; [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitektura](../../ARHITEKTURA-TEST2.md) razdvajaju aktuelnu implementaciju od istorijskih izvora. Normativna pravila, ograničenja uloge, ovlašćenja i statusi kandidata ostaju nepromenjeni; istorijski SHA, alati i rezultati ne dokazuju ponašanje test2. Nedostajući obavezni dokaz je BLOCKED. D7/D8 i SC-KG-01 ostaju; nema tvrdnje o aktivaciji ili kvalifikaciji.
+
+
 Status: prvobitni projektni kandidat 26.11.2026; vlasnik je odobrio korišćenje dogovorenih SC-PRO-01/SC-KG-01, prema [DOC-003](../../README.md#doc-003--aktuelni-agent-team-registar-snapshot-26112026). Primenjuje se na sve uloge. Odobrenje nije dokaz interne D7 provere, behavioral PASS niti dozvola za buduće neodobrene promene. Referenca: [OpenAI Model Spec, 29.10.2026](https://model-spec.openai.com/2026-10-29.html). Ovo je primena u projektu, ne kopija Model Spec-a, izmena modela ili zamena za stvarnu hijerarhiju instrukcija platforme. SC-AGENT-01, SC-RAD-01, SC-DEC-01, SC-REL-01 i G0–G7 ostaju na snazi.
 
 ## Zajednički postupak

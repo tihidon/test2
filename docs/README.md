@@ -1,4 +1,47 @@
-# Snail City — zajednička dokumentacija test1 / test-cl1
+# Snail City — dokumentacija test2
+
+Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487ac3066f787e9` (0.1.0); sve naredne provere ponovo vezati za stvarni commit. `test1` je istorijski izvor po odluci vlasnika. Ovaj indeks je mapa primenljivosti postojećih dokumenata, ne novi standard niti promena statusa kandidata.
+
+## Važeći ulazi za test2
+
+| Dokument | Odgovornost |
+|---|---|
+| [AGENTS.md](../AGENTS.md) | preflight, opseg, radni postupak |
+| [README.md](../README.md) | pokretanje i CI |
+| [ARHITEKTURA-TEST2.md](ARHITEKTURA-TEST2.md) | stvarna arhitektura, format, moduli, grafika, vreme, čuvanje |
+| [PRAVILA-IGRE-TEST2.md](PRAVILA-IGRE-TEST2.md) | postojeće funkcije naspram referentne specifikacije |
+| [Dnevnik promena](../claude/dokument-promena.md) | rad i dokazi test2; stariji unosi su istorija |
+| [Alati](alati/README.md) | postojeće i istorijske provere |
+| [Issue #1](https://github.com/tihidon/test2/issues/1) | predloženo grafičko izdanje i stabilizacija, ne odobren release |
+
+## Primenljivost standarda i istorijskih dokaza
+
+Normativna pravila i usvojene kontrole ostaju, statusi kandidata ostaju nepromenjeni. Stari snapshotovi, putanje, metrike, gate implementacije i rezultati nisu dokazi za test2. Ako obavezna kontrola nema odgovarajuću implementaciju, evidentiraj BLOCKED i zatraži odluku; N/A samo uz obrazloženje neprimenljivosti.
+
+| Grupa postojećih standarda | Primena na test2 |
+|---|---|
+| SC-AGENT-01, SC-RAD-01, SC-BEH-01, SC-DEC-01, SC-REL-01, SC-DEBUG-01, SC-PMV-01 | postupak, opseg, originalni dokazi, D0–D8/G0–G7, PMV; istorijske tehničke komande ne izvršavati |
+| SC-INTEGRITY-01, SC-EQ-01 i ostali kandidati | sačuvati deklarisani status; nije potvrda aktivacije, D7 ili odobrenja |
+| SSOT, SC-ARCH-01, SC-FUNC-01 | princip jednog vlasnika; konkretni vlasnici u ARHITEKTURA-TEST2, moduli i stvarni pozivi; monolitni registri su istorija |
+| SC-CODE-01/02, SC-LOOP-01, SC-BRISANJE-3-PROVERE | čitljivost, kontrola kompleksnosti i bezbedno brisanje; postojeći structure.check i Node/Chromium provere, bez tvrdnje da su stari ratcheti instalirani |
+| SC-REND-01, SC-PL-01, SC-QA-02 | kvalitet prikaza, merenja, stvarni snimci i regresije; trenutno DOM/CSS; WebGL specifične provere samo kad postoji WebGL |
+| SC-BUILD-01, PW-01, SC-CLI-01 | princip identiteta, kompatibilnosti i provere alata ostaje; stari Python split/build/roundtrip, SW/cache i PWA offline procedura nisu postojeći test2 runtime |
+| [VRSTE-JAJA-TEST1](VRSTE-JAJA-TEST1.md), [XP-I-NIVOI-TEST1](XP-I-NIVOI-TEST1.md), [ZGRADE-I-STANISTA-TEST1](ZGRADE-I-STANISTA-TEST1.md), [EKONOMIJA-V153](istorija/EKONOMIJA-V153.md) | istorijsko poreklo i specifikacija; važeći kod i odobrene test2 vrednosti imaju prednost |
+| [qa/](qa/), stari CSS audit i [PW-01 snapshot](tehnika/pwa-offline/PW-01-STANJE-0.8.92.md) | istorijski i kandidatski dokazi; ne prenositi PASS na test2 |
+| [.agents/skills/](../.agents/skills/) | uloge i postupci; istorijske reference ne mogu promeniti trenutni target ili dozvole |
+| [DOC-003 registar agenata](https://github.com/tihidon/agenti/blob/main/agenti-GPT/docs/README.md#doc-003--aktuelni-agent-team-registar-snapshot-26112026) | spoljni vlasnik identiteta paketa; verzije i aktivaciju proveriti odvojeno |
+
+Svi izvorni standardi su u [tehnika/standardi](tehnika/standardi/). Njihove ranije verzije i statusi ostaju dostupni. Izmene samih normativnih zahteva idu kroz SC-KG-01/D7/D8; ovaj dokument ih ne prepisuje.
+
+## Dokazi za pregledanu bazu
+
+GitHub CI `verify` na `f374b733baf1196102bf7c5c8487ac3066f787e9`: [success](https://github.com/tihidon/test2/actions/runs/46645173415/job/142634387871). To je postojeći agregat, ne novo izvršavanje ni dokaz fizičkog telefona, produkcije, D7 ili kompletnog release-a.
+
+## Istorijski indeks — sačuvani izvor
+
+Sadržaj ispod je kopija prethodnog indeksa test1/test-cl1, zadržana zbog istorije i postojećih sidara. Svi njegovi datumi, identiteti, statusi i uputstva koja zavise od starog builda pripadaju tom kontekstu. Ne koristiti njegove tvrdnje o primarnom repozitorijumu ili alatima kao aktuelna test2 uputstva. Original: [pre ovog usklađivanja](https://github.com/tihidon/test2/blob/f374b733baf1196102bf7c5c8487ac3066f787e9/docs/README.md).
+
+## Snail City — zajednička dokumentacija test1 / test-cl1
 
 Poslednja izmena indeksa: 2026-11-28
 

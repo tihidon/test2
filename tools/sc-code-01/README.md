@@ -1,5 +1,8 @@
 # tools/sc-code-01 — merenje pravila SC-CODE-01
 
+> **Primenljivost test2 (dokumentacioni kandidat):** vidi [indeks](../../docs/README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitekturu](../../docs/ARHITEKTURA-TEST2.md). Očuvani postupak i istorijski izvori ispod ne potvrđuju dostupnost starih alata ili njihov PASS u test2. Proveri stvarne putanje, koristi postojeći CI i evidentiraj nedostajuće obavezne kontrole. Ne menjaju se normativna pravila, statusi i ovlašćenja.
+
+
 Statičko merenje CSS, DOM i JS pravila iz
 [SC-CODE-01](../../docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md) i ratchet provera:
 nijedna praćena metrika ne sme da poraste u odnosu na polazno stanje.

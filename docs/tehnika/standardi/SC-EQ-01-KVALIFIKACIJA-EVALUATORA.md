@@ -1,5 +1,8 @@
 # SC-EQ-01 — kvalifikacija evaluatora i organizacioni sistem kompetencija
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj je `tihidon/test2`; [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitektura](../../ARHITEKTURA-TEST2.md) razdvajaju aktuelnu implementaciju od istorijskih izvora. Normativna pravila, ograničenja uloge, ovlašćenja i statusi kandidata ostaju nepromenjeni; istorijski SHA, alati i rezultati ne dokazuju ponašanje test2. Nedostajući obavezni dokaz je BLOCKED. D7/D8 i SC-KG-01 ostaju; nema tvrdnje o aktivaciji ili kvalifikaciji.
+
+
 Revizija kandidata 0.1 | 27.11.2026 | P0 governance, docs-only. Vlasnik je odobrio smer i pripremu integracije; interna kvalifikacija tačnog kandidata i merge ove revizije nisu potvrđeni. Baseline test1 bd7e7ed4e291f339492582b2f4c3eff12279f31d. Status: ZADRŽI ZA QA.
 
 ## 1. Opseg i hijerarhija

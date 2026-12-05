@@ -1,5 +1,8 @@
 # SC-INTEGRITY-01 — Zaštita integriteta projekta
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj je `tihidon/test2`; [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitektura](../../ARHITEKTURA-TEST2.md) razdvajaju aktuelnu implementaciju od istorijskih izvora. Normativna pravila, ograničenja uloge, ovlašćenja i statusi kandidata ostaju nepromenjeni; istorijski SHA, alati i rezultati ne dokazuju ponašanje test2. Nedostajući obavezni dokaz je BLOCKED. D7/D8 i SC-KG-01 ostaju; nema tvrdnje o aktivaciji ili kvalifikaciji.
+
+
 Revizija 0.2, 27.11.2026. Prioritet P0. **KANDIDAT ZA USVAJANJE; implementacija u PR-u, verifikacija i odobrenje otvoreni.** Važi za buduće odobrene izmene svih agenata, ljudi, build/deploy automatizacija i arhiva. Dopuna SC-RAD-01 §6–7, SC-AGENT-01 G0/G1/G7, SC-DEC-01 D0–D8 i SC-PMV-01; ne menja ovlašćenja, postojeće orakle, tri provere pre brisanja ili internu proveru D7. Jedan SC-DEC-01 zapis; nema paralelnog procesa.
 
 ## 1. Dokaz incidenta (OBSERVED)

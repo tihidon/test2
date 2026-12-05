@@ -1,5 +1,8 @@
 # SC-LOOP-01 — detekcija bagova, petlji i ponavljanja
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Tvrdnje o test1, inline blokovima, starim alatima, verzijama i metrikama ne opisuju test2 niti dokazuju njegov PASS. Nedostajuće obavezne kontrole ostaju BLOCKED; novi postupci podležu SC-KG-01, D7 i D8.
+
+
 Status: dodatna kontrola uz odobreni agent upgrade, kandidat za QA. Ne menja SC-REND-01 ili PL-01. Ne postoji statički algoritam koji dokazuje odsustvo svih beskonačnih petlji.
 
 ## L0–L4

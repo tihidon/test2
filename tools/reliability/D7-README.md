@@ -1,5 +1,8 @@
 # Lokalna D7 proba
 
+> **Primenljivost test2 (dokumentacioni kandidat):** vidi [indeks](../../docs/README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitekturu](../../docs/ARHITEKTURA-TEST2.md). Očuvani postupak i istorijski izvori ispod ne potvrđuju dostupnost starih alata ili njihov PASS u test2. Proveri stvarne putanje, koristi postojeći CI i evidentiraj nedostajuće obavezne kontrole. Ne menjaju se normativna pravila, statusi i ovlašćenja.
+
+
 Pokreni iz repozitorijuma sa Python 3, bez dodatnih paketa.
 
 ```powershell
