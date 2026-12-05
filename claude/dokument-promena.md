@@ -1,5 +1,14 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Character & Beauty LAB 0.1 / standard kreacije puževa
+
+- Zahtev vlasnika: dopuniti standard kreacije; dizajner učestvuje u praktičnom LAB-u; razvijati postepeno, bez kazni za zanemarivanje i bez masovne implementacije ideja.
+- Baza: `3ec3c53560499a0b832be0a5de095ec601f640d2`. Jedan izvršilac (ChatGPT, uloge dizajna, koordinacije, implementacije i lokalnog QA); nezavisni agenti i D7 nisu izvršeni.
+- Promene: SC-A10.1 kao kandidat u postojećem standardu, indeks, izolovani `lab/character-beauty/index.html` i uputstvo. Nema izmene `src/`, glavnog `index.html`, ekonomije, formata sejva, verzije igre, CI ili deploy konfiguracije.
+- Dokaz: lokalno izvršenje istog HTML-a (Git blob `f1b4ae1267c383c9e817b8ef810717680fcbd18d`, SHA-256 `4783a8831dcec9ec60a03f4b924455e5fb228f0cc1ba68662f05a9103623eb74`) u Chromiumu 144.0.7559.96, preko Playwright set_content. Direktna navigacija file/localhost blokirana okruženjem. Potvrđen izbor tri lika, 24 stanja dugmadi, pozdrav na dodir, statična poza, završno stanje izleganja u smanjenom kretanju, zoom, kontrola brzine i CSS širina na 390×844 i 844×390, bez pageerror u izvršenom scenariju. Snimci 1280×820, emulirane orijentacije i tri GIF-a po 22 stvarna frejma sačuvani u predaji vlasniku. Nema merenja performansi, fizičkog telefona, punog gameplay QA ili potvrde normalne navigacije. Finalni dizajn i potpuno razlikovana izleganja ostaju otvoreni.
+- Veza: [Issue #1](https://github.com/tihidon/test2/issues/1). Kandidat za pregled; bez merge/release/deploy odobrenja.
+
+
 ## 05.12.2026 — kandidat za usklađivanje dokumentacije test2
 
 - Zahtev vlasnika: kompletna dokumentacija usklađena sa stvarnom arhitekturom, formatom i pravilima nove igre.
