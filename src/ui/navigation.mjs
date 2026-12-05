@@ -1,3 +1,13 @@
+// Use one native navigation control contract for dynamically mounted destinations.
+export function createScreenButton(label, destination) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.dataset.openScreen = destination;
+  button.setAttribute('aria-controls', destination);
+  return button;
+}
+
 // Open screens from the menu, the island or a successful hatch.
 export function bindScreenNavigation(root, onScreenChange = () => {}) {
   const screens = [...root.querySelectorAll('[data-screen]')];

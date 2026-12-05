@@ -1,5 +1,5 @@
 import { raceElapsed, trainingTrack } from '../game/race.mjs';
-import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
 
 // Draw the training run and expose player intent through native controls.
 export function createRaceView({ onStart }) {
@@ -22,9 +22,7 @@ export function createRaceView({ onStart }) {
       const elapsed = game.race ? raceElapsed(game.race, now) : 0;
       const running = Boolean(game.race && elapsed < trainingTrack.durationMs);
       start.disabled = running;
-      // Restore the saved entrant before locking the selector on reload.
-      if (running) entrant.value = String(game.race.entrant);
-      entrant.disabled = running;
+      lockSnailSelect(entrant, game.race, running);
       progress.value = elapsed;
 
       const name = game.race && snailOptionLabel(entrant, game.race.entrant);

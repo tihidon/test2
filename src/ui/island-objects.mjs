@@ -1,3 +1,5 @@
+import { createScreenButton } from './navigation.mjs';
+
 // Stable object keys and screen destinations shared by the menu and island map.
 const islandObjects = [
   { id: 'breeding', name: 'Love House', menuLabel: 'Breeding', marker: 'house' },
@@ -14,15 +16,6 @@ const islandObjects = [
   { id: 'mine', name: 'Mine', description: 'A cave and island landmark.' },
   { id: 'fountain', name: 'Fountain and Waterfall', description: 'A decorative landmark by the shore.' },
 ];
-
-function createScreenButton(label, destination) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.dataset.openScreen = destination;
-  button.setAttribute('aria-controls', destination);
-  return button;
-}
 
 // Shared layout for locations with gameplay still in development.
 function createFacilityScreen(facility) {

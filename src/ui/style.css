@@ -1,8 +1,14 @@
 /* Base colors and typography */
 :root {
+  --color-text: #fff7de;
+  --color-page: #14271f;
+  --color-panel: #20372b;
+  --color-border: #729079;
+  --color-action: #f2ca85;
+  --color-icon-shadow: #805442;
   font-family: system-ui, sans-serif;
-  color: #fff7de;
-  background: #14271f;
+  color: var(--color-text);
+  background: var(--color-page);
   color-scheme: dark;
 }
 
@@ -11,7 +17,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at top, #3d5940, #14271f 65%);
+  background: radial-gradient(ellipse at top, #3d5940, var(--color-page) 65%);
 }
 
 /* Content width and header spacing */
@@ -49,8 +55,8 @@ h2 { margin-top: 0; font: bold 1.65rem Georgia, serif; }
 section {
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  background: #20372b;
-  border: 1px solid #729079;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
   border-radius: 1rem;
   padding: 1.25rem;
 }
@@ -78,12 +84,12 @@ button {
   padding: .45rem min(1rem, 5vw);
   border: 1px solid transparent;
   color: #232218;
-  background: #f2ca85;
+  background: var(--color-action);
   font-weight: bold;
   cursor: pointer;
 }
 button:disabled { color: #d7ddd2; background: #425448; cursor: default; }
-:focus-visible { outline: 3px solid #fff7de; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-text); outline-offset: 3px; }
 
 /* Collection badges and breeding status */
 ul {
@@ -96,7 +102,7 @@ ul {
 }
 
 li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
-#status { min-height: 1.5rem; color: #f2ca85; }
+#status { min-height: 1.5rem; color: var(--color-action); }
 
 /* Production, reservoir and habitat status */
 .habitat-stats {
@@ -138,9 +144,9 @@ li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
 }
 
 .game-menu button:not([aria-current]) {
-  background: #20372b;
-  border-color: #729079;
-  color: #fff7de;
+  background: var(--color-panel);
+  border-color: var(--color-border);
+  color: var(--color-text);
 }
 
 /* Compact the header and place breeding panels side by side on short landscape screens. */
@@ -171,7 +177,7 @@ li { background: #365542; border-radius: 2rem; padding: .5rem .85rem; }
 }
 
 #shop-offers article {
-  border: 1px solid #729079;
+  border: 1px solid var(--color-border);
   border-radius: .65rem;
   padding: .8rem;
   min-inline-size: 0;

@@ -101,6 +101,7 @@ export function hatch(state, now) {
   }
 
   const offer = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId) : null;
+  if (state.egg.source === 'shop' && !offer) throw new Error('Choose an available egg.');
   const offspring = offer ? offer.offspring : state.egg.offspring ?? recipe.offspring;
   const tier = offer ? offer.tier : 1;
   const award = hatchXp(tier, state.level ?? 1, state.egg.source === 'hybrid');

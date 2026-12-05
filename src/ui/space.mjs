@@ -1,7 +1,7 @@
 import { remainingMs } from '../game/clock.mjs';
 import { cosmicEgg, fragmentCount } from '../game/crater.mjs';
 import { solarCore, weeklyFragmentClaims } from '../game/spaceport.mjs';
-import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
 
 // Display long waits in days and clock time, with a seconds fallback.
 function waitingTime(ms) {
@@ -46,29 +46,21 @@ export function createSpaceView({ onPlace, onHatch, onLaunch, onClaim }) {
       : game.craterEgg ? 'The cosmic egg is ready.' : 'The crater slot is empty.';
     place.hidden = Boolean(game.craterEgg);
     hatch.hidden = !game.craterEgg || craterWait > 0;
-    return craterWait > 0;
   }
 
   function renderExpedition(game, now) {
     renderEntrants(game.collection);
     const expeditionWait = remainingMs(game.expedition, now);
-    if (game.expedition) entrant.value = String(game.expedition.entrant);
-    entrant.disabled = Boolean(game.expedition);
+    lockSnailSelect(entrant, game.expedition, Boolean(game.expedition));
     launch.hidden = Boolean(game.expedition);
     claim.hidden = !game.expedition || expeditionWait > 0;
     const name = game.expedition && snailOptionLabel(entrant, game.expedition.entrant);
     expeditionProgress.textContent = expeditionWait ? `${name} returns in ${waitingTime(expeditionWait)}.`
       : name ? `${name} has returned from Solar Core.` : 'No expedition is active.';
     weekly.textContent = `Weekly claims: ${weeklyFragmentClaims(game, now)} / ${solarCore.weeklyClaims} · ${solarCore.fragments} fragments per claim.`;
-    return expeditionWait > 0;
   }
 
   return {
-    render(game, now) {
-      const craterRunning = renderCrater(game, now);
-      const expeditionRunning = renderExpedition(game, now);
-      return craterRunning || expeditionRunning;
-    },
     renderCrater,
     renderExpedition,
     focusCrater() {

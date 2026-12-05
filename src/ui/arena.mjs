@@ -1,5 +1,5 @@
 import { arenaOutcome, arenaTraining } from '../game/arena.mjs';
-import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
 
 // Show the current duel and send move requests to the application.
 export function createArenaView({ onStart, onTurn }) {
@@ -24,9 +24,7 @@ export function createArenaView({ onStart, onTurn }) {
       const duel = game.duel;
       const outcome = duel && arenaOutcome(duel);
       const active = Boolean(duel && !outcome);
-      // Restore the saved entrant before locking the selector on reload.
-      if (active) entrant.value = String(game.duel.entrant);
-      entrant.disabled = active;
+      lockSnailSelect(entrant, duel, active);
       start.disabled = active;
       moves.hidden = !active;
       if (duel) {

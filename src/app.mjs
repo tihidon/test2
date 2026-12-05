@@ -1,6 +1,6 @@
 import { arenaOutcome, playDuelTurn, startDuel } from './game/arena.mjs';
 import { breed, buyEgg, eggIncubationMs, hatch, newGame } from './game/game.mjs';
-import { createGameClock } from './game/clock.mjs';
+import { createGameClock, isDeadlineReady, remainingMs } from './game/clock.mjs';
 import { hatchCosmicEgg, placeCosmicEgg } from './game/crater.mjs';
 import {
   buildSecondHabitat, collectSliz, placeHabitatResident, placeParko, upgradeFirstHabitat,
@@ -71,9 +71,9 @@ const space = createSpaceView({
 const show = createShowView({ onEnter: enterExhibition });
 
 let storage;
-let spaceTimer;
-let raceTimer;
-let incubatorTimer;
+const spaceTimer = createViewTimeout();
+const raceTimer = createViewTimeout();
+const incubatorTimer = createViewTimeout();
 let reservoirTimer;
 let pageActive = true;
 let game = newGame();
@@ -109,10 +109,18 @@ function persistGame(state) {
   }
 }
 
-// Apply the new state after a successful action.
-function updateGame(next) {
-  persistGame(next);
-  game = next;
+// Accept or reject an intent once; render only after this transaction path returns.
+function updateGame(action, showError) {
+  const previous = game;
+  try {
+    const next = action(previous);
+    persistGame(next);
+    game = next;
+    return previous;
+  } catch (error) {
+    showError(error.message);
+    return null;
+  }
 }
 
 // Initialize every view at boot; later refresh only consumers of changed state.
@@ -138,92 +146,65 @@ function renderGame(previous) {
   if (collectionChanged || changed('race')) race.render(game, now);
   if (collectionChanged || changed('duel')) arena.render(game);
   if (changed('timeTokens')) timeBreaker.render(game.timeTokens);
-  if (!previous) {
-    space.render(game, now);
-  } else {
-    if (changed('craterEgg', 'cosmicFragments')) space.renderCrater(game, now);
-    if (collectionChanged || changed('expedition', 'spaceportClaims')) space.renderExpedition(game, now);
-  }
+  if (changed('craterEgg', 'cosmicFragments')) space.renderCrater(game, now);
+  if (collectionChanged || changed('expedition', 'spaceportClaims')) space.renderExpedition(game, now);
   if (collectionChanged || changed('showEntrant', 'showResult')) show.render(game);
+  return now;
 }
 
 // Start breeding and move focus to the incubator.
 function startBreeding(first, second) {
-  const previous = game;
-  try {
-    updateGame(breed(game, first, second, gameNow()));
-  } catch (error) {
-    breeding.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => breed(state, first, second, gameNow()), breeding.showStatus);
+  if (!previous) return;
 
   timeBreaker.showUseStatus('');
   breeding.showStatus('Breeding started. The egg is in the incubator.');
-  renderGame(previous);
+  const now = renderGame(previous);
   breeding.focusIncubator();
-  scheduleIncubator();
+  scheduleIncubator(false, now);
 }
 
 // Buy an egg and take the player to the shared incubator.
 function purchaseEgg(offerId) {
-  const previous = game;
-  try {
-    updateGame(buyEgg(game, gameNow(), offerId));
-  } catch (error) {
-    shop.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => buyEgg(state, gameNow(), offerId), message => shop.showStatus(message, offerId));
+  if (!previous) return;
 
+  shop.showStatus('');
   timeBreaker.showUseStatus('');
   breeding.showStatus('Egg purchased. It is now in the incubator.');
   renderGame(previous);
+  // Navigation synchronizes the newly visible incubator and its timeout.
   openScreen('breeding-screen');
   breeding.focusIncubator();
-  scheduleIncubator();
 }
 
 // Save token exchanges before updating both inventory displays.
 function splitToken() {
-  const previous = game;
-  try {
-    updateGame(splitTimeToken(game));
-  } catch (error) {
-    timeBreaker.showSplitStatus(error.message);
-    return;
-  }
+  const previous = updateGame(splitTimeToken, timeBreaker.showSplitStatus);
+  if (!previous) return;
   renderGame(previous);
   timeBreaker.showSplitStatus('One whole token was split into two halves.');
 }
 
 // Reschedule the incubator from the shortened deadline after spending a token.
 function applyToken(type) {
-  const previous = game;
   const now = gameNow();
-  const previousDeadline = previous.egg?.readyAt;
-  try {
-    updateGame(useTimeToken(game, type, now));
-  } catch (error) {
-    timeBreaker.showUseStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => useTimeToken(state, type, now), timeBreaker.showUseStatus);
+  if (!previous) return;
+  const previousDeadline = previous.egg.readyAt;
 
   const reduced = Math.ceil((previousDeadline - game.egg.readyAt) / 1000);
   renderGame(previous);
   scheduleIncubator();
   timeBreaker.showUseStatus(`Incubation shortened by ${reduced} s.`);
   // A token that finishes incubation makes hatching the next keyboard action.
-  if (game.egg.readyAt <= now) breeding.focusHatch();
+  if (isDeadlineReady(game.egg, now)) breeding.focusHatch();
 }
 
 // Hatch the egg and open the collection.
 function hatchEgg() {
-  const previous = game;
-  try {
-    updateGame(hatch(game, gameNow()));
-  } catch (error) {
-    breeding.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => hatch(state, gameNow()), breeding.showStatus);
+  if (!previous) return;
 
   scheduleIncubator();
   renderGame(previous);
@@ -235,29 +216,19 @@ function hatchEgg() {
 
 // Place Parko in the habitat and start updating production.
 function placeResident() {
-  const previous = game;
-  try {
-    updateGame(placeParko(game, gameNow()));
-  } catch (error) {
-    habitat.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => placeParko(state, gameNow()), habitat.showStatus);
+  if (!previous) return;
 
   renderGame(previous);
   habitat.focusTitle();
   habitat.showStatus('Parko moved into the habitat.');
-  syncReservoirUpdates();
+  syncReservoirUpdates(false);
 }
 
 // Apply habitat construction or placement through the existing save path.
 function applyHabitatAction(action, message) {
-  const previous = game;
-  try {
-    updateGame(action(game, gameNow()));
-  } catch (error) {
-    habitat.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => action(state, gameNow()), habitat.showStatus);
+  if (!previous) return;
 
   renderGame(previous);
   habitat.focusTitle();
@@ -266,14 +237,9 @@ function applyHabitatAction(action, message) {
 
 // Collect sliz and show how much was added to the balance.
 function collectProduction() {
-  const previous = game;
+  const previous = updateGame(state => collectSliz(state, gameNow()), habitat.showStatus);
+  if (!previous) return;
   const previousBalance = previous.sliz;
-  try {
-    updateGame(collectSliz(game, gameNow()));
-  } catch (error) {
-    habitat.showStatus(error.message);
-    return;
-  }
 
   renderGame(previous);
   habitat.showStatus(`Collected: ${game.sliz - previousBalance} sliz.`);
@@ -281,68 +247,70 @@ function collectProduction() {
 
 // Persist each space action before reporting progress or rewards.
 function applySpaceAction(action, showStatus, message, focus) {
-  const previous = game;
-  try {
-    updateGame(action(game, gameNow()));
-  } catch (error) {
-    showStatus(error.message);
-    return false;
-  }
-  renderGame(previous);
-  scheduleSpace();
+  const previous = updateGame(state => action(state, gameNow()), showStatus);
+  if (!previous) return false;
+  const now = renderGame(previous);
+  scheduleSpace(false, now);
   focus?.();
   showStatus(message);
   return true;
 }
 
+// Confirm the cosmic hatch through the same collection view as regular eggs.
 function hatchInCrater() {
   if (!applySpaceAction(hatchCosmicEgg, space.showCraterStatus, '')) return;
   openScreen('collection-screen');
   collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
 }
 
-// Refresh only the visible space screen, including its idle weekly rollover.
-function scheduleSpace() {
-  clearTimeout(spaceTimer);
-  spaceTimer = undefined;
-  const now = gameNow();
+// Each timed view owns one replaceable timeout and rejects a stale callback.
+function createViewTimeout() {
+  let handle;
+  function cancel() {
+    if (handle !== undefined) clearTimeout(handle);
+    handle = undefined;
+  }
+  return {
+    cancel,
+    schedule(callback, delay) {
+      cancel();
+      const timer = setTimeout(() => {
+        if (handle !== timer) return;
+        handle = undefined;
+        callback();
+      }, delay);
+      handle = timer;
+    },
+  };
+}
+
+// A state render may have already refreshed the visible space panel at this time.
+function scheduleSpace(refresh = true, now = gameNow()) {
+  spaceTimer.cancel();
   let delay;
   if (isVisible(craterScreen)) {
-    if (space.renderCrater(game, now)) delay = 1000;
+    if (refresh) space.renderCrater(game, now);
+    if (remainingMs(game.craterEgg, now) > 0) delay = 1000;
   } else if (isVisible(expeditionScreen)) {
-    if (space.renderExpedition(game, now)) delay = 1000;
+    if (refresh) space.renderExpedition(game, now);
+    if (remainingMs(game.expedition, now) > 0) delay = 1000;
     else if (weeklyFragmentClaims(game, now) > 0) delay = nextFragmentWeekAt(now) - now;
   }
-  if (delay !== undefined) {
-    const timer = setTimeout(() => {
-      if (spaceTimer === timer) scheduleSpace();
-    }, delay);
-    spaceTimer = timer;
-  }
+  if (delay !== undefined) spaceTimer.schedule(scheduleSpace, delay);
 }
 
 // Submit the local exhibition entry and persist its rewards.
 function enterExhibition(entrant) {
-  const previous = game;
-  try {
-    updateGame(enterShow(game, entrant, gameNow()));
-  } catch (error) {
-    show.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => enterShow(state, entrant, gameNow()), show.showStatus);
+  if (!previous) return;
   show.showStatus('');
   renderGame(previous);
 }
 
 // Open a training duel and save the selected participant.
 function startArena(entrant) {
-  const previous = game;
-  try {
-    updateGame(startDuel(game, entrant));
-  } catch (error) {
-    arena.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => startDuel(state, entrant), arena.showStatus);
+  if (!previous) return;
 
   arena.showStatus('');
   renderGame(previous);
@@ -351,13 +319,8 @@ function startArena(entrant) {
 
 // Save each completed turn before showing the opponent's response.
 function playArenaTurn(move) {
-  const previous = game;
-  try {
-    updateGame(playDuelTurn(game, move));
-  } catch (error) {
-    arena.showStatus(error.message);
-    return;
-  }
+  const previous = updateGame(state => playDuelTurn(state, move), arena.showStatus);
+  if (!previous) return;
 
   arena.showStatus('');
   renderGame(previous);
@@ -366,12 +329,7 @@ function playArenaTurn(move) {
 
 // Start a training run; its existing scheduler owns the timed race display.
 function startRace(entrant) {
-  try {
-    updateGame(startTraining(game, entrant, gameNow()));
-  } catch (error) {
-    race.showStatus(error.message);
-    return;
-  }
+  if (!updateGame(state => startTraining(state, entrant, gameNow()), race.showStatus)) return;
 
   race.showStatus('');
   race.focusTitle();
@@ -380,13 +338,9 @@ function startRace(entrant) {
 
 // Refresh the race only while its screen is visible; elapsed time stays in the domain.
 function scheduleRace() {
-  clearTimeout(raceTimer);
-  raceTimer = undefined;
+  raceTimer.cancel();
   if (isVisible(raceScreen) && race.render(game, gameNow())) {
-    const timer = setTimeout(() => {
-      if (raceTimer === timer) scheduleRace();
-    }, 250);
-    raceTimer = timer;
+    raceTimer.schedule(scheduleRace, 250);
   }
 }
 
@@ -397,12 +351,12 @@ function stopReservoirUpdates() {
 }
 
 // Keep one reservoir timer only while the habitat screen is visible.
-function syncReservoirUpdates() {
+function syncReservoirUpdates(refresh = true) {
   if (!game.habitat || !isVisible(habitatScreen)) {
     stopReservoirUpdates();
     return;
   }
-  habitat.renderReserve(game.habitat, gameNow());
+  if (refresh) habitat.renderReserve(game.habitat, gameNow());
   if (reservoirTimer === undefined) {
     reservoirTimer = setInterval(() => {
       if (!isVisible(habitatScreen)) {
@@ -414,21 +368,18 @@ function syncReservoirUpdates() {
   }
 }
 
-// Replace pending refreshes and reject a callback from an earlier schedule.
-function scheduleIncubator() {
-  clearTimeout(incubatorTimer);
-  incubatorTimer = undefined;
+// Reschedule the visible egg; a state render can supply the same time snapshot.
+function scheduleIncubator(refresh = true, now = gameNow()) {
+  incubatorTimer.cancel();
   const egg = game.egg;
   if (!isVisible(breedingScreen) || !egg) return;
 
-  const now = gameNow();
-  const remaining = egg.readyAt - now;
-  breeding.renderIncubator(egg, now);
+  const remaining = remainingMs(egg, now);
+  if (refresh) breeding.renderIncubator(egg, now);
   if (remaining > 0) {
-    const timer = setTimeout(() => {
-      if (incubatorTimer === timer && game.egg === egg) scheduleIncubator();
+    incubatorTimer.schedule(() => {
+      if (game.egg === egg) scheduleIncubator();
     }, Math.min(remaining, 1000));
-    incubatorTimer = timer;
   }
 }
 
