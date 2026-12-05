@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Prva izvršna faza kontrolisanih prikaza
+
+- Zahtev vlasnika: započeti postepenu migraciju test2, odmah kontrolisati interval staništa i suvišne upise kartica; bez koda iz test1, bez novih biblioteka. Baza kandidata PR #5 `cd222618deb1441fb6ccdf208f0f7aac72783a79`, main `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT, sekvencijalno primenjeni stručni profili; nezavisna D7 nije izvršena.
+- Menjani postojeći app, navigation, collection i shop: jedan kontrolisan interval rezervoara, sinhronizacija pri otvaranju i povratku, nepromenjene kartice/lista ostaju netaknute. Nema izmene domena, cena, rokova, save formata, borbe, trke, renderGame poziva ili grafičkog backenda. Dopunjen postojeći browser_smoke sa kontrolama. Rezultati CI i dodatne provere vode se na PR #5; lokalni Git checkout blokiran DNS-om. Bez merge/deploy dok se ne potvrde relevantni dokazi. [Issue #1](https://github.com/tihidon/test2/issues/1).
+
 ## 05.12.2026 — Kontrolisani pozivi prikaza / preventivna provera
 
 - Vlasnik zahteva obavezna pravila ko/kada/zašto poziva prikaz, uključivanje borbe, specijalizaciju renderGame() kasnije i proveru postojećeg koda. Baza `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT primenjuje profile Architecture, Rendering, Engineering, Chromium QA i Coordinator sekvencijalno; nema nezavisne predaje.

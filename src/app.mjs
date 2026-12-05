@@ -46,7 +46,8 @@ const habitat = createHabitatView({
 
 const shop = createShopView({ onBuy: purchaseEgg });
 // Register navigation after the shop adds its Cosmic Crater shortcut.
-const openScreen = bindScreenNavigation(main);
+const habitatScreen = main.querySelector('#habitat-screen');
+const openScreen = bindScreenNavigation(main, syncReservoirUpdates);
 const race = createRaceView({ onStart: startRace });
 
 const arena = createArenaView({ onStart: startArena, onTurn: playArenaTurn });
@@ -68,6 +69,7 @@ let storage;
 let spaceTimer;
 let raceTimer;
 let incubatorTimer;
+let reservoirTimer;
 let game = newGame();
 
 // Load progress saved in the current tab.
@@ -218,7 +220,7 @@ function placeResident() {
   renderGame();
   habitat.focusTitle();
   habitat.showStatus('Parko moved into the habitat.');
-  startReservoirUpdates();
+  syncReservoirUpdates();
 }
 
 // Apply habitat construction or placement through the existing save path.
@@ -343,9 +345,28 @@ function scheduleRace() {
   if (race.render(game, gameNow())) raceTimer = setTimeout(scheduleRace, 250);
 }
 
-// Refresh the reservoir display while the habitat produces sliz.
-function startReservoirUpdates() {
-  setInterval(() => habitat.renderReserve(game.habitat, gameNow()), 1000);
+// Stop visual updates without changing the production clock or saved state.
+function stopReservoirUpdates() {
+  clearInterval(reservoirTimer);
+  reservoirTimer = undefined;
+}
+
+// Keep one reservoir timer only while the habitat screen is visible.
+function syncReservoirUpdates() {
+  if (!game.habitat || habitatScreen.hidden || document.hidden) {
+    stopReservoirUpdates();
+    return;
+  }
+  habitat.renderReserve(game.habitat, gameNow());
+  if (reservoirTimer === undefined) {
+    reservoirTimer = setInterval(() => {
+      if (habitatScreen.hidden || document.hidden) {
+        stopReservoirUpdates();
+        return;
+      }
+      habitat.renderReserve(game.habitat, gameNow());
+    }, 1000);
+  }
 }
 
 // Replace the pending refresh and prevent an old egg callback from taking over.
@@ -365,12 +386,15 @@ function scheduleIncubator() {
 }
 
 // Save elapsed time on reload even when no new action was taken.
+document.addEventListener('visibilitychange', syncReservoirUpdates);
+window.addEventListener('pageshow', syncReservoirUpdates);
 window.addEventListener('pagehide', () => {
+  stopReservoirUpdates();
   if (game.egg || game.habitat || game.race || game.craterEgg || game.expedition) persistGame(game);
 });
 
 renderGame();
-if (game.habitat) startReservoirUpdates();
+syncReservoirUpdates();
 scheduleIncubator();
 if (game.race) scheduleRace();
 if (game.craterEgg || game.expedition || game.spaceportClaims) scheduleSpace();

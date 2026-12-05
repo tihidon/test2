@@ -586,6 +586,99 @@ def check_spotted_egg(browser, origin):
     page.close()
 
 
+
+# Keep unchanged cards and collection nodes, and stop hidden reservoir updates.
+def check_view_lifecycle(browser, origin):
+    page = browser.new_page(viewport={"width": 1200, "height": 700})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    install_test_clock(page)
+    assert page.goto(origin).ok
+    page.evaluate("""sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 13, game: {level: 1, xp: 40, sliz: 1000, timeTokens: {whole: 1, half: 0},
+        collection: ['Plamenko', 'Kapljica', 'Parko'], egg: null,
+        habitat: {lastAt: Date.now(), reserveUnits: 0}}
+    }))""")
+    page.reload()
+    expect(page.locator("#balance")).to_have_text("1000 sliz")
+    menu = page.get_by_role("navigation", name="Main menu")
+    habitat = menu.get_by_role("button", name="Habitat")
+    shop = menu.get_by_role("button", name="Shop")
+    arena = menu.get_by_role("button", name="Arena")
+    reserve = page.locator("#habitat-reserve")
+
+    # Instrument only this diagnostic test, after loading the isolated save.
+    page.evaluate("""() => {
+      const set = window.setInterval.bind(window);
+      const clear = window.clearInterval.bind(window);
+      const active = new Set();
+      window.setInterval = (fn, delay, ...args) => {
+        const id = set(fn, delay, ...args);
+        if (delay === 1000) active.add(id);
+        return id;
+      };
+      window.clearInterval = id => { active.delete(id); return clear(id); };
+      window.reservoirProbe = {active};
+      const targets = ['#collection', '#shop-offers', '#shop-availability'];
+      window.viewProbe = targets.map(selector => {
+        const node = document.querySelector(selector);
+        const records = [];
+        const observer = new MutationObserver(items => records.push(...items));
+        observer.observe(node, {subtree: true, childList: true, attributes: true, characterData: true});
+        return {node, first: node.firstElementChild, records, observer};
+      });
+    }""")
+    habitat.click()
+    assert page.evaluate("reservoirProbe.active.size") == 1
+    page.clock.fast_forward(2100)
+    before = reserve.inner_text()
+    assert int(before.split(" / ")[0].replace(",", "")) >= 30
+    page.get_by_role("button", name="Collect sliz").click()
+    collected_balance = int(page.locator("#balance").inner_text().split()[0])
+    assert 1030 <= collected_balance < 1100
+    assert page.evaluate("""() => viewProbe.every(p =>
+      p.records.length + p.observer.takeRecords().length === 0
+      && p.node.firstElementChild === p.first)""")
+    shop.click()
+    expect(page.get_by_role("button", name="Buy Basic Egg")).to_be_enabled()
+    assert page.evaluate("reservoirProbe.active.size") == 0
+    frozen = reserve.inner_text()
+    page.clock.fast_forward(4100)
+    assert reserve.inner_text() == frozen
+    habitat.click()
+    assert int(reserve.inner_text().split(" / ")[0].replace(",", "")) >= 60
+    assert page.evaluate("reservoirProbe.active.size") == 1
+    for _ in range(5):
+        arena.click()
+        assert page.evaluate("reservoirProbe.active.size") == 0
+        habitat.click()
+        assert page.evaluate("reservoirProbe.active.size") == 1
+    # Simulate lifecycle events separately from physical tab visibility.
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+    assert page.evaluate("reservoirProbe.active.size") == 0
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert page.evaluate("reservoirProbe.active.size") == 1
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert page.evaluate("reservoirProbe.active.size") == 1
+    shop.click()
+    page.get_by_role("button", name="Buy Basic Egg").click()
+    shop.click()
+    expect(page.get_by_role("button", name="Buy Basic Egg")).to_be_disabled()
+    expect(page.locator("#shop-basic-reason")).to_have_text("The incubator is occupied.")
+    assert page.evaluate("viewProbe[1].records.length + viewProbe[1].observer.takeRecords().length > 0")
+    menu.get_by_role("button", name="Breeding").click()
+    page.clock.fast_forward(30100)
+    page.get_by_role("button", name="Hatch egg").click()
+    expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
+    assert page.evaluate("viewProbe[0].records.length + viewProbe[0].observer.takeRecords().length > 0")
+    page.reload()
+    expect(page.locator("#balance")).to_have_text(f"{collected_balance - 100} sliz")
+    habitat.click()
+    assert int(reserve.inner_text().split(" / ")[0].replace(",", "")) > 0
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -607,3 +700,5 @@ if __name__ == "__main__":
         print("Habitat construction, upgrade, rotation and reload regression passed.")
         check_spotted_egg(browser, origin)
         print("Spotted Egg unlock, incubation and reload regression passed.")
+        check_view_lifecycle(browser, origin)
+        print("Controlled view updates and reservoir lifecycle regression passed.")
