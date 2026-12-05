@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Prirodno kretanje, dodir i raznolikost vrsta
+
+- Zahtev vlasnika: bez puzanja unazad, skupljanje na dodir, referentni video u dokumentu; obuhvatiti velike, lepe i otrovne puževe.
+- SC-A10.1 dopunjen video/naučnim/muzejskim referencama i kriterijumima, LAB README upućuje na isti izvor. Izvršilac ChatGPT. Pregledani dostupni opisi videa i stručni izvori; direktan pregled frejmova nije izvršen. Statički utvrđeni crawl sinus i stage click → greet u blobu `6db85af6cb37a69333b2d7b7e50ddfcc914cbab2`. Bez izmene HTML-a ili produkcijskog koda, bez novih vrsta i pravila. Korekcija animacija i QA ostaju otvoreni. D7 NOT RUN. [PR #3](https://github.com/tihidon/test2/pull/3), [Issue #1](https://github.com/tihidon/test2/issues/1).
+
 ## 05.12.2026 — LAB 0.2 / rast i uzgoj
 
 - Zahtev vlasnika: ažurirati standard i LAB; klasa vidljiva od mladunčeta, specijalizacija tek od mladog puža; igrač bira roditelje, bez udvaranja; ideje postepeno. Vlasnik odobrio merge u ovom opsegu, odvojeno od QA gate-ova.

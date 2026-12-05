@@ -36,6 +36,10 @@ HTML Git blob `6db85af6cb37a69333b2d7b7e50ddfcc914cbab2`, SHA-256 `ed3db7ddfa416
 
 Raniji dokaz LAB 0.1: blob `f1b4ae1267c383c9e817b8ef810717680fcbd18d`, 24 stanja animacija, pozdrav, zoom/brzina, reduced motion, orijentacije; ne tretirati kao novu proveru svih starih animacija 0.2. Nije izvršeno: fizički mobilni uređaj, produkcijska igra, merenje performansi, korisnički blind test prepoznavanja klase, kompletan umetnički pregled i D7/release QA. Ne proglašavati finalni dizajn.
 
+## Otvorena korekcija prirodnog kretanja i dodira
+
+Vidi [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Prirodna biomehanika i refleks dodira“ i „Raznolikost prirodnih vrsta“. Tu su video i naučne reference, kao i veliki, lepi i otrovni puževi kao umetnička inspiracija. Crawl mora napredovati u smeru glave, a dodir prvo izazvati skupljanje i oporavak. Trenutni SVG koristi sinusno pomeranje i pozdrav na dodir; korekcija nije implementirana ovim dokumentacionim upisom. Direktan pregled referentnih video frejmova i novi runtime QA ostaju otvoreni. Nove vrste/sposobnosti nisu dodate.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.
