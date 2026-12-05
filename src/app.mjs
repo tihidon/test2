@@ -47,7 +47,11 @@ const habitat = createHabitatView({
 const shop = createShopView({ onBuy: purchaseEgg });
 // Register navigation after the shop adds its Cosmic Crater shortcut.
 const habitatScreen = main.querySelector('#habitat-screen');
-const openScreen = bindScreenNavigation(main, syncReservoirUpdates);
+const breedingScreen = main.querySelector('#breeding-screen');
+const raceScreen = main.querySelector('#races-screen');
+const craterScreen = main.querySelector('#crater-screen');
+const expeditionScreen = main.querySelector('#expeditions-screen');
+const openScreen = bindScreenNavigation(main, syncVisibleUpdates);
 const race = createRaceView({ onStart: startRace });
 
 const arena = createArenaView({ onStart: startArena, onTurn: playArenaTurn });
@@ -70,6 +74,7 @@ let spaceTimer;
 let raceTimer;
 let incubatorTimer;
 let reservoirTimer;
+let pageActive = true;
 let game = newGame();
 
 // Load progress saved in the current tab.
@@ -272,14 +277,23 @@ function hatchInCrater() {
   collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
 }
 
-// Refresh active countdowns or wake once at the weekly rollover while idle.
+// Refresh only the visible space screen, including its idle weekly rollover.
 function scheduleSpace() {
   clearTimeout(spaceTimer);
+  spaceTimer = undefined;
   const now = gameNow();
-  if (space.render(game, now)) {
-    spaceTimer = setTimeout(scheduleSpace, 1000);
-  } else if (weeklyFragmentClaims(game, now) > 0) {
-    spaceTimer = setTimeout(scheduleSpace, nextFragmentWeekAt(now) - now);
+  let delay;
+  if (isVisible(craterScreen)) {
+    if (space.renderCrater(game, now)) delay = 1000;
+  } else if (isVisible(expeditionScreen)) {
+    if (space.renderExpedition(game, now)) delay = 1000;
+    else if (weeklyFragmentClaims(game, now) > 0) delay = nextFragmentWeekAt(now) - now;
+  }
+  if (delay !== undefined) {
+    const timer = setTimeout(() => {
+      if (spaceTimer === timer) scheduleSpace();
+    }, delay);
+    spaceTimer = timer;
   }
 }
 
@@ -339,10 +353,16 @@ function startRace(entrant) {
   scheduleRace();
 }
 
-// Replace any pending refresh when a new run starts between timer ticks.
+// Refresh the race only while its screen is visible; elapsed time stays in the domain.
 function scheduleRace() {
   clearTimeout(raceTimer);
-  if (race.render(game, gameNow())) raceTimer = setTimeout(scheduleRace, 250);
+  raceTimer = undefined;
+  if (isVisible(raceScreen) && race.render(game, gameNow())) {
+    const timer = setTimeout(() => {
+      if (raceTimer === timer) scheduleRace();
+    }, 250);
+    raceTimer = timer;
+  }
 }
 
 // Stop visual updates without changing the production clock or saved state.
@@ -353,14 +373,14 @@ function stopReservoirUpdates() {
 
 // Keep one reservoir timer only while the habitat screen is visible.
 function syncReservoirUpdates() {
-  if (!game.habitat || habitatScreen.hidden || document.hidden) {
+  if (!game.habitat || !isVisible(habitatScreen)) {
     stopReservoirUpdates();
     return;
   }
   habitat.renderReserve(game.habitat, gameNow());
   if (reservoirTimer === undefined) {
     reservoirTimer = setInterval(() => {
-      if (habitatScreen.hidden || document.hidden) {
+      if (!isVisible(habitatScreen)) {
         stopReservoirUpdates();
         return;
       }
@@ -369,32 +389,47 @@ function syncReservoirUpdates() {
   }
 }
 
-// Replace the pending refresh and prevent an old egg callback from taking over.
+// Replace pending refreshes and reject a callback from an earlier schedule.
 function scheduleIncubator() {
   clearTimeout(incubatorTimer);
+  incubatorTimer = undefined;
   const egg = game.egg;
-  if (!egg) return;
+  if (!isVisible(breedingScreen) || !egg) return;
 
   const now = gameNow();
   const remaining = egg.readyAt - now;
   breeding.renderIncubator(egg, now);
   if (remaining > 0) {
-    incubatorTimer = setTimeout(() => {
-      if (game.egg === egg) scheduleIncubator();
+    const timer = setTimeout(() => {
+      if (incubatorTimer === timer && game.egg === egg) scheduleIncubator();
     }, Math.min(remaining, 1000));
+    incubatorTimer = timer;
   }
 }
 
+// Keep presentation work tied to the existing navigation and page lifecycle.
+function isVisible(screen) {
+  return pageActive && !document.hidden && !screen.hidden;
+}
+
+function syncVisibleUpdates() {
+  syncReservoirUpdates();
+  scheduleIncubator();
+  scheduleRace();
+  scheduleSpace();
+}
+
 // Save elapsed time on reload even when no new action was taken.
-document.addEventListener('visibilitychange', syncReservoirUpdates);
-window.addEventListener('pageshow', syncReservoirUpdates);
+document.addEventListener('visibilitychange', syncVisibleUpdates);
+window.addEventListener('pageshow', () => {
+  pageActive = true;
+  syncVisibleUpdates();
+});
 window.addEventListener('pagehide', () => {
-  stopReservoirUpdates();
+  pageActive = false;
+  syncVisibleUpdates();
   if (game.egg || game.habitat || game.race || game.craterEgg || game.expedition) persistGame(game);
 });
 
 renderGame();
-syncReservoirUpdates();
-scheduleIncubator();
-if (game.race) scheduleRace();
-if (game.craterEgg || game.expedition || game.spaceportClaims) scheduleSpace();
+syncVisibleUpdates();

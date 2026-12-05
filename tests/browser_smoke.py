@@ -679,6 +679,81 @@ def check_view_lifecycle(browser, origin):
     page.close()
 
 
+
+# Timed views stop periodic work when hidden and catch up from the shared clock.
+def check_timed_view_lifecycle(browser, origin):
+    page = browser.new_page(viewport={"width": 650, "height": 320}, is_mobile=True, has_touch=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    install_test_clock(page)
+    assert page.goto(origin).ok
+    page.evaluate("""sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 13, game: {level: 1, xp: 40, sliz: 1000, timeTokens: {whole: 1, half: 0},
+        collection: ['Plamenko', 'Kapljica', 'Parko'], egg: null, cosmicFragments: 70,
+        habitat: {lastAt: Date.now(), reserveUnits: 0}}
+    }))""")
+    page.reload()
+    menu = page.get_by_role("navigation", name="Main menu")
+    breeding = menu.get_by_role("button", name="Breeding")
+    race = menu.get_by_role("button", name="Racetrack")
+    arena = menu.get_by_role("button", name="Arena")
+    crater = menu.get_by_role("button", name="Cosmic Crater")
+    expedition = menu.get_by_role("button", name="Spaceport")
+    breeding.tap()
+    page.get_by_label("First parent").select_option(label="Plamenko")
+    page.get_by_label("Second parent").select_option(label="Kapljica")
+    page.get_by_role("button", name="Start breeding").tap()
+    race.tap()
+    page.get_by_label("Racing snail").select_option(label="Parko")
+    page.get_by_role("button", name="Start training").tap()
+    arena.tap()
+    egg_before = page.locator("#incubator").inner_text()
+    race_before = page.locator("#race-progress").evaluate("(node) => node.value")
+    page.clock.fast_forward(11000)
+    assert page.locator("#incubator").inner_text() == egg_before
+    assert page.locator("#race-progress").evaluate("(node) => node.value") == race_before
+    race.tap()
+    expect(page.locator("#race-result")).to_have_text("Parko finished in 10 s.")
+    expect(page.get_by_role("button", name="Start training")).to_be_enabled()
+    breeding.tap()
+    expect(page.locator("#incubator")).to_have_text("The egg is ready to hatch.")
+    page.get_by_role("button", name="Hatch egg", exact=True).tap()
+    expect(page.locator("#collection").get_by_text("Parko", exact=True)).to_have_count(2)
+    expect(page.locator("#balance")).to_have_text("250 sliz")
+
+    crater.tap()
+    page.get_by_role("button", name="Place Cosmic Egg").tap()
+    expedition.tap()
+    page.get_by_label("Expedition snail").select_option(label="Kapljica")
+    page.get_by_role("button", name="Launch expedition").tap()
+    crater_before = page.locator("#crater-progress").inner_text()
+    expedition_before = page.locator("#expedition-progress").inner_text()
+    page.clock.fast_forward(2100)
+    assert page.locator("#crater-progress").inner_text() == crater_before
+    assert page.locator("#expedition-progress").inner_text() != expedition_before
+    arena.tap()
+    expedition_before = page.locator("#expedition-progress").inner_text()
+    page.clock.fast_forward(86400100)
+    assert page.locator("#expedition-progress").inner_text() == expedition_before
+    expedition.tap()
+    expect(page.locator("#expedition-progress")).to_have_text("Kapljica has returned from Solar Core.")
+    page.get_by_role("button", name="Claim fragments").tap()
+    expect(page.get_by_role("button", name="Claim fragments")).to_be_hidden()
+    crater.tap()
+    expect(page.get_by_role("button", name="Hatch Cosmic Egg")).to_be_hidden()
+    arena.tap()
+    page.clock.fast_forward(432000000)
+    crater.tap()
+    page.get_by_role("button", name="Hatch Cosmic Egg").tap()
+    expect(page.locator("#collection").get_by_text("Starfall-Infant", exact=True)).to_have_count(1)
+    page.reload()
+    expect(page.locator("#balance")).to_have_text("250 sliz")
+    expedition.tap()
+    expect(page.get_by_role("button", name="Claim fragments")).to_be_hidden()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -702,3 +777,5 @@ if __name__ == "__main__":
         print("Spotted Egg unlock, incubation and reload regression passed.")
         check_view_lifecycle(browser, origin)
         print("Controlled view updates and reservoir lifecycle regression passed.")
+        check_timed_view_lifecycle(browser, origin)
+        print("Timed view visibility and catch-up regression passed.")

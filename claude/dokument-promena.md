@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Druga faza životnog ciklusa vremenskih prikaza
+
+- Zahtev vlasnika: nastavak migracije i defanzivni pregled. Baza PR #5 `2c5e725fc8e4df7c89d3bb38b355bb7c80746242`; izvršilac ChatGPT, auditor pasivan pregled dostavljenih izvoda; QA/Engineering sekvencijalno, ne nezavisna sesija. U app i ui/space razdvojeni periodični prikazi prema vidljivosti, postojeći domen i sat nepromenjeni; test proširen scenarijem skrivenih ekrana i povratka. Bez test1 koda, novih zavisnosti, promene renderGame() koordinacije ili merge-a. D7 i izvršna izolacija auditora nepotvrđeni; CI status i nalaz evidentirati u PR #5.
+
 ## 05.12.2026 — Prva izvršna faza kontrolisanih prikaza
 
 - Zahtev vlasnika: započeti postepenu migraciju test2, odmah kontrolisati interval staništa i suvišne upise kartica; bez koda iz test1, bez novih biblioteka. Baza kandidata PR #5 `cd222618deb1441fb6ccdf208f0f7aac72783a79`, main `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT, sekvencijalno primenjeni stručni profili; nezavisna D7 nije izvršena.
