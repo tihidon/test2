@@ -8,3 +8,17 @@ export function createGameClock(savedAt = 0) {
 
   return () => startedAt + Math.floor(performance.now() - elapsedStart);
 }
+
+// Saved deadlines are positive, safe millisecond timestamps in every timed slot.
+export function hasValidDeadline(entry) {
+  return Number.isSafeInteger(entry?.readyAt) && entry.readyAt > 0;
+}
+
+// Missing entries have no wait; readiness still requires an existing entry.
+export function remainingMs(entry, now) {
+  return entry ? Math.max(0, entry.readyAt - now) : 0;
+}
+
+export function isDeadlineReady(entry, now) {
+  return Boolean(entry) && remainingMs(entry, now) === 0;
+}

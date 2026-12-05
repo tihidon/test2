@@ -1,3 +1,4 @@
+import { isDeadlineReady } from './clock.mjs';
 import { eggCategories } from './egg-catalog.mjs';
 import { gainXp, hatchXp } from './progression.mjs';
 import { changeBalances, currencyBalance } from './wallet.mjs';
@@ -21,7 +22,7 @@ export function placeCosmicEgg(game, now) {
 
 // Release the crater slot and add the cosmic snail once the deadline passes.
 export function hatchCosmicEgg(game, now) {
-  if (!game.craterEgg || game.craterEgg.readyAt > now) throw new Error('The cosmic egg is not ready.');
+  if (!isDeadlineReady(game.craterEgg, now)) throw new Error('The cosmic egg is not ready.');
   const award = hatchXp(cosmicEgg.tier, game.level ?? 1);
   return gainXp({ ...game, craterEgg: null, collection: [...game.collection, cosmicEgg.offspring] }, award);
 }

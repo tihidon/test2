@@ -34,34 +34,49 @@ export function reservoirCapacity(habitat) {
   return (habitatProduction(habitat) || rateHundredths / 100) * 6 * 3600;
 }
 
-// Check the collection and start production when Parko moves in.
+// Keep the initial placement restriction shared by the action and its control.
+export function placeParkoBlock(game) {
+  return game.habitat || !game.collection.includes(recipe.offspring)
+    ? 'Parko must be in the collection and outside the habitat.' : '';
+}
+
 export function placeParko(game, now) {
-  if (game.habitat || !game.collection.includes(recipe.offspring)) {
-    throw new Error('Parko must be in the collection and outside the habitat.');
-  }
+  const reason = placeParkoBlock(game);
+  if (reason) throw new Error(reason);
   return { ...game, habitat: { lastAt: now, reserveUnits: 0 } };
 }
 
-// Reserve the second slot and charge only after checking all prerequisites.
-export function buildSecondHabitat(game) {
-  if (game.habitat?.secondResidents) throw new Error('Habitat 2 is already built.');
-  if (!game.habitat) throw new Error('Place Parko in Habitat 1 first.');
-  if ((game.level ?? 1) < secondHabitat.level) throw new Error('Habitat 2 requires Level 4.');
+// Share all construction restrictions with the view before the wallet transaction.
+export function buildHabitatBlock(game) {
+  if (game.habitat?.secondResidents) return 'Habitat 2 is already built.';
+  if (!game.habitat) return 'Place Parko in Habitat 1 first.';
+  if ((game.level ?? 1) < secondHabitat.level) return `Habitat 2 requires Level ${secondHabitat.level}.`;
+  return game.sliz < secondHabitat.price ? 'Not enough sliz.' : '';
+}
 
+export function buildSecondHabitat(game) {
+  const reason = buildHabitatBlock(game);
+  if (reason) throw new Error(reason);
   return {
     ...changeBalances(game, { sliz: -secondHabitat.price }),
     habitat: { ...game.habitat, secondResidents: [] },
   };
 }
 
+// Share the upgrade restriction without charging or settling from the UI.
+export function upgradeHabitatBlock(game) {
+  if (!game.habitat) return 'Place Parko in Habitat 1 first.';
+  if (game.habitat.firstLevel === 2) return 'Habitat 1 is already upgraded.';
+  if ((game.level ?? 1) < firstHabitatUpgrade.level) {
+    return `The upgrade requires Level ${firstHabitatUpgrade.level}.`;
+  }
+  return game.sliz < firstHabitatUpgrade.price ? 'Not enough sliz.' : '';
+}
+
 // Charge once and settle production at the old rate before upgrading.
 export function upgradeFirstHabitat(game, now) {
-  if (!game.habitat) throw new Error('Place Parko in Habitat 1 first.');
-  if (game.habitat.firstLevel === 2) throw new Error('Habitat 1 is already upgraded.');
-  if ((game.level ?? 1) < firstHabitatUpgrade.level) {
-    throw new Error(`The upgrade requires Level ${firstHabitatUpgrade.level}.`);
-  }
-
+  const reason = upgradeHabitatBlock(game);
+  if (reason) throw new Error(reason);
   const funded = changeBalances(game, { sliz: -firstHabitatUpgrade.price });
   return { ...funded, habitat: { ...settleReserve(game.habitat, now), firstLevel: 2 } };
 }
@@ -105,23 +120,24 @@ function reserveUnitsAt(habitat, now) {
   );
 }
 
-// Show and collect only whole sliz while retaining fractional production.
-export function availableSliz(habitat, now) {
-  return habitat ? Math.floor(reserveUnitsAt(habitat, now) / unitsPerSliz) : 0;
+// Convert the same exact reservoir units to whole currency for display and collection.
+function wholeSliz(units) {
+  return Math.floor(units / unitsPerSliz);
 }
 
-// Credit whole units and keep the remainder in the reservoir.
+export function availableSliz(habitat, now) {
+  return habitat ? wholeSliz(reserveUnitsAt(habitat, now)) : 0;
+}
+
+// Settle once, credit whole units and keep the remainder in the reservoir.
 export function collectSliz(game, now) {
-  const amount = availableSliz(game.habitat, now);
+  const habitat = game.habitat ? settleReserve(game.habitat, now) : null;
+  const amount = habitat ? wholeSliz(habitat.reserveUnits) : 0;
   if (amount === 0) throw new Error('There is no whole sliz to collect yet.');
 
   return {
     ...changeBalances(game, { sliz: amount }),
-    habitat: {
-      ...game.habitat,
-      lastAt: Math.max(now, game.habitat.lastAt),
-      reserveUnits: reserveUnitsAt(game.habitat, now) - amount * unitsPerSliz,
-    },
+    habitat: { ...habitat, reserveUnits: habitat.reserveUnits - amount * unitsPerSliz },
   };
 }
 

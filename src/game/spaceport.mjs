@@ -1,3 +1,5 @@
+import { hasValidDeadline, isDeadlineReady } from './clock.mjs';
+import { isCollectionEntrant } from './game.mjs';
 import { changeBalances } from './wallet.mjs';
 
 // Solar Core duration and fragment payout from test1.
@@ -21,7 +23,7 @@ export function launchExpedition(game, entrant, now) {
   if (weeklyFragmentClaims(game, now) >= solarCore.weeklyClaims) {
     throw new Error('The weekly fragment limit has been reached.');
   }
-  if (!Number.isInteger(entrant) || entrant < 0 || entrant >= game.collection.length) {
+  if (!isCollectionEntrant(entrant, game.collection)) {
     throw new Error('Choose a snail from your collection.');
   }
 
@@ -30,7 +32,7 @@ export function launchExpedition(game, entrant, now) {
 
 // Clear the expedition in the same update that credits its fragments.
 export function claimExpedition(game, now) {
-  if (!game.expedition || game.expedition.readyAt > now) throw new Error('The expedition is not ready.');
+  if (!isDeadlineReady(game.expedition, now)) throw new Error('The expedition is not ready.');
   const claims = weeklyFragmentClaims(game, now);
   if (claims >= solarCore.weeklyClaims) throw new Error('The weekly fragment limit has been reached.');
 
@@ -44,10 +46,9 @@ export function claimExpedition(game, now) {
 // Validate space progress carried by newer saves.
 export function isValidSpaceProgress(game) {
   const { cosmicFragments, craterEgg, expedition, spaceportClaims } = game;
-  const hasDeadline = entry => Number.isSafeInteger(entry?.readyAt) && entry.readyAt > 0;
-  if (craterEgg != null && !hasDeadline(craterEgg)) return false;
-  if (expedition != null && (!hasDeadline(expedition) || !Number.isInteger(expedition.entrant)
-    || expedition.entrant < 0 || expedition.entrant >= game.collection.length)) return false;
+  if (craterEgg != null && !hasValidDeadline(craterEgg)) return false;
+  if (expedition != null && (!hasValidDeadline(expedition)
+    || !isCollectionEntrant(expedition.entrant, game.collection))) return false;
   if (spaceportClaims !== undefined && (!Number.isSafeInteger(spaceportClaims?.week)
     || spaceportClaims.week < 0 || !Number.isInteger(spaceportClaims.count)
     || spaceportClaims.count < 0 || spaceportClaims.count > solarCore.weeklyClaims)) return false;

@@ -1,3 +1,4 @@
+import { remainingMs } from '../game/clock.mjs';
 import { recipe } from '../game/game.mjs';
 import { createSnailSelects, selectedSnail } from './snail-select.mjs';
 
@@ -22,7 +23,7 @@ export function createBreedingView({ onBreed, onHatch }) {
 
   // Show readiness and reveal the hatch button.
   function renderIncubator(egg, now) {
-    const seconds = egg ? Math.max(0, Math.ceil((egg.readyAt - now) / 1000)) : 0;
+    const seconds = Math.ceil(remainingMs(egg, now) / 1000);
     const ready = Boolean(egg && seconds === 0);
     const wasHidden = hatchButton.hidden;
     hatchButton.hidden = !ready;

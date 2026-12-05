@@ -1,3 +1,4 @@
+import { isDeadlineReady } from './clock.mjs';
 import { shopEggs } from './egg-catalog.mjs';
 import { gainXp, hatchXp } from './progression.mjs';
 import { startingTimeTokens } from './timebreaker.mjs';
@@ -31,6 +32,17 @@ export function newGame() {
   };
 }
 
+// An entrant identifies a position in the append-only collection, not a species name.
+export function isCollectionEntrant(index, collection) {
+  return Number.isInteger(index) && index >= 0 && index < collection.length;
+}
+
+// Reuse existing presentation nodes only if their collection prefix is unchanged.
+export function isCollectionExtension(previous, next) {
+  return Boolean(previous && previous.length <= next.length
+    && previous.every((name, index) => name === next[index]));
+}
+
 // Standard-tier offspring for pairs without a dedicated recipe in this prototype.
 export const hybridOffspring = Object.freeze(['Leaf-Shell', 'Pebble-Creep', 'Moss-Back']);
 const hybridIncubationMs = 60_000;
@@ -38,8 +50,8 @@ const hybridIncubationMs = 60_000;
 // Validate two distinct snails from the collection and create their egg.
 export function breed(state, first, second, now) {
   if (state.egg) throw new Error('The incubator is occupied.');
-  if (!Number.isInteger(first) || !Number.isInteger(second) || first === second
-    || !state.collection[first] || !state.collection[second]) {
+  if (first === second || !isCollectionEntrant(first, state.collection)
+    || !isCollectionEntrant(second, state.collection)) {
     throw new Error('Choose two different snails from your collection.');
   }
 
@@ -84,13 +96,13 @@ export function eggIncubationMs(egg) {
 
 // Replace the ready egg with a new snail in the collection.
 export function hatch(state, now) {
-  if (!state.egg || now < state.egg.readyAt) {
+  if (!isDeadlineReady(state.egg, now)) {
     throw new Error('The egg is not ready yet.');
   }
 
-  const offspring = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).offspring
-    : state.egg.offspring ?? recipe.offspring;
-  const tier = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).tier : 1;
+  const offer = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId) : null;
+  const offspring = offer ? offer.offspring : state.egg.offspring ?? recipe.offspring;
+  const tier = offer ? offer.tier : 1;
   const award = hatchXp(tier, state.level ?? 1, state.egg.source === 'hybrid');
   return gainXp({ ...state, egg: null, collection: [...state.collection, offspring] }, award);
 }

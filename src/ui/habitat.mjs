@@ -1,6 +1,7 @@
 import { recipe } from '../game/game.mjs';
 import {
-  availableSliz, firstHabitatCapacity, firstHabitatUpgrade, habitatProduction, nextHabitatResident, reservoirCapacity, secondHabitat,
+  availableSliz, buildHabitatBlock, firstHabitatCapacity, firstHabitatUpgrade, habitatProduction,
+  nextHabitatResident, placeParkoBlock, reservoirCapacity, secondHabitat, upgradeHabitatBlock,
 } from '../game/habitat.mjs';
 
 // Controls for moving a snail into the habitat and collecting sliz.
@@ -32,7 +33,7 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
   function renderConstruction(game) {
     const residents = game.habitat?.secondResidents;
     buildButton.hidden = Boolean(residents);
-    buildButton.disabled = !game.habitat || (game.level ?? 1) < secondHabitat.level || game.sliz < secondHabitat.price;
+    buildButton.disabled = Boolean(buildHabitatBlock(game));
     const canPlace = nextHabitatResident(game, 2) !== -1;
     placeSecondButton.hidden = !canPlace;
     construction.textContent = residents
@@ -48,7 +49,7 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
     const occupied = habitat ? 1 + (habitat.firstResidents?.length ?? 0) : 0;
     const { level: requiredLevel, price, bonusPercent } = firstHabitatUpgrade;
     upgrade.hidden = !habitat || level === 2;
-    upgrade.disabled = (game.level ?? 1) < requiredLevel || game.sliz < price;
+    upgrade.disabled = Boolean(upgradeHabitatBlock(game));
     placeFirstButton.hidden = nextHabitatResident(game, 1) === -1;
     const occupancy = `Habitat Level ${level} · ${occupied} / ${firstHabitatCapacity(habitat)} slots occupied.`;
     const details = level === 2 ? ` Production +${bonusPercent}%.`
@@ -70,7 +71,7 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
       resident.textContent = occupied ? 'Parko lives here.'
         : hasParko ? 'The habitat is ready for Parko.' : 'Hatch Parko to populate the habitat.';
       rate.textContent = `${numbers.format(habitatProduction(game.habitat))} sliz/s`;
-      placeButton.hidden = occupied || !hasParko;
+      placeButton.hidden = Boolean(placeParkoBlock(game));
       collectButton.hidden = !occupied;
       renderUpgrade(game);
       renderConstruction(game);

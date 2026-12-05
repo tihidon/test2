@@ -25,6 +25,11 @@ export function hatchXp(tier, level, hybrid = false) {
   return Math.round(eggXp[tier] * (belowTierHybridRates[level - firstReducedLevel] ?? 0)) + 50;
 }
 
+// Use one discovery gate for both the level transaction and its explanation.
+function missingSpeciesAt(level, discovered) {
+  return Math.max(0, (discoveryGates[level + 1] ?? 0) - discovered);
+}
+
 // Carry unused XP forward and hold it when a discovery requirement blocks a level.
 export function gainXp(game, amount) {
   let level = game.level ?? 1;
@@ -36,7 +41,7 @@ export function gainXp(game, amount) {
   const discovered = new Set(game.collection).size;
   while (level < maxLevel) {
     const required = xpToNextLevel(level);
-    if (xp < required || discovered < (discoveryGates[level + 1] ?? 0)) break;
+    if (xp < required || missingSpeciesAt(level, discovered) > 0) break;
     xp -= required;
     level += 1;
   }
@@ -48,7 +53,7 @@ export function levelProgress(game) {
   const level = game.level ?? 1;
   const xp = game.xp ?? 0;
   const required = xpToNextLevel(level);
-  const missingSpecies = Math.max(0, (discoveryGates[level + 1] ?? 0) - new Set(game.collection).size);
+  const missingSpecies = missingSpeciesAt(level, new Set(game.collection).size);
   return { level, xp, required, missingSpecies };
 }
 

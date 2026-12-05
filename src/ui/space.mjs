@@ -1,3 +1,4 @@
+import { remainingMs } from '../game/clock.mjs';
 import { cosmicEgg, fragmentCount } from '../game/crater.mjs';
 import { solarCore, weeklyFragmentClaims } from '../game/spaceport.mjs';
 import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
@@ -39,7 +40,7 @@ export function createSpaceView({ onPlace, onHatch, onLaunch, onClaim }) {
 
   // The two panels share domain data but can refresh independently.
   function renderCrater(game, now) {
-    const craterWait = game.craterEgg ? Math.max(0, game.craterEgg.readyAt - now) : 0;
+    const craterWait = remainingMs(game.craterEgg, now);
     fragments.textContent = `Cosmic fragments: ${fragmentCount(game)} / ${cosmicEgg.price}`;
     craterProgress.textContent = craterWait ? `Hatches in ${waitingTime(craterWait)}.`
       : game.craterEgg ? 'The cosmic egg is ready.' : 'The crater slot is empty.';
@@ -50,7 +51,7 @@ export function createSpaceView({ onPlace, onHatch, onLaunch, onClaim }) {
 
   function renderExpedition(game, now) {
     renderEntrants(game.collection);
-    const expeditionWait = game.expedition ? Math.max(0, game.expedition.readyAt - now) : 0;
+    const expeditionWait = remainingMs(game.expedition, now);
     if (game.expedition) entrant.value = String(game.expedition.entrant);
     entrant.disabled = Boolean(game.expedition);
     launch.hidden = Boolean(game.expedition);

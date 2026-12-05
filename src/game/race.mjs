@@ -1,10 +1,10 @@
+import { isCollectionEntrant } from './game.mjs';
+
 // Flower Valley from test1, with a fixed duration for the first training run.
 export const trainingTrack = Object.freeze({ name: 'Flower Valley', durationMs: 10_000 });
 
-// Use the position in the append-only collection to identify the selected snail.
-export function isRaceEntrant(index, collection) {
-  return Number.isInteger(index) && index >= 0 && index < collection.length;
-}
+// Preserve the existing export without maintaining a second entrant validator.
+export { isCollectionEntrant as isRaceEntrant };
 
 // Resume the recorded run by deriving progress from the shared game clock.
 export function raceElapsed(race, now) {
@@ -13,7 +13,7 @@ export function raceElapsed(race, now) {
 
 // Start one training run at a time. Training does not credit rewards.
 export function startTraining(game, entrant, now) {
-  if (!isRaceEntrant(entrant, game.collection)) throw new Error('Choose a snail from your collection.');
+  if (!isCollectionEntrant(entrant, game.collection)) throw new Error('Choose a snail from your collection.');
   if (game.race && raceElapsed(game.race, now) < trainingTrack.durationMs) {
     throw new Error('Training is already in progress.');
   }
@@ -23,6 +23,6 @@ export function startTraining(game, entrant, now) {
 
 // Validate a saved run before its entrant or clock is used.
 export function isValidRace(race, collection) {
-  return isRaceEntrant(race?.entrant, collection)
+  return isCollectionEntrant(race?.entrant, collection)
     && Number.isSafeInteger(race.startedAt) && race.startedAt > 0;
 }

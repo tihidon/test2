@@ -1,5 +1,5 @@
 import { cosmicEgg } from './crater.mjs';
-import { hybridOffspring, recipe, shopEggs } from './game.mjs';
+import { hybridOffspring, isCollectionEntrant, recipe, shopEggs } from './game.mjs';
 import { gainXp } from './progression.mjs';
 import { changeBalances } from './wallet.mjs';
 
@@ -29,8 +29,12 @@ export function showBeauty(name) {
 }
 
 export function isShowEntrant(collection, entrant) {
-  return Number.isInteger(entrant) && entrant >= 0 && entrant < collection.length
-    && showBeauty(collection[entrant]) !== null;
+  return isCollectionEntrant(entrant, collection) && showBeauty(collection[entrant]) !== null;
+}
+
+// Rank ties consistently when awarding and validating a saved result.
+function showPlace(score, opponents) {
+  return 1 + opponents.filter(value => value > score).length;
 }
 
 // Roll a local show using the test1 ranges, then save the result and rewards together.
@@ -49,7 +53,7 @@ export function enterShow(game, entrant, now, random = Math.random) {
   const reference = (92 + .9 * localLevel) * 1.1;
   const opponents = Array.from({ length: opponentCount },
     () => Math.round(reference * (.95 + random() * .40)));
-  const place = 1 + opponents.filter(value => value > score).length;
+  const place = showPlace(score, opponents);
   const reward = rewards[place - 1];
 
   return gainXp({
@@ -73,7 +77,7 @@ export function isValidShow(game) {
     && Number.isSafeInteger(result?.score) && result.score >= 0
     && Array.isArray(result.opponents) && result.opponents.length === opponentCount
     && result.opponents.every(score => Number.isSafeInteger(score) && score >= 0)
-    && result.place === 1 + result.opponents.filter(score => score > result.score).length;
+    && result.place === showPlace(result.score, result.opponents);
 }
 
 export function lastShowReward(result) {

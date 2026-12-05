@@ -1,3 +1,5 @@
+import { isCollectionEntrant } from './game.mjs';
+
 // Fixed training stats keep the first Arena independent of progression and rewards.
 export const arenaTraining = Object.freeze({
   playerHp: 40,
@@ -8,10 +10,6 @@ export const arenaTraining = Object.freeze({
   maxEnergy: 3,
 });
 
-function isEntrant(entrant, collection) {
-  return Number.isInteger(entrant) && entrant >= 0 && entrant < collection.length;
-}
-
 // A duel ends as soon as either snail reaches zero health.
 export function arenaOutcome(duel) {
   if (duel.opponentHp === 0) return 'win';
@@ -21,7 +19,7 @@ export function arenaOutcome(duel) {
 
 // Start one training duel with a snail selected from the collection.
 export function startDuel(game, entrant) {
-  if (!isEntrant(entrant, game.collection)) throw new Error('Choose a snail from your collection.');
+  if (!isCollectionEntrant(entrant, game.collection)) throw new Error('Choose a snail from your collection.');
   if (game.duel && !arenaOutcome(game.duel)) throw new Error('Training is already in progress.');
 
   const { playerHp, opponentHp } = arenaTraining;
@@ -47,7 +45,7 @@ export function playDuelTurn(game, move) {
 
 // Check the persisted entrant, health and energy before restoring a duel.
 export function isValidDuel(duel, collection) {
-  if (!isEntrant(duel?.entrant, collection)) return false;
+  if (!isCollectionEntrant(duel?.entrant, collection)) return false;
   const { playerHp, opponentHp, energy } = duel;
   return Number.isInteger(playerHp) && playerHp >= 0 && playerHp <= arenaTraining.playerHp
     && Number.isInteger(opponentHp) && opponentHp >= 0 && opponentHp <= arenaTraining.opponentHp

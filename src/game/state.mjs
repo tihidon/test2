@@ -1,4 +1,5 @@
 import { isValidDuel } from './arena.mjs';
+import { hasValidDeadline } from './clock.mjs';
 import { cosmicEgg } from './crater.mjs';
 import { getShopEgg, hybridOffspring, recipe, shopEggs } from './game.mjs';
 import { isValidHabitat } from './habitat.mjs';
@@ -10,7 +11,7 @@ import { isValidWallet } from './wallet.mjs';
 
 // Recognize the legacy recipe egg and the two newer egg sources.
 function isValidEgg(egg) {
-  if (!Number.isSafeInteger(egg?.readyAt) || egg.readyAt <= 0) return false;
+  if (!hasValidDeadline(egg)) return false;
   if (egg.source === undefined) return egg.offspring === undefined;
   if (egg.source === 'shop') return Boolean(getShopEgg(egg.offerId));
   return egg.source === 'hybrid' && hybridOffspring.includes(egg.offspring);
