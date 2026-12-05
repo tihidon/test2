@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Kontrolisani pozivi prikaza / preventivna provera
+
+- Vlasnik zahteva obavezna pravila ko/kada/zašto poziva prikaz, uključivanje borbe, specijalizaciju renderGame() kasnije i proveru postojećeg koda. Baza `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT primenjuje profile Architecture, Rendering, Engineering, Chromium QA i Coordinator sekvencijalno; nema nezavisne predaje.
+- Dopunjen postojeći ARHITEKTURA-TEST2 kao kandidat, bez izmene izvršnog koda ili novog standarda. Audit app/ui/game, očuvati postojeće odvojene pozive Arene i trke i zaštite prikaza. Izolovani Chromium 144.0.7559.96, originalni collection/snail-select blobovi potvrđeni: isti niz tri puža 3 uklanjanja + 3 dodavanja u kolekciji, 0 mutacija izbora; promenjeni niz pozitivna kontrola, bez pageerror. Sirovi dokaz i skripta predati vlasniku. Git checkout DNS BLOCKED; puna igra, performanse, fizički uređaj i D7 NOT RUN. Tajmer rezervoara rizik lifecycle-a, ne potvrđeno dupliranje. [Issue #1](https://github.com/tihidon/test2/issues/1). Kandidat za pregled, bez merge/deploy.
+
 ## 05.12.2026 — Evolutivna anatomija i lokalni video pregled
 
 - Vlasnik zahteva pripremu dizajna za buduće ruke od prve kreacije, uz sliku astronauta u referencama; jedan par očnih pipaka bez donjeg para. SC-A10.1 dopunjen; LAB README upućuje na isti izvor. Slika vlasnika kao dokumentacioni WebP 800×731, blob `f347991dc436194d8e466283ed654696618b8de1`; nije produkcijski asset. Uslovi i vreme evolucije otvoreni, bez novih pravila igre.
