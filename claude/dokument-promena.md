@@ -1,5 +1,14 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — LAB 0.2 / rast i uzgoj
+
+- Zahtev vlasnika: ažurirati standard i LAB; klasa vidljiva od mladunčeta, specijalizacija tek od mladog puža; igrač bira roditelje, bez udvaranja; ideje postepeno. Vlasnik odobrio merge u ovom opsegu, odvojeno od QA gate-ova.
+- Baza kandidata PR #3: `49735a0a839f320f3f2ca89b033ee99feefb5502`; main `3ec3c53560499a0b832be0a5de095ec601f640d2`. Izvršilac: ChatGPT (dizajn, implementacija, lokalni QA i GitHub); nezavisna delegacija/D7 nisu izvršeni.
+- SC-A10.1 dopunjen, indeks i LAB README usklađeni; postojeći `lab/character-beauty/index.html` proširen na 0.2. Devet razvojnih prikaza, oznake klase, postepena vizuelna specijalizacija, rast, uporedni prikaz, ručni izbor roditelja i probni tok jajeta/izleganja. Recept iz test2: Plamenko + Kapljica → Parko. Za druge vrste preview egg nije recept. Bez izmene src/, glavnog index.html, save-a, ekonomije, verzije igre, CI ili deploy konfiguracije.
+- Dokaz: HTML blob `6db85af6cb37a69333b2d7b7e50ddfcc914cbab2`, SHA-256 `ed3db7ddfa416d30ec163c7102365cc670d4663618a03a36691a26b0cc9152c7`; Chromium 144.0.7559.96, Playwright set_content. Lokalni test: svih devet razvojnih stanja, class marks i gate specijalne akcije, tri uporedne slike po vrsti, egg/hatch/grow, negativne kontrole praznih/istih roditelja i prevremenih radnji, skip/reduced motion, orijentacije, bez pageerror. Stvarni frejmovi/GIF predati vlasniku. Normalna navigacija, fizički uređaj, produkcijska igra, merenje, blind test klase, D7 nisu potvrđeni. Raniji dokaz 0.1 ostaje istorija; bez tvrdnje o release-u.
+- Veza: [Issue #1](https://github.com/tihidon/test2/issues/1), [PR #3](https://github.com/tihidon/test2/pull/3). QA i merge status proveravaju se na tačnom kandidatu.
+
+
 ## 05.12.2026 — Character & Beauty LAB 0.1 / standard kreacije puževa
 
 - Zahtev vlasnika: dopuniti standard kreacije; dizajner učestvuje u praktičnom LAB-u; razvijati postepeno, bez kazni za zanemarivanje i bez masovne implementacije ideja.
