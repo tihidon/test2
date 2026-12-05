@@ -1,5 +1,11 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — LAB 0.3 Natural Motion / Parko pilot
+
+- Baza main `9fdee73719e356c245dc1d8f8884e295e1ceb9bb` nakon merge PR #3; izolovan postojeći LAB. Vlasnik odobrio nastavak Parko pilota, bez širenja broja vrsta. Izvršilac ChatGPT; nema nezavisne predaje agenta.
+- Tačan HTML blob `8ee60377e3adf233b2dad6bc94addac17413fd1c`, SHA-256 `4df2bb6868effcdbde86e0012de2bce4ad0ba2f8b6dfb7ef528554022da5b7f5`. Parko: originalna vektorska obrada kućice, tela i očiju. Zajednički rig: konačno puzanje napred, projekcija okreta, zaštitno skupljanje/opravak na dodir, talas stopala, dve skrivene tačke budućih ruku. Nema novih mehanika, save-a, ekonomije, produkcijskog renderera, zavisnosti ili verzije igre.
+- Chromium 144.0.7559.96 / Playwright set_content. Regresija svih devet razvojnih prikaza, uzgoja, jajeta, izleganja, rasta, negativnih kontrola, reduced motion, orijentacija — izvršena bez pageerror. Stvarni Parko frejmovi 23/15/19: napred, okret, dodir. Šira motion provera prekinuta EPIPE; ponovljena odvojeno virtuelnim satom, svih 9 kombinacija: smer napred oba pravca, zaustavljanje, uvlačenje/opravak, skriveni anchor, reduced motion, bez pageerror. Vidi LAB README; snimci i GIF predati vlasniku. Normalna navigacija, fizički mobilni uređaj, performanse, integracija, finalna umetnost, stvarne ruke/oprema i D7 NOT RUN. Umetnička interpretacija Parka je kandidat, ne konačni asset. [Issue #1](https://github.com/tihidon/test2/issues/1).
+
 ## 05.12.2026 — Evolutivna anatomija i lokalni video pregled
 
 - Vlasnik zahteva pripremu dizajna za buduće ruke od prve kreacije, uz sliku astronauta u referencama; jedan par očnih pipaka bez donjeg para. SC-A10.1 dopunjen; LAB README upućuje na isti izvor. Slika vlasnika kao dokumentacioni WebP 800×731, blob `f347991dc436194d8e466283ed654696618b8de1`; nije produkcijski asset. Uslovi i vreme evolucije otvoreni, bez novih pravila igre.

@@ -13,7 +13,7 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 | [Dnevnik promena](../claude/dokument-promena.md) | rad i dokazi test2; stariji unosi su istorija |
 | [Alati](alati/README.md) | postojeće i istorijske provere |
 | [SC-A10.1 — Kreacija puževa](tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#101-kreacija-pu%C5%BEeva--character--beauty-test2-kandidat-05122026) | fazni razvoj anatomije, klase, rasta, uzgoja i karaktera, kandidat |
-| [Character & Beauty LAB](../lab/character-beauty/README.md) | izolovana izvršna radionica 0.2: rast i probni tok uzgoja, ne produkcijski build |
+| [Character & Beauty LAB](../lab/character-beauty/README.md) | izolovana izvršna radionica 0.3: rast, probni tok uzgoja, korekcija kretanja/dodira i Parko pilot; ne produkcijski build |
 | [Issue #1](https://github.com/tihidon/test2/issues/1) | predloženo grafičko izdanje i stabilizacija, ne odobren release |
 
 ## Primenljivost standarda i istorijskih dokaza
