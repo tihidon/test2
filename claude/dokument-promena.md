@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Referentna priprema pre kreacije puževa
+
+- Dopuna vlasnika: steći celovitu sliku o puževima pre izrade; reference nisu obavezni elementi dizajna. SC-A10.1 proširen postupkom istraživanja i tri dostavljena video-linka. Otvaranje sva tri YouTube URL-a i pretraga po ID-u nisu vratili sadržaj; neposredni pregled BLOCKED. Dodatni stručni izvor McKee i dr. (2013) potvrđuje varijacije načina puzanja prema podlozi kod Cornu aspersum. Bez izmene LAB koda, kataloga ili ekonomije. Izvršilac ChatGPT; D7 NOT RUN. PR #3.
+
 ## 05.12.2026 — Prirodno kretanje, dodir i raznolikost vrsta
 
 - Zahtev vlasnika: bez puzanja unazad, skupljanje na dodir, referentni video u dokumentu; obuhvatiti velike, lepe i otrovne puževe.
