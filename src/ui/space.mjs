@@ -37,27 +37,39 @@ export function createSpaceView({ onPlace, onHatch, onLaunch, onClaim }) {
   launch.addEventListener('click', () => onLaunch(selectedSnail(entrant)));
   claim.addEventListener('click', onClaim);
 
+  // The two panels share domain data but can refresh independently.
+  function renderCrater(game, now) {
+    const craterWait = game.craterEgg ? Math.max(0, game.craterEgg.readyAt - now) : 0;
+    fragments.textContent = `Cosmic fragments: ${fragmentCount(game)} / ${cosmicEgg.price}`;
+    craterProgress.textContent = craterWait ? `Hatches in ${waitingTime(craterWait)}.`
+      : game.craterEgg ? 'The cosmic egg is ready.' : 'The crater slot is empty.';
+    place.hidden = Boolean(game.craterEgg);
+    hatch.hidden = !game.craterEgg || craterWait > 0;
+    return craterWait > 0;
+  }
+
+  function renderExpedition(game, now) {
+    renderEntrants(game.collection);
+    const expeditionWait = game.expedition ? Math.max(0, game.expedition.readyAt - now) : 0;
+    if (game.expedition) entrant.value = String(game.expedition.entrant);
+    entrant.disabled = Boolean(game.expedition);
+    launch.hidden = Boolean(game.expedition);
+    claim.hidden = !game.expedition || expeditionWait > 0;
+    const name = game.expedition && snailOptionLabel(entrant, game.expedition.entrant);
+    expeditionProgress.textContent = expeditionWait ? `${name} returns in ${waitingTime(expeditionWait)}.`
+      : name ? `${name} has returned from Solar Core.` : 'No expedition is active.';
+    weekly.textContent = `Weekly claims: ${weeklyFragmentClaims(game, now)} / ${solarCore.weeklyClaims} · ${solarCore.fragments} fragments per claim.`;
+    return expeditionWait > 0;
+  }
+
   return {
     render(game, now) {
-      renderEntrants(game.collection);
-      const craterWait = game.craterEgg ? Math.max(0, game.craterEgg.readyAt - now) : 0;
-      const expeditionWait = game.expedition ? Math.max(0, game.expedition.readyAt - now) : 0;
-      fragments.textContent = `Cosmic fragments: ${fragmentCount(game)} / ${cosmicEgg.price}`;
-      craterProgress.textContent = craterWait ? `Hatches in ${waitingTime(craterWait)}.`
-        : game.craterEgg ? 'The cosmic egg is ready.' : 'The crater slot is empty.';
-      place.hidden = Boolean(game.craterEgg);
-      hatch.hidden = !game.craterEgg || craterWait > 0;
-
-      if (game.expedition) entrant.value = String(game.expedition.entrant);
-      entrant.disabled = Boolean(game.expedition);
-      launch.hidden = Boolean(game.expedition);
-      claim.hidden = !game.expedition || expeditionWait > 0;
-      const name = game.expedition && snailOptionLabel(entrant, game.expedition.entrant);
-      expeditionProgress.textContent = expeditionWait ? `${name} returns in ${waitingTime(expeditionWait)}.`
-        : name ? `${name} has returned from Solar Core.` : 'No expedition is active.';
-      weekly.textContent = `Weekly claims: ${weeklyFragmentClaims(game, now)} / ${solarCore.weeklyClaims} · ${solarCore.fragments} fragments per claim.`;
-      return craterWait > 0 || expeditionWait > 0;
+      const craterRunning = renderCrater(game, now);
+      const expeditionRunning = renderExpedition(game, now);
+      return craterRunning || expeditionRunning;
     },
+    renderCrater,
+    renderExpedition,
     focusCrater() {
       craterTitle.focus();
     },

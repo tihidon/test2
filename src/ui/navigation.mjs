@@ -1,5 +1,5 @@
 // Open screens from the menu, the island or a successful hatch.
-export function bindScreenNavigation(root) {
+export function bindScreenNavigation(root, onScreenChange = () => {}) {
   const screens = [...root.querySelectorAll('[data-screen]')];
   const menuButtons = root.querySelectorAll('.game-menu [data-open-screen]');
 
@@ -18,6 +18,8 @@ export function bindScreenNavigation(root) {
         button.removeAttribute('aria-current');
       }
     }
+    // Synchronize the newly visible screen before moving keyboard focus.
+    onScreenChange(destination.id);
     // Returning from a map location restores focus to the same marker.
     const focusTarget = destination === island && islandMarker
       ? islandMarker : destination.querySelector('[data-screen-title]');

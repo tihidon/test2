@@ -1,5 +1,19 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Druga faza životnog ciklusa vremenskih prikaza
+
+- Zahtev vlasnika: nastavak migracije i defanzivni pregled. Baza PR #5 `2c5e725fc8e4df7c89d3bb38b355bb7c80746242`; izvršilac ChatGPT, auditor pasivan pregled dostavljenih izvoda; QA/Engineering sekvencijalno, ne nezavisna sesija. U app i ui/space razdvojeni periodični prikazi prema vidljivosti, postojeći domen i sat nepromenjeni; test proširen scenarijem skrivenih ekrana i povratka. Bez test1 koda, novih zavisnosti, promene renderGame() koordinacije ili merge-a. D7 i izvršna izolacija auditora nepotvrđeni; CI status i nalaz evidentirati u PR #5.
+
+## 05.12.2026 — Prva izvršna faza kontrolisanih prikaza
+
+- Zahtev vlasnika: započeti postepenu migraciju test2, odmah kontrolisati interval staništa i suvišne upise kartica; bez koda iz test1, bez novih biblioteka. Baza kandidata PR #5 `cd222618deb1441fb6ccdf208f0f7aac72783a79`, main `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT, sekvencijalno primenjeni stručni profili; nezavisna D7 nije izvršena.
+- Menjani postojeći app, navigation, collection i shop: jedan kontrolisan interval rezervoara, sinhronizacija pri otvaranju i povratku, nepromenjene kartice/lista ostaju netaknute. Nema izmene domena, cena, rokova, save formata, borbe, trke, renderGame poziva ili grafičkog backenda. Dopunjen postojeći browser_smoke sa kontrolama. Rezultati CI i dodatne provere vode se na PR #5; lokalni Git checkout blokiran DNS-om. Bez merge/deploy dok se ne potvrde relevantni dokazi. [Issue #1](https://github.com/tihidon/test2/issues/1).
+
+## 05.12.2026 — Kontrolisani pozivi prikaza / preventivna provera
+
+- Vlasnik zahteva obavezna pravila ko/kada/zašto poziva prikaz, uključivanje borbe, specijalizaciju renderGame() kasnije i proveru postojećeg koda. Baza `9fdee73719e356c245dc1d8f8884e295e1ceb9bb`. Izvršilac ChatGPT primenjuje profile Architecture, Rendering, Engineering, Chromium QA i Coordinator sekvencijalno; nema nezavisne predaje.
+- Dopunjen postojeći ARHITEKTURA-TEST2 kao kandidat, bez izmene izvršnog koda ili novog standarda. Audit app/ui/game, očuvati postojeće odvojene pozive Arene i trke i zaštite prikaza. Izolovani Chromium 144.0.7559.96, originalni collection/snail-select blobovi potvrđeni: isti niz tri puža 3 uklanjanja + 3 dodavanja u kolekciji, 0 mutacija izbora; promenjeni niz pozitivna kontrola, bez pageerror. Sirovi dokaz i skripta predati vlasniku. Git checkout DNS BLOCKED; puna igra, performanse, fizički uređaj i D7 NOT RUN. Tajmer rezervoara rizik lifecycle-a, ne potvrđeno dupliranje. [Issue #1](https://github.com/tihidon/test2/issues/1). Kandidat za pregled, bez merge/deploy.
+
 ## 05.12.2026 — Evolutivna anatomija i lokalni video pregled
 
 - Vlasnik zahteva pripremu dizajna za buduće ruke od prve kreacije, uz sliku astronauta u referencama; jedan par očnih pipaka bez donjeg para. SC-A10.1 dopunjen; LAB README upućuje na isti izvor. Slika vlasnika kao dokumentacioni WebP 800×731, blob `f347991dc436194d8e466283ed654696618b8de1`; nije produkcijski asset. Uslovi i vreme evolucije otvoreni, bez novih pravila igre.

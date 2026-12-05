@@ -17,6 +17,7 @@ export function createShopView({ onBuy }) {
 
   const numbers = new Intl.NumberFormat('en');
   const cards = [];
+  availability.textContent = 'Buy one egg at a time using the shared incubator.';
 
   for (const [id, offer] of Object.entries(eggCategories)) {
     const card = document.createElement('article');
@@ -58,14 +59,15 @@ export function createShopView({ onBuy }) {
 
   return {
     render(game) {
-      availability.textContent = 'Buy one egg at a time using the shared incubator.';
+      // Keep the domain's eligibility check, but write only changed card values.
       for (const { offer, reason, button } of cards) {
         const message = eggPurchaseBlock(game, offer);
-        reason.textContent = message;
-        reason.hidden = !message;
-        button.disabled = Boolean(message);
+        const disabled = Boolean(message);
+        if (reason.textContent !== message) reason.textContent = message;
+        if (reason.hidden !== !disabled) reason.hidden = !disabled;
+        if (button.disabled !== disabled) button.disabled = disabled;
       }
-      status.textContent = '';
+      if (status.textContent !== '') status.textContent = '';
     },
     showStatus(message) {
       status.textContent = message;
