@@ -619,7 +619,11 @@ def check_view_lifecycle(browser, origin):
       };
       window.clearInterval = id => { active.delete(id); return clear(id); };
       window.reservoirProbe = {active};
-      const targets = ['#collection', '#shop-offers', '#shop-availability'];
+      const targets = [
+        '#collection', '#shop-offers', '#shop-availability',
+        '#race-progress', '#arena-result', '#crater-progress', '#expedition-progress',
+        '#show-preview', '#time-token-inventory', '#incubator-token-inventory',
+      ];
       window.viewProbe = targets.map(selector => {
         const node = document.querySelector(selector);
         const records = [];
@@ -815,7 +819,7 @@ if __name__ == "__main__":
         check_spotted_egg(browser, origin)
         print("Spotted Egg unlock, incubation and reload regression passed.")
         check_view_lifecycle(browser, origin)
-        print("Controlled view updates and reservoir lifecycle regression passed.")
+        print("Controlled view updates, unrelated view isolation and reservoir lifecycle regression passed.")
         check_timed_view_lifecycle(browser, origin)
         print("Timed view visibility and catch-up regression passed.")
         check_show_level_dependencies(browser, origin)

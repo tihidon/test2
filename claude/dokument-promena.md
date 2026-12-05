@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Potvrđen F3-01, selektivni prikaz i ugovor kodiranja
+
+- Vlasnik zahteva korekciju postojeće igre i detaljnu dokumentaciju bez duplikata. PR #6 baza `b1b3a1d027a413c7f1da9a24bd85aa87e24bc441`; baseline test-only CI 47581412580/job 145866469669 FAIL iz oba očekivana razloga, original sačuvan; reload kontrola prolazi. U postojećem app renderGame(previous) bira stvarne potrošače, koristi domenski novčanik i ne zadržava paralelno stanje; postojeći FULL pozivi, izložba, tokeni i Arena prešli na selektivni put, trka zadržava scheduleRace. Test F3-01 nije menjan; proširen postojeći observer za nepogođene prikaze pri collectSliz.
+- Dopunjen ARHITEKTURA-TEST2 sa konkretnim ugovorom, komentarima, kategorijama rendera i tehnološkom politikom kandidata. SC-CODE/FUNC/REND dobili samo vezu na to mesto, bez dupliranja opštih pravila ili prepisivanja test1 registra. Izvršilac ChatGPT, primenjeni Coordinator/Engineering/Architecture/QA/Rendering, auditor pasivno nad nesenzitivnom predajom; nema nezavisne sesije, tehnička izolacija i D7 nisu potvrđeni. CI kandidata vodi se na PR #6. Bez novog engine-a, biblioteke, test1 koda, promene domena/save formata, merge-a ili deploy-a.
+
 ## 06.12.2026 — Mapiranje zavisnosti prikaza, faza 3
 
 - Baza main `655357077fbd0b998b8675288614b97e21d28bc9`, PR #5 spojen, post-merge CI 47580909759 uspešan. Vlasnik traži mapu i procenu refaktora, bez test1 koda. U postojećem ARHITEKTURA-TEST2 upisana mapa stanja, akcija, potrošača, lifecycle-a i predlog nove koordinacije prikaza. F3-01: enterExhibition ne osvežava level zavisne shop/habitat kontrole; dodat unapred definisan Chromium scenario na neizmenjenom runtime-u, pre korekcije. D7 i izolacija auditora nisu potvrđeni; uloge primenjene sekvencijalno. Bez merge/deploy ili nove biblioteke. Rešenje i ishodi u novom PR-u.

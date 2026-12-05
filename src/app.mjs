@@ -11,6 +11,7 @@ import {
   claimExpedition, launchExpedition, nextFragmentWeekAt, solarCore, weeklyFragmentClaims,
 } from './game/spaceport.mjs';
 import { splitTimeToken, useTimeToken } from './game/timebreaker.mjs';
+import { currencies, currencyBalance } from './game/wallet.mjs';
 import { loadGame, saveGame } from './storage/save.mjs';
 import { createArenaView } from './ui/arena.mjs';
 import { createBreedingView } from './ui/breeding.mjs';
@@ -114,24 +115,41 @@ function updateGame(next) {
   game = next;
 }
 
-// Refresh the balance, collection and game screens.
-function renderGame() {
-  renderWallet(game);
-  renderProgression(game);
-  collection.render(game.collection);
+// Initialize every view at boot; later refresh only consumers of changed state.
+function renderGame(previous) {
+  // Domain updates replace changed collections and objects; no second game state is kept.
+  const changed = (...fields) => !previous || fields.some(field => previous[field] !== game[field]);
+  const collectionChanged = changed('collection');
+  const levelChanged = changed('level');
+  const slizChanged = changed('sliz');
+  const habitatChanged = changed('habitat');
+  const eggSlotChanged = !previous || Boolean(previous.egg) !== Boolean(game.egg);
+  const habitatPresenceChanged = !previous || Boolean(previous.habitat) !== Boolean(game.habitat);
   const now = gameNow();
-  breeding.render(game, now);
-  habitat.render(game, now);
-  shop.render(game);
-  race.render(game, now);
-  arena.render(game);
-  timeBreaker.render(game.timeTokens);
-  space.render(game, now);
-  show.render(game);
+
+  if (!previous || Object.keys(currencies).some(id => currencyBalance(previous, id) !== currencyBalance(game, id))) {
+    renderWallet(game);
+  }
+  if (collectionChanged || levelChanged || changed('xp')) renderProgression(game);
+  if (collectionChanged) collection.render(game.collection);
+  if (collectionChanged || slizChanged || eggSlotChanged) breeding.render(game, now);
+  if (collectionChanged || levelChanged || slizChanged || habitatChanged) habitat.render(game, now);
+  if (levelChanged || slizChanged || eggSlotChanged || habitatPresenceChanged) shop.render(game);
+  if (collectionChanged || changed('race')) race.render(game, now);
+  if (collectionChanged || changed('duel')) arena.render(game);
+  if (changed('timeTokens')) timeBreaker.render(game.timeTokens);
+  if (!previous) {
+    space.render(game, now);
+  } else {
+    if (changed('craterEgg', 'cosmicFragments')) space.renderCrater(game, now);
+    if (collectionChanged || changed('expedition', 'spaceportClaims')) space.renderExpedition(game, now);
+  }
+  if (collectionChanged || changed('showEntrant', 'showResult')) show.render(game);
 }
 
 // Start breeding and move focus to the incubator.
 function startBreeding(first, second) {
+  const previous = game;
   try {
     updateGame(breed(game, first, second, gameNow()));
   } catch (error) {
@@ -141,13 +159,14 @@ function startBreeding(first, second) {
 
   timeBreaker.showUseStatus('');
   breeding.showStatus('Breeding started. The egg is in the incubator.');
-  renderGame();
+  renderGame(previous);
   breeding.focusIncubator();
   scheduleIncubator();
 }
 
 // Buy an egg and take the player to the shared incubator.
 function purchaseEgg(offerId) {
+  const previous = game;
   try {
     updateGame(buyEgg(game, gameNow(), offerId));
   } catch (error) {
@@ -157,7 +176,7 @@ function purchaseEgg(offerId) {
 
   timeBreaker.showUseStatus('');
   breeding.showStatus('Egg purchased. It is now in the incubator.');
-  renderGame();
+  renderGame(previous);
   openScreen('breeding-screen');
   breeding.focusIncubator();
   scheduleIncubator();
@@ -165,21 +184,22 @@ function purchaseEgg(offerId) {
 
 // Save token exchanges before updating both inventory displays.
 function splitToken() {
+  const previous = game;
   try {
     updateGame(splitTimeToken(game));
   } catch (error) {
     timeBreaker.showSplitStatus(error.message);
     return;
   }
-  renderWallet(game);
-  timeBreaker.render(game.timeTokens);
+  renderGame(previous);
   timeBreaker.showSplitStatus('One whole token was split into two halves.');
 }
 
 // Reschedule the incubator from the shortened deadline after spending a token.
 function applyToken(type) {
+  const previous = game;
   const now = gameNow();
-  const previousDeadline = game.egg?.readyAt;
+  const previousDeadline = previous.egg?.readyAt;
   try {
     updateGame(useTimeToken(game, type, now));
   } catch (error) {
@@ -188,8 +208,7 @@ function applyToken(type) {
   }
 
   const reduced = Math.ceil((previousDeadline - game.egg.readyAt) / 1000);
-  renderWallet(game);
-  timeBreaker.render(game.timeTokens);
+  renderGame(previous);
   scheduleIncubator();
   timeBreaker.showUseStatus(`Incubation shortened by ${reduced} s.`);
   // A token that finishes incubation makes hatching the next keyboard action.
@@ -198,6 +217,7 @@ function applyToken(type) {
 
 // Hatch the egg and open the collection.
 function hatchEgg() {
+  const previous = game;
   try {
     updateGame(hatch(game, gameNow()));
   } catch (error) {
@@ -206,7 +226,7 @@ function hatchEgg() {
   }
 
   scheduleIncubator();
-  renderGame();
+  renderGame(previous);
   breeding.showStatus('');
   timeBreaker.showUseStatus('');
   openScreen('collection-screen');
@@ -215,6 +235,7 @@ function hatchEgg() {
 
 // Place Parko in the habitat and start updating production.
 function placeResident() {
+  const previous = game;
   try {
     updateGame(placeParko(game, gameNow()));
   } catch (error) {
@@ -222,7 +243,7 @@ function placeResident() {
     return;
   }
 
-  renderGame();
+  renderGame(previous);
   habitat.focusTitle();
   habitat.showStatus('Parko moved into the habitat.');
   syncReservoirUpdates();
@@ -230,6 +251,7 @@ function placeResident() {
 
 // Apply habitat construction or placement through the existing save path.
 function applyHabitatAction(action, message) {
+  const previous = game;
   try {
     updateGame(action(game, gameNow()));
   } catch (error) {
@@ -237,14 +259,15 @@ function applyHabitatAction(action, message) {
     return;
   }
 
-  renderGame();
+  renderGame(previous);
   habitat.focusTitle();
   habitat.showStatus(message);
 }
 
 // Collect sliz and show how much was added to the balance.
 function collectProduction() {
-  const previousBalance = game.sliz;
+  const previous = game;
+  const previousBalance = previous.sliz;
   try {
     updateGame(collectSliz(game, gameNow()));
   } catch (error) {
@@ -252,19 +275,20 @@ function collectProduction() {
     return;
   }
 
-  renderGame();
+  renderGame(previous);
   habitat.showStatus(`Collected: ${game.sliz - previousBalance} sliz.`);
 }
 
 // Persist each space action before reporting progress or rewards.
 function applySpaceAction(action, showStatus, message, focus) {
+  const previous = game;
   try {
     updateGame(action(game, gameNow()));
   } catch (error) {
     showStatus(error.message);
     return false;
   }
-  renderGame();
+  renderGame(previous);
   scheduleSpace();
   focus?.();
   showStatus(message);
@@ -299,6 +323,7 @@ function scheduleSpace() {
 
 // Submit the local exhibition entry and persist its rewards.
 function enterExhibition(entrant) {
+  const previous = game;
   try {
     updateGame(enterShow(game, entrant, gameNow()));
   } catch (error) {
@@ -306,13 +331,12 @@ function enterExhibition(entrant) {
     return;
   }
   show.showStatus('');
-  renderWallet(game);
-  renderProgression(game);
-  show.render(game);
+  renderGame(previous);
 }
 
 // Open a training duel and save the selected participant.
 function startArena(entrant) {
+  const previous = game;
   try {
     updateGame(startDuel(game, entrant));
   } catch (error) {
@@ -321,12 +345,13 @@ function startArena(entrant) {
   }
 
   arena.showStatus('');
-  arena.render(game);
+  renderGame(previous);
   arena.focusTitle();
 }
 
 // Save each completed turn before showing the opponent's response.
 function playArenaTurn(move) {
+  const previous = game;
   try {
     updateGame(playDuelTurn(game, move));
   } catch (error) {
@@ -335,11 +360,11 @@ function playArenaTurn(move) {
   }
 
   arena.showStatus('');
-  arena.render(game);
+  renderGame(previous);
   if (arenaOutcome(game.duel)) arena.focusTitle();
 }
 
-// Start a training run and keep the result tied to the game clock.
+// Start a training run; its existing scheduler owns the timed race display.
 function startRace(entrant) {
   try {
     updateGame(startTraining(game, entrant, gameNow()));
