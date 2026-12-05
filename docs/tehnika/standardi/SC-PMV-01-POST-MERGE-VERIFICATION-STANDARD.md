@@ -1,5 +1,8 @@
 # SC-PMV-01 — obavezna post-merge verifikacija
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Stari build, alati, verzije, metrike i izvršni dokazi nisu aktuelni test2 runtime/gate. Nedostajući obavezni dokaz ostaje BLOCKED, ne PASS; D7/D8 i PMV ostaju.
+
+
 Datum: 2026-11-26. Opseg: svi agenti, svaki merge u main, uključujući dokumentaciju, tooling i CI. Dodatna kontrola zatvaranja uz SC-AGENT-01 G0–G7 i SC-DEC-01 D0–D8; ne menja njihove vlasnike, kriterijume ili obavezna odobrenja. Coordinator vodi PMV; Architecture vodi Git/CI identitet, QA relevantne regresije, Reliability internu proveru dokaza kad je obavezan. Jedan SC-DEC-01 zapis, bez paralelnog registra.
 
 ## CI kontrolne tačke — racionalan QA

@@ -1,6 +1,6 @@
 # Arhitektura prototipa Snail City u test2
 
-Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/standardi/SC-ARCH-01-STRUKTURA-I-ARHITEKTURA.md) opisuje strukturu postojećeg proizvoda u test1, dok ovaj dokument navodi stvarne vlasnike koda u test2.
+Ovaj dokument opisuje stvarnu organizaciju aktivnog projekta test2. Pregledana baza je `f374b733baf1196102bf7c5c8487ac3066f787e9` (aplikacija 0.1.0). [SC-ARCH-01](tehnika/standardi/SC-ARCH-01-STRUKTURA-I-ARHITEKTURA.md) opisuje strukturu postojećeg proizvoda u test1, dok ovaj dokument navodi stvarne vlasnike koda u test2.
 
 ## Gde se radi koja izmena
 
@@ -10,7 +10,7 @@ Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/st
 | [ui/breeding.mjs](../src/ui/breeding.mjs) i [ui/habitat.mjs](../src/ui/habitat.mjs) | Čitaju unos, prenose nameru korisnika i prikazuju stanje svog dela ekrana | Promena prikaza uzgoja može da ostane u njegovom modulu. Prikaz koristi podatke i proračune iz igre. |
 | [app.mjs](../src/app.mjs) | Povezuje namere igrača sa pravilima, prikazom, tajmerima i čuvanjem | Redosled jedne akcije može da se prati na jednom mestu. |
 | [game/game.mjs](../src/game/game.mjs) i [game/habitat.mjs](../src/game/habitat.mjs) | Recept, naplata, izleganje, smeštanje, proizvodnja, kapacitet i transfer sliza | Pravila se mogu proveriti u Node-u bez pregledača. Isti proračun koriste rezervoar i komanda prikupljanja. |
-| [game/state.mjs](../src/game/state.mjs) | Validira učitano stanje igre | Pravila o kolekciji, jajetu, staništu i valuti ostaju uz domen igre. Današnja validacija odgovara prototipu sa jednim receptom. |
+| [game/state.mjs](../src/game/state.mjs) | Validira učitano stanje igre | Pravila o kolekciji, jajetu, staništu i valuti ostaju uz domen igre. Validira domen, katalog, zbirku, staništa, valute, napredak, trku, duel, izložbu i svemirske tokove. |
 | [storage/save.mjs](../src/storage/save.mjs) | Ključ zapisa, JSON, verzija i migracija formata | Promena formata ostaje lokalna. Domen proverava stanje nakon migracije, tako da zapis može da se prihvati samo uz ispravnu strukturu i vrednosti. |
 
 ## Pravila izmena
@@ -20,7 +20,7 @@ Ovaj dokument opisuje dogovorenu organizaciju prototipa. [SC-ARCH-01](tehnika/st
 3. **Vreme je ulaz u obračun.** Rok jajeta i početak intervala proizvodnje su apsolutne vremenske oznake. Tajmeri osvežavaju prikaz. [Sat igre](../src/game/clock.mjs) koristi monotono vreme dok je stranica otvorena. Pri osvežavanju nastavlja od kasnijeg od sistemskog vremena i poslednje sačuvane tačke. Domen računa proizvodnju prema proteklom vremenu i čuva ostatak ispod jednog sliza pri prikupljanju. Pri promenama vremena proveri osvežavanje, povratak iz pozadine i pomeranje sistemskog sata.
 4. **Kompatibilnost zapisa se proverava stvarnim starim stanjima.** Prototip koristi skladište sesije kartice. Učitavanje prihvata verzije 1–13. Verzija 1 dobija prazno stanište. Neispravan zapis ostaje sačuvan, a korisnik dobija poruku da se novi napredak ne čuva.
 5. **Očuvaj pristupačnost pri promeni prikaza.** Koristi postojeće semantičke kontrole, vidljiv fokus i tekstualna stanja. Uzgoj pokreće dugme direktno, što omogućava rad u ugrađenom pregledu koji blokira obrasce. Posle uzgoja fokus ide na inkubator, a posle izleganja na zbirku.
-6. **Proveri izmenu kroz normalan ulaz igre.** Iz korena pokreni `python3 -m http.server 8000`. Proveri sintaksu izmenjenih modula i izvrši odgovarajući pozitivan i negativan slučaj. Za promene uzgoja, staništa ili čuvanja ponovi povezani tok od roditelja do Parka, prikupljanje i osvežavanje. Za promene prikaza proveri tastaturu i uski ekran.
+6. **Proveri izmenu kroz normalan ulaz igre.** Iz korena pokreni `python3 -m http.server 3000 --bind 127.0.0.1`. Proveri sintaksu izmenjenih modula i izvrši odgovarajući pozitivan i negativan slučaj. Za promene uzgoja, staništa ili čuvanja ponovi povezani tok od roditelja do Parka, prikupljanje i osvežavanje. Za promene prikaza proveri tastaturu i uski ekran.
 
 Arhitektura trenutno pokriva statički prototip u pregledaču. Nasleđene dokumente za test1 treba čitati u kontekstu tamošnjeg izdanja. Pokretanje prototipa ne koristi njegove cloud i PWA tokove.
 
@@ -100,8 +100,7 @@ selektori i logika, a komentari uz preostale celine ostaju ažurni.
 
 ## Prodavnica i inkubator
 
-Prikaz ponude je u [ui/shop.mjs](../src/ui/shop.mjs). Cena, trajanje i
-pravilo kupovine su u [game/game.mjs](../src/game/game.mjs). Prvi artikal
+Prikaz ponude je u [ui/shop.mjs](../src/ui/shop.mjs). Cena i trajanje su u [game/egg-catalog.mjs](../src/game/egg-catalog.mjs), a pravilo kupovine u [game/game.mjs](../src/game/game.mjs). Prvi artikal
 košta 100 sliza i koristi isti inkubator kao uzgoj. Otključava se kada je
 Parko smešten u stanište, čime početni budžet ostaje dovoljan za prvi uzgoj.
 Basic Egg košta 100 sliza, traje 30 sekundi i daje Twig-Tail. Standard Egg
@@ -263,7 +262,7 @@ beleže u stanju, a trošenje i otključavanje pripadaju budućim sistemima.
 
 ## Prenos pravila iz test1
 
-`tihidon/test1` je referenca pri prenosu pravila igre, proporcija i
+`tihidon/test1` je istorijska referenca pri prenosu pravila igre, proporcija i
 ekonomije u `test2`. Za svaku funkciju potvrdi commit i pronađi vlasnika
 pravila u kodu ili katalogu. Beleži izvor i proveri formulu, uslove,
 rokove, cene, nagrade i limite koji utiču na preneti tok. Kad se prenosi
@@ -332,8 +331,7 @@ prvo stanište ostaje na nivou 1 sa prvobitnim Parkom.
 
 ### Kupovina jaja i provera početne ekonomije
 
-Ponuda u [domenu igre](../src/game/game.mjs) određuje cenu, nivo i trajanje
-inkubacije. I kupovina i kartice prodavnice koriste isti razlog blokade.
+Ponuda u [katalogu jaja](../src/game/egg-catalog.mjs) određuje cenu, nivo i trajanje inkubacije; [game.mjs](../src/game/game.mjs) proverava kupovinu. I kupovina i kartice prodavnice koriste isti razlog blokade.
 Prikaz ne menja saldo i ne obračunava uslove samostalno. Basic i Standard
 traže nivo 1 i Parka u prvom staništu.
 
@@ -352,3 +350,50 @@ na ostrvo. Rotacija zadržava otvoreni ekran.
 kategorija. Prodavnica prikazuje ceo katalog. Kupovina prihvata samo
 ponude sa postojećim potomkom koje koriste sliz, dok Cosmic Fall
 koristi zasebnu transakciju kratera.
+
+
+## Format koda i izvršna kontrola granica
+
+[tests/structure.check.mjs](../tests/structure.check.mjs) proverava LF, završni novi red, bez tabova i razmaka na kraju reda u index.html i .mjs/.css/.py fajlovima u src/ i tests/. Statički relativni ES importi moraju imati postojeći .mjs cilj u src/ i ne smeju formirati ciklus.
+
+| Sloj | Dozvoljeni uvozi |
+|---|---|
+| app.mjs | game, storage, ui |
+| game/ | game |
+| storage/ | game, storage |
+| ui/ | game, ui |
+
+Zadrži postojeći stil, kratke engleske komentare i semantičke granice. Nema automatskog formatiranja nepogođenog koda niti prenosa starih inline blokova.
+
+## Dodatni vlasnici funkcija
+
+| Sistem | Domenski vlasnik | Prikaz / koordinacija |
+|---|---|---|
+| Jaja i kupovina | [egg-catalog.mjs](../src/game/egg-catalog.mjs), [game.mjs](../src/game/game.mjs) | shop.mjs, breeding.mjs, app.mjs |
+| Staništa | [habitat.mjs](../src/game/habitat.mjs) | ui/habitat.mjs, app.mjs |
+| Valute | [wallet.mjs](../src/game/wallet.mjs) | ui/wallet.mjs |
+| Napredak | [progression.mjs](../src/game/progression.mjs) | ui/progression.mjs |
+| Vreme | [clock.mjs](../src/game/clock.mjs) | app.mjs zakazuje osvežavanje |
+| Trka | [race.mjs](../src/game/race.mjs) | ui/race.mjs |
+| Arena | [arena.mjs](../src/game/arena.mjs) | ui/arena.mjs |
+| Tokeni | [timebreaker.mjs](../src/game/timebreaker.mjs) | ui/timebreaker.mjs |
+| Ekspedicija i krater | [spaceport.mjs](../src/game/spaceport.mjs), [crater.mjs](../src/game/crater.mjs) | ui/space.mjs |
+| Izložba | [show.mjs](../src/game/show.mjs) | ui/show.mjs |
+| Izbor i zbirka | game.mjs/state.mjs; zbirka imena i indeksi | ui/snail-select.mjs, ui/collection.mjs |
+| Navigacija i mapa | ui/island-objects.mjs, ui/navigation.mjs | index.html, style.css, island.css |
+| Čuvanje | [save.mjs](../src/storage/save.mjs), [state.mjs](../src/game/state.mjs) | app.mjs |
+
+## Identitet, skladište i CI
+
+- Statički web ulaz: index.html, direktni ES moduli i CSS. Nema monolitnog split/build, PWA/SW, GML, cloud ili potvrđenog produkcijskog hostinga u pregledanoj bazi.
+- Aplikacija koristi window.sessionStorage, ključ `snail-city:test2:prototype`, JSON schema 13. Reload iste kartice nije dokaz čuvanja posle zatvaranja kartice ili na drugom uređaju. Ne menjati format bez migracije i provere.
+- [CI](../.github/workflows/prototype-checks.yml) koristi Node 24, structure check, node --test i Playwright 1.62.0 Chromium sa HTTP serverom. Komande su u [README](../README.md). Postojeći agregat nije dokaz nove promene ili fizičkog Androida.
+- Verzija aplikacije 0.1.0 je odvojena od schema 13; pri odobrenom izdanju proveriti stvarne potrošače oznake, ne izmišljati SW tačke.
+
+## Grafika i vizuelni razvoj
+
+Trenutno: CSS mapa sa dva markera, zajednički stilovi, tekstualna kolekcija, kartice jaja bez ilustracija; u pregledanom stablu nema zasebnog direktorijuma grafičkih asseta. Nema dokaza da su nepostojeće grafičke celine funkcionalni defekti. Plan je u [Issue #1](https://github.com/tihidon/test2/issues/1).
+
+Dizajn i Engineering koriste postojeće vlasnike. Za svaki uvedeni asset zabeleži poreklo, prava, format, dimenzije i upotrebu; ne uvoditi paralelnu listu identiteta ili pravila. Mapa i meni otvaraju isto odredište. Buduće koordinate, stvarna osnova i zabrane gradnje moraju imati jedan vlasnički ugovor za prikaz, ulaz i potvrdu. Dok taj sistem ne postoji, ne tvrditi da je implementiran.
+
+Za vizuelnu izmenu traži originalne snimke stvarnog kandidata u Chromiumu u obe orijentacije, fokus, dodir, kontrast, stanja, animaciju/reduced motion i uporediv trošak kadra prema postojećim standardima. Generisana slika je koncept, ne runtime dokaz. Bez automatskog merge/deploy.

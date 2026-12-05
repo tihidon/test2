@@ -1,5 +1,8 @@
 # SC-CLI-01 — instalacija i validacija agenta
 
+> **Primenljivost test2 (dokumentacioni kandidat):** vidi [indeks](../README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitekturu](../ARHITEKTURA-TEST2.md). Očuvani postupak i istorijski izvori ispod ne potvrđuju dostupnost starih alata ili njihov PASS u test2. Proveri stvarne putanje, koristi postojeći CI i evidentiraj nedostajuće obavezne kontrole. Ne menjaju se normativna pravila, statusi i ovlašćenja.
+
+
 Datum 25.11.2026. Projektni skill v1.1.0 u `.agents/skills/snail-city-engineering/SKILL.md` je Codex repository-local instalacija, ne dokaz učitavanja u već otvorenom ChatGPT/Codex hostu. Pokrenuti novu Codex sesiju u checkout-u odgovarajuće grane i eksplicitno pozvati `$snail-city-engineering`. GitHub commit ne može sam instalirati CLI na korisnički Windows računar ili aktivirati postojeći ChatGPT skill.
 
 ## Zavisnosti (odvojene od igre)

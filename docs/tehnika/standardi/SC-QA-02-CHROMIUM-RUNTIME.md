@@ -1,5 +1,8 @@
 # SC-QA-02 — Chromium Runtime QA i pouzdanost dokaza
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Stari build, alati, verzije, metrike i izvršni dokazi nisu aktuelni test2 runtime/gate. Nedostajući obavezni dokaz ostaje BLOCKED, ne PASS; D7/D8 i PMV ostaju.
+
+
 Status: predloženi operativni standard, dodatak SC-AGENT-01, SC-LOOP-01, PL-01, PW-01. Baseline 325ff6a9965a4081bda55f55eb7a35a1881b2e10. Ne zamenjuje postojeće vlasnike ni gate-ove. Zaseban skill chromium-runtime-qa; postojeći snail-city-engineering ostaje centralni coding skill.
 
 ## R1–R8: dokaz

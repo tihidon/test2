@@ -1,4 +1,16 @@
-# Dokument promena — Snail City test1
+# Dokument promena — Snail City test2
+
+## 05.12.2026 — kandidat za usklađivanje dokumentacije test2
+
+- Zahtev vlasnika: kompletna dokumentacija usklađena sa stvarnom arhitekturom, formatom i pravilima nove igre.
+- Baza: `f374b733baf1196102bf7c5c8487ac3066f787e9`; izvršilac: ChatGPT, koordinator/tehnički pregled; nezavisna delegacija nije izvršena.
+- Opseg: README, AGENTS, indeks, arhitektura, pravila, alati i ovaj dnevnik. Stari normativni tekstovi i istorijski dokazi očuvani; primenljivost razgraničena u indeksu. Bez izmene runtime-a, testova, formata sejva ili verzije.
+- Dokaz: GitHub API čitanje stabla, pregled izvora i CI konfiguracije. Postojeći baseline CI success, ne novo izvršenje. Kandidat čeka read-back, CI i odluku vlasnika; D7 NOT RUN.
+- Veza: [Issue #1](https://github.com/tihidon/test2/issues/1). Ograničenja: nije pojedinačno sadržajno proveren svaki nasleđeni standard/reference/skill; nije izvršena igra u Chromiumu.
+
+## Istorija test1 — sačuvani unosi
+
+Svi unosi ispod do prvog novog test2 unosa pripadaju starom projektu i njihovim navedenim revizijama. Ne predstavljaju sadašnji test2 runtime ili QA.
 
 Last updated: 2026-11-25 04:00 PM CET
 

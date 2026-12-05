@@ -1,12 +1,10 @@
-# AGENTS.md — uputstvo za agente (tihidon/test1)
+# AGENTS.md — uputstvo za agente (tihidon/test2)
 
-## Kanonski repozitorijum (P0, 26.11.2026)
+## Kanonski cilj i preflight
 
-`tihidon/test1` je primarni razvojni repozitorijum i kanonski izvor aktivnih standarda igre i projektnih skillova. `tihidon/test-cl1` je Cloudflare testni repo sa istim zajedničkim standardima i zasebnim hosting dokazima; ne uvoditi paralelni izvor pravila. `tihidon/snail-city-test` je istorijska referenca; ne sinhronizovati pravila unazad niti prepisivati aktivne standarde iz istorijskih kopija. Istorijska v0.8.90 ostaje zaštićena. Svaki zadatak utvrđuje stvarni checkout i prijavljuje neslaganja. PL-01/CSS-01 je obavezan: [standard](docs/tehnika/standardi/SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md). Jutarnji pregled, popodnevna provera i večernji QA ne autorizuju automatske izmene.
+`tihidon/test2` je aktivni cilj razvoja i produkcije prema vlasniku. `test1` i drugi stari repozitorijumi su istorijske reference; ne prenosi njihove izvršne procedure, alate ili dokaze kao aktuelne. [Indeks test2](docs/README.md) razgraničava primenljivost; [arhitektura test2](docs/ARHITEKTURA-TEST2.md) je vlasnik tehničkih činjenica, [pravila igre](docs/PRAVILA-IGRE-TEST2.md) razgraničavaju implementaciju i specifikaciju. Sačuvaj normativni smisao postojećih standarda, statuse kandidata, QA gate-ove i ovlašćenja. Ako pravilo zavisi od stare arhitekture, primeni samo odgovarajući princip i prijavi neprimenljivu proceduru; ne izmišljaj prolaz ili novo pravilo.
 
-Projektni autoritet je stvarni checkout i kanonski standardi, ne istorijski broj verzije. Aktuelni referentni snapshot 26.11.2026: test1 `e51b1e6cba31bedd61ad0bbb269c90f065117279`, test-cl1 `8d9fec8405674cbfcc97dd97224bb3a8de596c15`; HTML blob `f730698c8251c30c91d798ea816986a91e189a01`, P11-r2, isti runtime i src. `SC_PWA_STATUS.version` je family 0.8.92. Dokazi CI, odvojeni hosting statusi i ograničenja u [docs/README.md](docs/README.md#aktuelni-zajednički-status--26112026). Svaki zadatak ponovo utvrđuje stvarni identitet; D7 i kompletno release zatvaranje nisu potvrđeni. Prethodni P10 snapshot ostaje istorijski u indeksu.
-
-Istorijska referenca P3: `5b4b030`, SHA-256 `594026b9ffab62ceb8dbbfa181c887edea3f903ff84a27151a2330fb978dc58a`; P1/P3 dokazi ne važe automatski za P10.
+Pre svake izmene utvrdi stvarni checkout, commit, ulaz, module, opseg i dokaze. Pregledana baza: `f374b733baf1196102bf7c5c8487ac3066f787e9`, aplikacija 0.1.0, ES moduli, bez starog monolitnog builda i SW. Ovo nije trajni pin ni dokaz produkcijskog deploy-a.
 
 ## Pre bilo kakve izmene
 
@@ -17,6 +15,9 @@ Istorijska referenca P3: `5b4b030`, SHA-256 `594026b9ffab62ceb8dbbfa181c887edea3
 3. Kad se dokument i kod ne slažu, važi kod. Neslaganje prijavi, ne pretpostavljaj.
 
 ## Pravila
+
+- **Format i granice koda.** LF, završni novi red, bez tabova i završnih razmaka. Relativni statički ES importi, postojeći moduli, bez ciklusa: app → game/storage/ui; game → game; storage → game/storage; ui → game/ui. `node --experimental-vm-modules --test tests/structure.check.mjs` izvršava postojeću proveru. Zadrži stil susednog koda.
+- **Grafika.** Koristi postojeći UI i registraciju objekata; za plan izdanja vidi [Issue #1](https://github.com/tihidon/test2/issues/1). Ne uvodi paralelan renderer, koordinatni model ili katalog. Originalni snimci iz stvarne igre, ne generisane slike kao dokaz.
 
 - **Jezik igre i komentara u test2.** Engleski je jedini jezik interfejsa, poruka i komentara u kodu igre. Pri dodavanju ili menjanju glavne celine u izvršnom kodu ostavi ili ažuriraj kratak komentar na engleskom neposredno iznad nje. Navedi čemu celina služi da bi se našla bez pretrage funkcija. Koristi `//` za JavaScript, `/* … */` za CSS i `<!-- … -->` za HTML. Pravilo i primeri su u [arhitekturi test2](docs/ARHITEKTURA-TEST2.md#komentari-u-kodu).
 
@@ -30,7 +31,7 @@ Istorijska referenca P3: `5b4b030`, SHA-256 `594026b9ffab62ceb8dbbfa181c887edea3
 - **Objekti na ostrvu test2.** Svaka stavka menija, osim povratka na Ostrvo, predstavlja objekat sa stabilnim ključem. Dodaj ga u postojeći [spisak objekata](src/ui/island-objects.mjs). Meni i buduća lokacija na mapi otvaraju isti ekran. Vidi [pravilo za objekte ostrva](docs/ARHITEKTURA-TEST2.md#objekti-na-ostrvu).
 - **Čitljiv CSS u test2.** U zajedničkom CSS-u drži stilove koje koriste različiti ekrani. Kad pojedinačni ekran dobije veću samostalnu stilsku celinu, izdvoji je u njegov CSS modul. Koristi postojeće selektore i pravila gde mogu da preuzmu izmenu, a glavne celine označi kratkim komentarima na engleskom. Vidi [organizaciju stilova](docs/ARHITEKTURA-TEST2.md#organizacija-stilova).
 - **Minimalna izmena.** Menjaj samo ono što je traženo. Ne formatiraj ceo fajl, ne preimenuj i ne diraj delove koji rade.
-- **Verzija na šest mesta.** Svaka promena verzije mora ići na: build tag u `#sc-startup-trace`, `SC_PWA_STATUS.version`, `<title>`, `const VERSION`, komentar u `sw.js` i `CACHE_NAME` u `sw.js`.
+- **Verzija aplikacije u test2.** Pri odobrenom izdanju pronađi stvarnu oznaku u `index.html` i sve postojeće potrošače; proveri identitet kandidata i prikaza. Verzija sejva u `src/storage/save.mjs` menja se samo zbog promene formata uz migracije i regresije. Starih šest verzijskih tačaka/SW nema u ovom stablu; ne uvoditi ih radi dokumentacije.
 - **Čuvanje.** Promena strukture stanja zahteva migraciju i test. Ne menjaj save/load bez provere.
 - **Pravila, proporcije i ekonomija u test2.** Pri prenosu funkcije koristi odgovarajući kod i podatke iz `tihidon/test1` na potvrđenom commitu. Prenesi formule, cene, nagrade, verovatnoće i odnose u merilu. Funkcije i prikaz piši za arhitekturu test2 i pokrij ih regresionim proverama. Izričito odobrene vrednosti za test2 imaju prednost. Za odstupanja i nedostajuće vrednosti važi [pravilo prenosa iz test1](docs/ARHITEKTURA-TEST2.md#prenos-pravila-iz-test1).
 - **Dokumentacija.** Svaka promena u igri se beleži u dokumentu promena u istom koraku. Dokumenti moraju odgovarati kodu.
@@ -42,7 +43,7 @@ Navedi: izmenjene fajlove i funkcije, izmenu po funkciji, i kako je provereno (s
 
 ## Skill i dodatni gate-ovi (25.11.2026)
 
-Za Snail City razvoj učitaj projektni `.agents/skills/snail-city-engineering/SKILL.md` (Codex: `$snail-city-engineering`), bez učitavanja kompletnog istorijskog registra. Primenjuj [SC-BUILD-01](docs/tehnika/standardi/SC-BUILD-01-PYTHON-BUILD.md), [SC-LOOP-01](docs/tehnika/standardi/SC-LOOP-01-LOOP-I-BUG-AUDIT.md) i [SC-CLI-01](docs/alati/SC-CLI-01-AGENT-INSTALACIJA.md). stvarni target/version/hash i publish root proveriti svaki put. Ne pokretati split nad aktivnim src/. Pre i posle runtime izmene dokazati build/publish jednakost; ako nedostaje alat ili postojeći baseline ne prolazi, prijavi BLOCKED/FAIL. Zadržati sve relevantne G0–G7 i ne menjati deploy bez odobrenja.
+Za razvoj učitaj projektni `.agents/skills/snail-city-engineering/SKILL.md` i odgovarajući profil. Primenjuj načela SC-BUILD-01, SC-LOOP-01, SC-CLI-01 prema [primenljivosti](docs/README.md#primenljivost-standarda-i-istorijskih-dokaza). Normalan ulaz je `index.html` preko lokalnog HTTP servera; postojeći CI je `.github/workflows/prototype-checks.yml`. Ne pokretati stari split/build/roundtrip nad src/. Proveri identitet izvora i relevantan CI; stvarni publish/deploy identitet proveri kada je relevantan. Bez neodobrenog deploy-a.
 
 ## Uloge dva agenta
 
@@ -64,13 +65,13 @@ Primeni [SC-DEC-01](docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md) za za
 Za automatizovanu trijažu koristi [Proveru izvršnih dokaza](docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md#automatska-provera-izvršnih-dokaza). U SC-DEC-01 beleži status dokaza i P0–P4 odvojeno. Sporne nalaze dodeli prema prvom nerazrešenom koraku. Za kvalifikaciju evaluatora primeni [internu D7 proceduru](docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md#interna-kvalifikacija-d7-evaluatora-27112026) uz [SC-EQ-01](docs/tehnika/standardi/SC-EQ-01-KVALIFIKACIJA-EVALUATORA.md).
 
 ## Executable complexity checks
-Apply [SC-CODE-02](docs/tehnika/standardi/SC-CODE-02-IZVRSNA-KONTROLA-KOMPLEKSNOSTI.md) with canonical SC-CODE-01 tool, extended AST loop inventory and live DOM snapshots. Do not raise baselines or auto-delete. Distinguish fixture and game evidence under SC-DEC-01.
+Apply [SC-CODE-02](docs/tehnika/standardi/SC-CODE-02-IZVRSNA-KONTROLA-KOMPLEKSNOSTI.md) principles; the historical SC-CODE-01 tools and ratchets are not present as executable gates in test2. Run the existing structure check; verify relevant code, loops and DOM in the actual modules. Missing required evidence stays BLOCKED. Do not raise baselines or auto-delete.
 
 ## Reliable debugging
 Apply [SC-DEBUG-01](docs/tehnika/standardi/SC-DEBUG-01-POUZDANO-DEBUGOVANJE.md) with SC-DEC-01. Two specialists share tools; Reliability coordinates the internal D7 evidence check. Diagnostic coverage is not timing. No auto-fix or deletion.
 
 ## SC-DEBUG-01 functional phase B
-Use the canonical SC-DEBUG-01 phase B contract, `tools/qa/runtime_watchdog.py --functional`, and original per-case evidence. Distinguish shell reload, desktop persistent cold reopen, synthetic race import, natural progression and physical Android. Stress specialist owns scenario execution; architecture specialist owns actual contract and storage/build identity; Reliability verifies the original evidence in D7. No PASS with missing cases or wrong failure reason.
+Use the SC-DEBUG-01 phase B contract where applicable. Historical tools/qa/runtime_watchdog.py is not present. Use existing tests/browser_smoke.py and domain regressions on the exact target. Distinguish session reload, new tab, physical Android and synthetic test state; never claim persistent cold-reopen or PWA proof from sessionStorage. Preserve original per-case evidence; missing required cases remain BLOCKED.
 
 ## Team coordination (26.11.2026)
 

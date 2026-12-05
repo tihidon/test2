@@ -1,5 +1,8 @@
 # SC-REL-01 — pouzdanost rada AI agenta
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Stari build, alati, verzije, metrike i izvršni dokazi nisu aktuelni test2 runtime/gate. Nedostajući obavezni dokaz ostaje BLOCKED, ne PASS; D7/D8 i PMV ostaju.
+
+
 D7 je interna provera originalnih dokaza prema važećem SC-DEC-01. Reliability koordinira proveru, a vlasnik donosi odluku D8.
 
 Status: kandidat, dodatak postojećim standardima. Vlasnik implementacije ostaje snail-city-engineering; chromium-runtime-qa izvršava runtime test; agent-reliability koordinira internu proveru originalnih dokaza. Skill nije sigurnosna granica niti garant tačnosti modela.

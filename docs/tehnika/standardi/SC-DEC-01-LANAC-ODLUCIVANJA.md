@@ -1,5 +1,8 @@
 # SC-DEC-01 — lanac pouzdanog odlučivanja
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj je `tihidon/test2`; [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitektura](../../ARHITEKTURA-TEST2.md) razdvajaju aktuelnu implementaciju od istorijskih izvora. Normativna pravila, ograničenja uloge, ovlašćenja i statusi kandidata ostaju nepromenjeni; istorijski SHA, alati i rezultati ne dokazuju ponašanje test2. Nedostajući obavezni dokaz je BLOCKED. D7/D8 i SC-KG-01 ostaju; nema tvrdnje o aktivaciji ili kvalifikaciji.
+
+
 Status: kandidat za CI i internu evaluaciju; vlasnik odobrio nadogradnju. Baseline 9d638c4730caf63c02e2c01397a1eea96f2197eb. Dodatak SC-REL-01, SC-QA-02, SC-AGENT-01, PL-01, PW-01; ne zamenjuje nijedan gate. Jedan decision record po zadatku; dva specijalistička skilla primenjuju postojeći D0–D8 proces.
 
 ## Predaja nalaza i odluka

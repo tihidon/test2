@@ -1,5 +1,8 @@
 # SNAIL CITY — OBAVEZNI STANDARD RADA AGENATA
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Stari build, alati, verzije, metrike i izvršni dokazi nisu aktuelni test2 runtime/gate. Nedostajući obavezni dokaz ostaje BLOCKED, ne PASS; D7/D8 i PMV ostaju.
+
+
 > **Izdanje za `tihidon/test1`.** Revizija 1.0 je projektni dokument (`SC-0.8.93-OBAVEZNI-STANDARD-AGENATA.md`, 24.11.2026). Pravila su prenesena bez izmene smisla; činjenice o buildu su provereni nad test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026. **Izmenjeno:** §1 tačka 3 (identitet buildova), §2 lista brzina (`[…,55]`, ne `[…,60]`), §7 stanje CSS bloka, §8 napomena da P0 o ikonicama važi za test-2, ne za test1, §13 GameMaker deo zamenjen jednom rečenicom (odluka vlasnika: projekat nema GML koda), §16 dopunjen. Pregled svih dokumenata: [docs/README.md](../../README.md).
 
 **Oznaka:** SC-AGENT-01 | **Revizija dokumenta:** 1.1 (test1) | **Datum:** 25.11.2026.

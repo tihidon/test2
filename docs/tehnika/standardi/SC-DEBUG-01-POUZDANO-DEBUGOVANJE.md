@@ -1,5 +1,8 @@
 # SC-DEBUG-01 — pouzdano debugovanje, faza A
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj i stvarni vlasnici su u [arhitekturi test2](../../ARHITEKTURA-TEST2.md); [indeks](../../README.md#primenljivost-standarda-i-istorijskih-dokaza) razdvaja pravila od istorijskih implementacija. Normativni tekst, status i istorijski dokazi ispod su očuvani. Stari build, alati, verzije, metrike i izvršni dokazi nisu aktuelni test2 runtime/gate. Nedostajući obavezni dokaz ostaje BLOCKED, ne PASS; D7/D8 i PMV ostaju.
+
+
 Kandidat; baseline cd79662b45b2477d2d53aba000e60f90fefc8662. Dodatak SC-DEC-01, SC-REL-01, SC-CODE-01/02, SC-QA-02, SC-LOOP-01, PL-01 i PW-01. Bez promene igre/builda/deploya. Jedan decision record i isti alati za oba specijalista. Paketi iz PR #35 ostaju istorijski snapshot; merodavne su žive instrukcije i kanonska dokumentacija.
 
 1. Freeze identity, scope, independent oracle, minimal real UI reproducer, expected failure before edits. Record actual/expected state separately.

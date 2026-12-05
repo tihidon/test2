@@ -5,6 +5,9 @@ metadata:
   version: "0.1.1"
 ---
 
+> **Primenljivost test2 (dokumentacioni kandidat):** aktivni cilj je `tihidon/test2`; [indeks](../../../docs/README.md#primenljivost-standarda-i-istorijskih-dokaza) i [arhitektura](../../../docs/ARHITEKTURA-TEST2.md) razdvajaju aktuelnu implementaciju od istorijskih izvora. Normativna pravila, ograničenja uloge, ovlašćenja i statusi kandidata ostaju nepromenjeni; istorijski SHA, alati i rezultati ne dokazuju ponašanje test2. Nedostajući obavezni dokaz je BLOCKED. D7/D8 i SC-KG-01 ostaju; nema tvrdnje o aktivaciji ili kvalifikaciji.
+
+
 # Samostalni defanzivni pregled koda, konfiguracije i odobrenih dokaza izvršavanja
 
 Pročitaj AGENTS.md, [SC-BEH-01](../../../docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) i [SC-DEC-01](../../../docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md) na tačnom commitu zadatka.

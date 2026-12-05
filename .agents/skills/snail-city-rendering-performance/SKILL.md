@@ -5,6 +5,9 @@ metadata:
   version: "0.1.1"
   status: "candidate"
 ---
+> **Primenljivost u test2 — kandidat za dokumentaciono usklađivanje.** Aktivni target je `tihidon/test2`; preflight i stvarni vlasnici u [AGENTS.md](../../../AGENTS.md), [arhitekturi test2](../../../docs/ARHITEKTURA-TEST2.md) i [indeksu](../../../docs/README.md#primenljivost-standarda-i-istorijskih-dokaza). `test1` je istorijska referenca. Sadržaj ispod i prateće reference čuvaju stručna pravila, statuse i poreklo; njihovi stari SHA, monolitni build, SW, komande, alati i rezultati nisu aktuelni test2 runtime/gate. Koristi postojeće test2 module i CI; ne pokreći stare procedure nad src/. Ako nedostaje obavezan dokaz, BLOCKED, ne PASS. D7/D8 i odobrenja ostaju; ovo nije potvrda instalacije, aktivacije ili kvalifikacije.
+
+
 # Rendering Performance — project candidate
 
 New repository candidate, not a verified copy or upgrade of an external installed skill. Read AGENTS.md, snail-city-engineering, chromium-runtime-qa, SC-DEC-01, SC-PL-01, SC-REND-01 and SC-QA-02 at the pinned target. Existing canonical standards take precedence. Support Architecture D1/D3 and Stress Test D4/D6; do not own D7/D8 or implement changes without assigned scope.
