@@ -1,3 +1,4 @@
+import { isDeadlineReady } from './clock.mjs';
 import { changeBalances } from './wallet.mjs';
 
 // Prototype token values in milliseconds and the initial token inventory.
@@ -14,7 +15,7 @@ export function splitTimeToken(game) {
 // Shorten an active incubation without spending a token on a ready or missing egg.
 export function useTimeToken(game, type, now) {
   if (!Object.hasOwn(tokenReductionMs, type)) throw new Error('Choose a valid time token.');
-  if (!game.egg || game.egg.readyAt <= now) throw new Error('No egg is still incubating.');
+  if (!game.egg || isDeadlineReady(game.egg, now)) throw new Error('No egg is still incubating.');
   if (game.timeTokens[type] === 0) throw new Error('No tokens of this type available.');
 
   const readyAt = Math.max(now, game.egg.readyAt - tokenReductionMs[type]);

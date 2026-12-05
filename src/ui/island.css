@@ -42,8 +42,8 @@
   justify-items: center;
   gap: .6rem;
   padding: .75rem .6rem;
-  background: #20372b;
-  color: #fff7de;
+  background: var(--color-panel);
+  color: var(--color-text);
   border-color: #e8c982;
 }
 
@@ -61,7 +61,7 @@
   margin-top: .35rem;
   border-radius: .25rem;
   background: linear-gradient(90deg, #d7a36d, #ad7454);
-  box-shadow: 0 .2rem #805442;
+  box-shadow: 0 .2rem var(--color-icon-shadow);
 }
 
 .island-icon--house::before {
@@ -85,7 +85,7 @@
 .island-icon--shell {
   border-radius: 55% 50% 43% 44%;
   background: repeating-radial-gradient(ellipse at 52% 56%, #efc67c 0 .19rem, #b87348 .21rem .34rem);
-  box-shadow: 0 .2rem #805442;
+  box-shadow: 0 .2rem var(--color-icon-shadow);
 }
 
 /* Path connecting locations on the island */

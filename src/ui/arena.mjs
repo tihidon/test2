@@ -1,5 +1,6 @@
 import { arenaOutcome, arenaTraining } from '../game/arena.mjs';
-import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { bindSnailIntent, createSnailSelects, lockSnailSelect, snailOptionLabel } from './snail-select.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Show the current duel and send move requests to the application.
 export function createArenaView({ onStart, onTurn }) {
@@ -13,7 +14,7 @@ export function createArenaView({ onStart, onTurn }) {
   const status = panel.querySelector('#arena-status');
   const renderEntrants = createSnailSelects([entrant]);
 
-  start.addEventListener('click', () => onStart(selectedSnail(entrant)));
+  bindSnailIntent(start, entrant, onStart);
   for (const button of moves.querySelectorAll('button')) {
     button.addEventListener('click', () => onTurn(button.dataset.arenaMove));
   }
@@ -24,19 +25,17 @@ export function createArenaView({ onStart, onTurn }) {
       const duel = game.duel;
       const outcome = duel && arenaOutcome(duel);
       const active = Boolean(duel && !outcome);
-      // Restore the saved entrant before locking the selector on reload.
-      if (active) entrant.value = String(game.duel.entrant);
-      entrant.disabled = active;
-      start.disabled = active;
-      moves.hidden = !active;
+      lockSnailSelect(entrant, duel, active);
+      setViewProperty(start, 'disabled', active);
+      setViewProperty(moves, 'hidden', !active);
       if (duel) {
-        stats.textContent = `${snailOptionLabel(entrant, duel.entrant)}: ${duel.playerHp} HP · Opponent: ${duel.opponentHp} HP · Energy: ${duel.energy}/${arenaTraining.maxEnergy}`;
+        setViewProperty(stats, 'textContent', `${snailOptionLabel(entrant, duel.entrant)}: ${duel.playerHp} HP · Opponent: ${duel.opponentHp} HP · Energy: ${duel.energy}/${arenaTraining.maxEnergy}`);
       }
       if (outcome || !duel) {
-        result.textContent = outcome === 'win' ? 'Training won.'
-          : outcome === 'loss' ? 'Training lost.' : 'Choose a snail to start training.';
+        setViewProperty(result, 'textContent', outcome === 'win' ? 'Training won.'
+          : outcome === 'loss' ? 'Training lost.' : 'Choose a snail to start training.');
       } else {
-        result.textContent = 'Choose your next move.';
+        setViewProperty(result, 'textContent', 'Choose your next move.');
       }
     },
     showStatus(message) {

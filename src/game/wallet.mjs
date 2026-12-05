@@ -16,6 +16,15 @@ export function currencyBalance(game, id) {
   return (field ? game.timeTokens?.[field] : game[id]) ?? 0;
 }
 
+// Share the same affordability feedback across preview and authoritative transactions.
+function insufficientBalanceMessage(id) {
+  return `Not enough ${currencies[id].toLowerCase()}.`;
+}
+
+export function currencyShortfall(game, id, price) {
+  return currencyBalance(game, id) < price ? insufficientBalanceMessage(id) : '';
+}
+
 // Reject incomplete required balances, invalid quantities and unsafe integers.
 export function isValidWallet(game) {
   if (!Number.isSafeInteger(game.sliz) || !Number.isSafeInteger(game.timeTokens?.whole)
@@ -37,7 +46,7 @@ export function changeBalances(game, deltas) {
     }
     const next = currencyBalance(game, id) + delta;
     if (!Number.isSafeInteger(next)) throw new Error('Currency balance is out of range.');
-    if (next < 0) throw new Error(`Not enough ${currencies[id].toLowerCase()}.`);
+    if (next < 0) throw new Error(insufficientBalanceMessage(id));
     if (delta === 0) continue;
 
     const field = tokenFields[id];

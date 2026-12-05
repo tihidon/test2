@@ -1,18 +1,21 @@
-import { recipe } from './game.mjs';
-import { changeBalances } from './wallet.mjs';
+import { DAY_MS } from './clock.mjs';
+import { isCollectionEntrant, recipe } from './game.mjs';
+import { changeBalances, currencyShortfall } from './wallet.mjs';
 
 // Parko's production rate in sliz per second.
 const rateHundredths = 1500;
 
 const unitsPerSliz = 100_000;
-const maxElapsedMs = 86_400_000;
+const maxElapsedMs = DAY_MS;
+// The starter and second habitat have separate capacity rules.
+const starterCapacity = 3;
 // The first paid habitat uses the second slot from the test1 catalog.
 export const secondHabitat = Object.freeze({ level: 4, price: 25_000, capacity: 3 });
-export const firstHabitatUpgrade = Object.freeze({ level: 2, price: 3000, capacity: 6, bonusPercent: 5 });
+export const firstHabitatUpgrade = Object.freeze({ level: 2, habitatLevel: 2, price: 3000, capacity: 6, bonusPercent: 5 });
 
 // Choose the starter habitat capacity from its saved upgrade level.
 export function firstHabitatCapacity(habitat) {
-  return habitat?.firstLevel === 2 ? firstHabitatUpgrade.capacity : secondHabitat.capacity;
+  return habitat?.firstLevel === firstHabitatUpgrade.habitatLevel ? firstHabitatUpgrade.capacity : starterCapacity;
 }
 
 // Keep fractional production exact by calculating in hundredths of sliz per second.
@@ -20,7 +23,7 @@ function productionHundredths(habitat) {
   if (!habitat) return 0;
   const firstCount = 1 + (habitat.firstResidents?.length ?? 0);
   const secondCount = habitat.secondResidents?.length ?? 0;
-  const bonus = habitat.firstLevel === 2 ? firstHabitatUpgrade.bonusPercent : 0;
+  const bonus = habitat.firstLevel === firstHabitatUpgrade.habitatLevel ? firstHabitatUpgrade.bonusPercent : 0;
   return rateHundredths * (firstCount + secondCount) + rateHundredths * firstCount * bonus / 100;
 }
 
@@ -34,36 +37,56 @@ export function reservoirCapacity(habitat) {
   return (habitatProduction(habitat) || rateHundredths / 100) * 6 * 3600;
 }
 
-// Check the collection and start production when Parko moves in.
+// Keep the initial placement restriction shared by the action and its control.
+export function placeParkoBlock(game) {
+  return game.habitat || !game.collection.includes(recipe.offspring)
+    ? 'Parko must be in the collection and outside the habitat.' : '';
+}
+
 export function placeParko(game, now) {
-  if (game.habitat || !game.collection.includes(recipe.offspring)) {
-    throw new Error('Parko must be in the collection and outside the habitat.');
-  }
+  const reason = placeParkoBlock(game);
+  if (reason) throw new Error(reason);
   return { ...game, habitat: { lastAt: now, reserveUnits: 0 } };
 }
 
-// Reserve the second slot and charge only after checking all prerequisites.
-export function buildSecondHabitat(game) {
-  if (game.habitat?.secondResidents) throw new Error('Habitat 2 is already built.');
-  if (!game.habitat) throw new Error('Place Parko in Habitat 1 first.');
-  if ((game.level ?? 1) < secondHabitat.level) throw new Error('Habitat 2 requires Level 4.');
+// Share all construction restrictions with the view before the wallet transaction.
+export function buildHabitatBlock(game) {
+  if (game.habitat?.secondResidents) return 'Habitat 2 is already built.';
+  if (!game.habitat) return 'Place Parko in Habitat 1 first.';
+  if ((game.level ?? 1) < secondHabitat.level) return `Habitat 2 requires Level ${secondHabitat.level}.`;
+  return currencyShortfall(game, 'sliz', secondHabitat.price);
+}
 
+export function buildSecondHabitat(game) {
+  const reason = buildHabitatBlock(game);
+  if (reason) throw new Error(reason);
   return {
     ...changeBalances(game, { sliz: -secondHabitat.price }),
     habitat: { ...game.habitat, secondResidents: [] },
   };
 }
 
+// Share the upgrade restriction without charging or settling from the UI.
+export function upgradeHabitatBlock(game) {
+  if (!game.habitat) return 'Place Parko in Habitat 1 first.';
+  if (game.habitat.firstLevel === firstHabitatUpgrade.habitatLevel) return 'Habitat 1 is already upgraded.';
+  if ((game.level ?? 1) < firstHabitatUpgrade.level) {
+    return `The upgrade requires Level ${firstHabitatUpgrade.level}.`;
+  }
+  return currencyShortfall(game, 'sliz', firstHabitatUpgrade.price);
+}
+
 // Charge once and settle production at the old rate before upgrading.
 export function upgradeFirstHabitat(game, now) {
-  if (!game.habitat) throw new Error('Place Parko in Habitat 1 first.');
-  if (game.habitat.firstLevel === 2) throw new Error('Habitat 1 is already upgraded.');
-  if ((game.level ?? 1) < firstHabitatUpgrade.level) {
-    throw new Error(`The upgrade requires Level ${firstHabitatUpgrade.level}.`);
-  }
-
+  const reason = upgradeHabitatBlock(game);
+  if (reason) throw new Error(reason);
   const funded = changeBalances(game, { sliz: -firstHabitatUpgrade.price });
-  return { ...funded, habitat: { ...settleReserve(game.habitat, now), firstLevel: 2 } };
+  return { ...funded, habitat: { ...settleReserve(game.habitat, now), firstLevel: firstHabitatUpgrade.habitatLevel } };
+}
+
+// A resident slot can reference a later Parko, never either parent or the starter Parko.
+function isExtraParko(index, collection) {
+  return isCollectionEntrant(index, collection) && index > 2 && collection[index] === recipe.offspring;
 }
 
 // The starter Parko occupies index 2. Each later Parko can join only one habitat.
@@ -74,8 +97,8 @@ export function nextHabitatResident(game, slot) {
   const second = habitat.secondResidents;
   if (slot === 1 && first.length + 1 >= firstHabitatCapacity(habitat)) return -1;
   if (slot === 2 && (!second || second.length >= secondHabitat.capacity)) return -1;
-  return game.collection.findIndex((name, index) =>
-    index > 2 && name === recipe.offspring && !first.includes(index) && !second?.includes(index));
+  return game.collection.findIndex((_name, index) =>
+    isExtraParko(index, game.collection) && !first.includes(index) && !second?.includes(index));
 }
 
 // Settle the previous rate before adding a resident to either habitat.
@@ -105,23 +128,24 @@ function reserveUnitsAt(habitat, now) {
   );
 }
 
-// Show and collect only whole sliz while retaining fractional production.
-export function availableSliz(habitat, now) {
-  return habitat ? Math.floor(reserveUnitsAt(habitat, now) / unitsPerSliz) : 0;
+// Convert the same exact reservoir units to whole currency for display and collection.
+function wholeSliz(units) {
+  return Math.floor(units / unitsPerSliz);
 }
 
-// Credit whole units and keep the remainder in the reservoir.
+export function availableSliz(habitat, now) {
+  return habitat ? wholeSliz(reserveUnitsAt(habitat, now)) : 0;
+}
+
+// Settle once, credit whole units and keep the remainder in the reservoir.
 export function collectSliz(game, now) {
-  const amount = availableSliz(game.habitat, now);
+  const habitat = game.habitat ? settleReserve(game.habitat, now) : null;
+  const amount = habitat ? wholeSliz(habitat.reserveUnits) : 0;
   if (amount === 0) throw new Error('There is no whole sliz to collect yet.');
 
   return {
     ...changeBalances(game, { sliz: amount }),
-    habitat: {
-      ...game.habitat,
-      lastAt: Math.max(now, game.habitat.lastAt),
-      reserveUnits: reserveUnitsAt(game.habitat, now) - amount * unitsPerSliz,
-    },
+    habitat: { ...habitat, reserveUnits: habitat.reserveUnits - amount * unitsPerSliz },
   };
 }
 
@@ -129,7 +153,7 @@ export function collectSliz(game, now) {
 export function isValidHabitat(habitat, collection, level) {
   if (!habitat) return false;
   const { firstLevel, firstResidents = [], secondResidents } = habitat;
-  if (firstLevel !== undefined && (firstLevel !== 2 || level < firstHabitatUpgrade.level)) return false;
+  if (firstLevel !== undefined && (firstLevel !== firstHabitatUpgrade.habitatLevel || level < firstHabitatUpgrade.level)) return false;
   if (!Array.isArray(firstResidents) || firstResidents.length >= firstHabitatCapacity(habitat)) return false;
   if (secondResidents !== undefined && (
     level < secondHabitat.level || !Array.isArray(secondResidents) || secondResidents.length > secondHabitat.capacity
@@ -137,7 +161,7 @@ export function isValidHabitat(habitat, collection, level) {
 
   const residents = [...firstResidents, ...(secondResidents ?? [])];
   if (new Set(residents).size !== residents.length
-    || !residents.every(index => Number.isInteger(index) && index > 2 && collection[index] === recipe.offspring)) {
+    || !residents.every(index => isExtraParko(index, collection))) {
     return false;
   }
 

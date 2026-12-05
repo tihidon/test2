@@ -12,6 +12,7 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 | [PRAVILA-IGRE-TEST2.md](PRAVILA-IGRE-TEST2.md) | postojeće funkcije naspram referentne specifikacije |
 | [Dnevnik promena](../claude/dokument-promena.md) | rad i dokazi test2; stariji unosi su istorija |
 | [Alati](alati/README.md) | postojeće i istorijske provere |
+| [SC-FUNC-01 — test2 registar](tehnika/standardi/SC-FUNC-01-TEST2-REGISTAR.md) | generisani inventar funkcija, poziva i exact-body kandidata; pravilo u postojećem SC-FUNC-01 |
 | [SC-A10.1 — Kreacija puževa](tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#101-kreacija-pu%C5%BEeva--character--beauty-test2-kandidat-05122026) | fazni razvoj anatomije, klase, rasta, uzgoja i karaktera, kandidat |
 | [Character & Beauty LAB](../lab/character-beauty/README.md) | izolovana izvršna radionica 0.2: rast i probni tok uzgoja, ne produkcijski build |
 | [Issue #1](https://github.com/tihidon/test2/issues/1) | predloženo grafičko izdanje i stabilizacija, ne odobren release |
@@ -24,7 +25,7 @@ Normativna pravila i usvojene kontrole ostaju, statusi kandidata ostaju nepromen
 |---|---|
 | SC-AGENT-01, SC-RAD-01, SC-BEH-01, SC-DEC-01, SC-REL-01, SC-DEBUG-01, SC-PMV-01 | postupak, opseg, originalni dokazi, D0–D8/G0–G7, PMV; istorijske tehničke komande ne izvršavati |
 | SC-INTEGRITY-01, SC-EQ-01 i ostali kandidati | sačuvati deklarisani status; nije potvrda aktivacije, D7 ili odobrenja |
-| SSOT, SC-ARCH-01, SC-FUNC-01 | princip jednog vlasnika; konkretni vlasnici u ARHITEKTURA-TEST2, moduli i stvarni pozivi; monolitni registri su istorija |
+| SSOT, SC-ARCH-01, SC-FUNC-01 | princip jednog vlasnika; konkretni vlasnici u ARHITEKTURA-TEST2, [aktuelni test2 registar](tehnika/standardi/SC-FUNC-01-TEST2-REGISTAR.md); monolitni test1 registri su istorija |
 | SC-CODE-01/02, SC-LOOP-01, SC-BRISANJE-3-PROVERE | čitljivost, kontrola kompleksnosti i bezbedno brisanje; postojeći structure.check i Node/Chromium provere, bez tvrdnje da su stari ratcheti instalirani |
 | SC-REND-01, SC-PL-01, SC-QA-02 | kvalitet prikaza, merenja, stvarni snimci i regresije; trenutno DOM/CSS; WebGL specifične provere samo kad postoji WebGL |
 | SC-BUILD-01, PW-01, SC-CLI-01 | princip identiteta, kompatibilnosti i provere alata ostaje; stari Python split/build/roundtrip, SW/cache i PWA offline procedura nisu postojeći test2 runtime |

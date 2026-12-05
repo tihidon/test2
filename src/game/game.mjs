@@ -1,13 +1,14 @@
-import { shopEggs } from './egg-catalog.mjs';
+import { isDeadlineReady } from './clock.mjs';
+import { eggCategories, shopEggs } from './egg-catalog.mjs';
 import { gainXp, hatchXp } from './progression.mjs';
 import { startingTimeTokens } from './timebreaker.mjs';
-import { changeBalances } from './wallet.mjs';
+import { changeBalances, currencyShortfall } from './wallet.mjs';
 
 // Recipe 104 from the test1 catalog. Love House starts unlocked in this prototype.
 export const recipe = Object.freeze({
   parents: Object.freeze(['Plamenko', 'Kapljica']),
   offspring: 'Parko',
-  price: Math.round(500 * 1.5),
+  price: Math.round(eggCategories.standard.price * 1.5),
   incubationMs: 5000,
 });
 
@@ -31,15 +32,37 @@ export function newGame() {
   };
 }
 
+// An entrant identifies a position in the append-only collection, not a species name.
+export function isCollectionEntrant(index, collection) {
+  return Number.isInteger(index) && index >= 0 && index < collection.length;
+}
+
+// An append-only extension preserves every existing collection index.
+export function isCollectionExtension(previous, next) {
+  return Boolean(previous && previous.length <= next.length
+    && previous.every((name, index) => name === next[index]));
+}
+
 // Standard-tier offspring for pairs without a dedicated recipe in this prototype.
 export const hybridOffspring = Object.freeze(['Leaf-Shell', 'Pebble-Creep', 'Moss-Back']);
 const hybridIncubationMs = 60_000;
 
+// Keep the shared slot restriction independent of the selected egg source.
+function incubatorBlock(state) {
+  return state.egg ? 'The incubator is occupied.' : '';
+}
+
+// A breeding control previews funding and capacity; the action still validates parents.
+export function breedingBlock(state) {
+  return incubatorBlock(state) || currencyShortfall(state, 'sliz', recipe.price);
+}
+
 // Validate two distinct snails from the collection and create their egg.
 export function breed(state, first, second, now) {
-  if (state.egg) throw new Error('The incubator is occupied.');
-  if (!Number.isInteger(first) || !Number.isInteger(second) || first === second
-    || !state.collection[first] || !state.collection[second]) {
+  const occupied = incubatorBlock(state);
+  if (occupied) throw new Error(occupied);
+  if (first === second || !isCollectionEntrant(first, state.collection)
+    || !isCollectionEntrant(second, state.collection)) {
     throw new Error('Choose two different snails from your collection.');
   }
 
@@ -56,10 +79,10 @@ export function breed(state, first, second, now) {
 // Share purchase restrictions between the domain and the offer cards.
 export function eggPurchaseBlock(state, offer) {
   if ((state.level ?? 1) < offer.unlockLevel) return `Requires player Level ${offer.unlockLevel}.`;
-  if (state.egg) return 'The incubator is occupied.';
+  const occupied = incubatorBlock(state);
+  if (occupied) return occupied;
   if (!state.habitat) return 'Place Parko in the habitat to unlock this egg.';
-  if (state.sliz < offer.price) return 'Not enough sliz.';
-  return '';
+  return currencyShortfall(state, 'sliz', offer.price);
 }
 
 // Check availability before charging for the shop egg and filling the incubator.
@@ -82,15 +105,21 @@ export function eggIncubationMs(egg) {
   return recipe.incubationMs;
 }
 
+// Record an offspring and its award together, regardless of its incubation slot.
+export function recordHatch(state, offspring, award) {
+  return gainXp({ ...state, collection: [...state.collection, offspring] }, award);
+}
+
 // Replace the ready egg with a new snail in the collection.
 export function hatch(state, now) {
-  if (!state.egg || now < state.egg.readyAt) {
+  if (!isDeadlineReady(state.egg, now)) {
     throw new Error('The egg is not ready yet.');
   }
 
-  const offspring = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).offspring
-    : state.egg.offspring ?? recipe.offspring;
-  const tier = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId).tier : 1;
+  const offer = state.egg.source === 'shop' ? getShopEgg(state.egg.offerId) : null;
+  if (state.egg.source === 'shop' && !offer) throw new Error('Choose an available egg.');
+  const offspring = offer ? offer.offspring : state.egg.offspring ?? recipe.offspring;
+  const tier = offer ? offer.tier : 1;
   const award = hatchXp(tier, state.level ?? 1, state.egg.source === 'hybrid');
-  return gainXp({ ...state, egg: null, collection: [...state.collection, offspring] }, award);
+  return recordHatch({ ...state, egg: null }, offspring, award);
 }

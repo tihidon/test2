@@ -1,5 +1,7 @@
-import { recipe } from '../game/game.mjs';
+import { remainingMs } from '../game/clock.mjs';
+import { breedingBlock, recipe } from '../game/game.mjs';
 import { createSnailSelects, selectedSnail } from './snail-select.mjs';
+import { setViewProperty } from './view-properties.mjs';
 
 // Controls for parent selection, breeding and hatching.
 export function createBreedingView({ onBreed, onHatch }) {
@@ -22,20 +24,20 @@ export function createBreedingView({ onBreed, onHatch }) {
 
   // Show readiness and reveal the hatch button.
   function renderIncubator(egg, now) {
-    const seconds = egg ? Math.max(0, Math.ceil((egg.readyAt - now) / 1000)) : 0;
+    const seconds = Math.ceil(remainingMs(egg, now) / 1000);
     const ready = Boolean(egg && seconds === 0);
     const wasHidden = hatchButton.hidden;
-    hatchButton.hidden = !ready;
-    incubator.textContent = ready
+    setViewProperty(hatchButton, 'hidden', !ready);
+    setViewProperty(incubator, 'textContent', ready
       ? 'The egg is ready to hatch.'
-      : egg ? `Hatches in ${seconds} s.` : 'The incubator is empty.';
+      : egg ? `Hatches in ${seconds} s.` : 'The incubator is empty.');
     if (ready && wasHidden) status.textContent = incubator.textContent;
   }
 
   return {
     render(game, now) {
       renderParents(game.collection);
-      breedButton.disabled = Boolean(game.egg) || game.sliz < recipe.price;
+      setViewProperty(breedButton, 'disabled', Boolean(breedingBlock(game)));
       renderIncubator(game.egg, now);
     },
     renderIncubator,

@@ -1,3 +1,15 @@
+import { setViewProperty } from './view-properties.mjs';
+
+// Use one native navigation control contract for dynamically mounted destinations.
+export function createScreenButton(label, destination) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.dataset.openScreen = destination;
+  button.setAttribute('aria-controls', destination);
+  return button;
+}
+
 // Open screens from the menu, the island or a successful hatch.
 export function bindScreenNavigation(root, onScreenChange = () => {}) {
   const screens = [...root.querySelectorAll('[data-screen]')];
@@ -10,7 +22,7 @@ export function bindScreenNavigation(root, onScreenChange = () => {}) {
     const destination = screens.find(screen => screen.id === id);
     if (!destination || !destination.hidden) return;
 
-    for (const screen of screens) screen.hidden = screen !== destination;
+    for (const screen of screens) setViewProperty(screen, 'hidden', screen !== destination);
     for (const button of menuButtons) {
       if (button.dataset.openScreen === id) {
         button.setAttribute('aria-current', 'page');
