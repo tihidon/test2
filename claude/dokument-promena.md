@@ -2,6 +2,8 @@
 
 ## 06.12.2026 — Faza 3B, semantička kontrola duplikata
 
+- Faza 3C prvi inventory run 47583840836: parser/self-test, 3/3 struktura, 22/22 Node PASS; Chromium FAIL zbog pogrešnog selektora #claim-fragments u novom testu. Sačuvan original; ispravljen selektor na stvarni #claim-expedition, oracle isti. AST exact-body pregled pokrenuo dodatno objedinjavanje timed action adaptera u updateGame i bindSnailIntent u snail-select. Dva identična CSS bloka javnih informativnih stranica zamenjena jednim stylesheet-om; tekst stranica nije menjan, dodat završni novi red. Prvi preflight odbio upis zbog postojećeg nedostajućeg newline-a; nije nastao commit. Inventar proširen na root HTML, sve src i LAB izvore i negativne kontrole gate-a. Dokazi na PR #7, bez merge-a.
+
 - Originalni CI kandidata 7130998550af1dd3799ef87aa3183355bf8bec16 i 4b4a096169a31b77ab2db205f83c59847b996e1c PASS, svaki 3/3 struktura, 20/20 Node, svi Chromium scenariji; logovi 47583284615 i 47583522512 sačuvani. D14–D15: zajednički slot/affordability, habitat/Arena akcije, minimalni state-derived DOM setter. Dodat oracle za odbijanje i setter, countdown observer i montirani DOM/CSSOM.
 - Faza 3C: vlasnik zahteva spisak funkcija i neprihvatljivost duplikata. Proširen postojeći SC-FUNC generator i pripremljen CI izlaz tačnog inventara; postojeći pinned Acorn dev alati, bez runtime zavisnosti. Prvi generisani izlaz i pregled clone kandidata prethode upisu izvedenog indeksa i strogom gate-u. Nema D7 ili merge-a.
 

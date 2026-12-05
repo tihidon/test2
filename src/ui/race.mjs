@@ -1,5 +1,5 @@
 import { raceElapsed, trainingTrack } from '../game/race.mjs';
-import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { bindSnailIntent, createSnailSelects, lockSnailSelect, snailOptionLabel } from './snail-select.mjs';
 import { setViewProperty } from './view-properties.mjs';
 
 // Draw the training run and expose player intent through native controls.
@@ -15,7 +15,7 @@ export function createRaceView({ onStart }) {
 
   screen.querySelector('#race-track').textContent = trainingTrack.name;
   progress.max = trainingTrack.durationMs;
-  start.addEventListener('click', () => onStart(selectedSnail(entrant)));
+  bindSnailIntent(start, entrant, onStart);
 
   return {
     render(game, now) {

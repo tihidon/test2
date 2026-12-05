@@ -40,3 +40,8 @@ export function lockSnailSelect(select, entry, locked) {
   if (locked) setViewProperty(select, 'value', String(entry.entrant));
   setViewProperty(select, 'disabled', locked);
 }
+
+// Wire one selected-entrant intent once when the native control is mounted.
+export function bindSnailIntent(button, select, onSelect) {
+  button.addEventListener('click', () => onSelect(selectedSnail(select)));
+}

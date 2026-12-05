@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SourceTextModule } from 'node:vm';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const files = ['index.html', ...['src', 'tests'].flatMap(directory =>
+const files = ['index.html', 'privacy.html', 'delete-account.html', ...['src', 'tests'].flatMap(directory =>
   readdirSync(path.join(root, directory), { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile() && /\.(mjs|css|py)$/.test(entry.name))
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name))),

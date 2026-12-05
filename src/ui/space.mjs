@@ -1,7 +1,7 @@
 import { remainingMs } from '../game/clock.mjs';
 import { cosmicEgg, fragmentCount } from '../game/crater.mjs';
 import { solarCore, weeklyFragmentClaims } from '../game/spaceport.mjs';
-import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { bindSnailIntent, createSnailSelects, lockSnailSelect, snailOptionLabel } from './snail-select.mjs';
 import { setViewProperty } from './view-properties.mjs';
 
 // Display long waits in days and clock time, with a seconds fallback.
@@ -36,7 +36,7 @@ export function createSpaceView({ onPlace, onHatch, onLaunch, onClaim }) {
   place.textContent = `Place Cosmic Egg · ${cosmicEgg.price} fragments`;
   place.addEventListener('click', onPlace);
   hatch.addEventListener('click', onHatch);
-  launch.addEventListener('click', () => onLaunch(selectedSnail(entrant)));
+  bindSnailIntent(launch, entrant, onLaunch);
   claim.addEventListener('click', onClaim);
 
   // The two panels share domain data but can refresh independently.

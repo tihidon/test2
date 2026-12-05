@@ -113,10 +113,10 @@ function persistGame(state) {
 }
 
 // Accept or reject an intent once; render only after this transaction path returns.
-function updateGame(action, showError) {
+function updateGame(action, showError, now = gameNow()) {
   const previous = game;
   try {
-    const next = action(previous);
+    const next = action(previous, now);
     persistGame(next);
     game = next;
     return previous;
@@ -157,7 +157,7 @@ function renderGame(previous) {
 
 // Start breeding and move focus to the incubator.
 function startBreeding(first, second) {
-  const previous = updateGame(state => breed(state, first, second, gameNow()), breeding.showStatus);
+  const previous = updateGame((state, now) => breed(state, first, second, now), breeding.showStatus);
   if (!previous) return;
 
   timeBreaker.showUseStatus('');
@@ -169,7 +169,7 @@ function startBreeding(first, second) {
 
 // Buy an egg and take the player to the shared incubator.
 function purchaseEgg(offerId) {
-  const previous = updateGame(state => buyEgg(state, gameNow(), offerId), message => shop.showStatus(message, offerId));
+  const previous = updateGame((state, now) => buyEgg(state, now, offerId), message => shop.showStatus(message, offerId));
   if (!previous) return;
 
   shop.showStatus('');
@@ -192,7 +192,7 @@ function splitToken() {
 // Reschedule the incubator from the shortened deadline after spending a token.
 function applyToken(type) {
   const now = gameNow();
-  const previous = updateGame(state => useTimeToken(state, type, now), timeBreaker.showUseStatus);
+  const previous = updateGame((state, at) => useTimeToken(state, type, at), timeBreaker.showUseStatus, now);
   if (!previous) return;
   const previousDeadline = previous.egg.readyAt;
 
@@ -206,7 +206,7 @@ function applyToken(type) {
 
 // Hatch the egg and open the collection.
 function hatchEgg() {
-  const previous = updateGame(state => hatch(state, gameNow()), breeding.showStatus);
+  const previous = updateGame(hatch, breeding.showStatus);
   if (!previous) return;
 
   scheduleIncubator();
@@ -223,7 +223,7 @@ function placeResident() {
 
 // Apply habitat construction or placement through the existing save path.
 function applyHabitatAction(action, message) {
-  const previous = updateGame(state => action(state, gameNow()), habitat.showStatus);
+  const previous = updateGame(action, habitat.showStatus);
   if (!previous) return false;
 
   renderGame(previous);
@@ -234,7 +234,7 @@ function applyHabitatAction(action, message) {
 
 // Collect sliz and show how much was added to the balance.
 function collectProduction() {
-  const previous = updateGame(state => collectSliz(state, gameNow()), habitat.showStatus);
+  const previous = updateGame(collectSliz, habitat.showStatus);
   if (!previous) return;
   const previousBalance = previous.sliz;
 
@@ -244,7 +244,7 @@ function collectProduction() {
 
 // Persist each space action before reporting progress or rewards.
 function applySpaceAction(action, showStatus, message, focus) {
-  const previous = updateGame(state => action(state, gameNow()), showStatus);
+  const previous = updateGame(action, showStatus);
   if (!previous) return false;
   const now = renderGame(previous);
   scheduleSpace(false, now);
@@ -303,7 +303,7 @@ function scheduleSpace(refresh = true, now = gameNow()) {
 
 // Submit the local exhibition entry and persist its rewards.
 function enterExhibition(entrant) {
-  const previous = updateGame(state => enterShow(state, entrant, gameNow()), show.showStatus);
+  const previous = updateGame((state, now) => enterShow(state, entrant, now), show.showStatus);
   if (!previous) return;
   show.showStatus('');
   renderGame(previous);
@@ -321,7 +321,7 @@ function applyArenaAction(action, focusOnStart = false) {
 
 // Start a training run; its existing scheduler owns the timed race display.
 function startRace(entrant) {
-  if (!updateGame(state => startTraining(state, entrant, gameNow()), race.showStatus)) return;
+  if (!updateGame((state, now) => startTraining(state, entrant, now), race.showStatus)) return;
 
   race.showStatus('');
   race.focusTitle();

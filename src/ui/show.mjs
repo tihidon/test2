@@ -1,5 +1,5 @@
 import { lastShowReward, showBeauty } from '../game/show.mjs';
-import { createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { bindSnailIntent, createSnailSelects, selectedSnail, snailOptionLabel } from './snail-select.mjs';
 import { setViewProperty } from './view-properties.mjs';
 
 // Preview the entrant and show the persisted placement and reward.
@@ -22,7 +22,7 @@ export function createShowView({ onEnter }) {
     status.textContent = '';
     renderPreview();
   });
-  panel.querySelector('#enter-show').addEventListener('click', () => onEnter(selectedSnail(entrant)));
+  bindSnailIntent(panel.querySelector('#enter-show'), entrant, onEnter);
 
   return {
     render(game) {

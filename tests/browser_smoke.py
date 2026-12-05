@@ -749,11 +749,13 @@ def check_timed_view_lifecycle(browser, origin):
     expedition_before = page.locator("#expedition-progress").inner_text()
     # A countdown advances without rewriting the unchanged controls or weekly label.
     page.evaluate("""() => {
-      const selectors = ['#expedition-weekly', '#launch-expedition', '#claim-fragments', '#expedition-entrant'];
+      const selectors = ['#expedition-weekly', '#launch-expedition', '#claim-expedition', '#expedition-entrant'];
       window.staticViewProbe = selectors.map(selector => {
         const records = [];
         const observer = new MutationObserver(items => records.push(...items));
-        observer.observe(document.querySelector(selector), {
+        const target = document.querySelector(selector);
+        if (!target) throw new Error('Missing countdown observation target: ' + selector);
+        observer.observe(target, {
           subtree: true, childList: true, attributes: true, characterData: true,
         });
         return {records, observer};
@@ -883,6 +885,9 @@ def check_shared_structure(browser, origin):
         if (ids.has(node.id)) errors.push('duplicate ID: ' + node.id);
         ids.add(node.id);
       }
+      for (const node of document.querySelectorAll('*')) {
+        if ([...node.attributes].some(attribute => attribute.name.startsWith('on'))) errors.push('inline event handler: ' + node.tagName);
+      }
       for (const button of document.querySelectorAll('[data-open-screen]')) {
         const target = button.dataset.openScreen;
         if (button.getAttribute('aria-controls') !== target || !document.getElementById(target)?.hasAttribute('data-screen')) {
@@ -905,6 +910,14 @@ def check_shared_structure(browser, origin):
       return errors;
     }""")
     assert not violations, violations
+    # The separate information pages share the same original presentation.
+    for filename in ("privacy.html", "delete-account.html"):
+        assert page.goto(origin.rstrip("/") + "/" + filename).ok
+        expect(page.locator("h1")).to_be_visible()
+        assert page.locator("body").evaluate("(node) => getComputedStyle(node).maxWidth") == "790px"
+        assert page.locator("body").evaluate("(node) => getComputedStyle(node).color") == "rgb(39, 48, 59)"
+        assert page.locator("body").evaluate("(node) => getComputedStyle(node).fontSize") == "16px"
+        assert page.evaluate("() => [...document.styleSheets].some(sheet => sheet.href?.endsWith('/src/ui/legal.css'))")
     page.close()
 
 

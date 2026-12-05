@@ -1,5 +1,5 @@
 import { arenaOutcome, arenaTraining } from '../game/arena.mjs';
-import { createSnailSelects, lockSnailSelect, selectedSnail, snailOptionLabel } from './snail-select.mjs';
+import { bindSnailIntent, createSnailSelects, lockSnailSelect, snailOptionLabel } from './snail-select.mjs';
 import { setViewProperty } from './view-properties.mjs';
 
 // Show the current duel and send move requests to the application.
@@ -14,7 +14,7 @@ export function createArenaView({ onStart, onTurn }) {
   const status = panel.querySelector('#arena-status');
   const renderEntrants = createSnailSelects([entrant]);
 
-  start.addEventListener('click', () => onStart(selectedSnail(entrant)));
+  bindSnailIntent(start, entrant, onStart);
   for (const button of moves.querySelectorAll('button')) {
     button.addEventListener('click', () => onTurn(button.dataset.arenaMove));
   }
