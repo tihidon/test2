@@ -41,6 +41,35 @@ Rezultat nad test1: **983 funkcijska čvora** (494 imenovana, 489 anonimnih) u 2
 - SC-F07: svi relevantni G0–G7 iz SC-AGENT-01, Chromium screenshot/GIF za grafiku, PW-01 za save/PWA, A/B/R za performanse.
 - SC-F08: nakon odobrenog patch-a regeneriši indeks prema novom hash-u; ne ručno menjati izvedene linije i ID.
 
+### Obavezna kontrola duplikata u test2
+
+**Odluka vlasnika, 06.12.2026:** kreiranje novog duplikata iste odgovornosti je neprihvatljiva greška. Ovo je konkretizacija postojećih SC-F01–F08, SSOT i SC-REND-01 P/I, ne paralelni standard. Tehnička implementacija kontrole u PR #7 podleže SC-DEC-01, D7/D8 i PMV; zahtev vlasnika ne predstavlja automatski dokaz ispravnosti kandidata.
+
+**Aktuelni registar:** [SC-FUNC-01 — test2 generisani indeks](SC-FUNC-01-TEST2-REGISTAR.md). Istorijski test1 indeks ispod ostaje istorija, nije lista funkcija test2. Izvedeni test2 indeks je jedan, generiše se iz stvarnih SHA-256 izvora pomoću postojećeg [SC-FUNC alata](../../alati/README.md#aktuelni-registar-test2), bez ručnih linija, imena ili brojeva.
+
+| Tačka provere | Obaveza |
+|---|---|
+| Pre pisanja | Pretraži indeks i izvor po nameni, ulazu/izlazu, domenskom pravilu i pozivima (uključujući različita imena). Ako vlasnik postoji, proširi ili zameni tamo; ne pravi kopiju. U PR-u navedi pronađenog vlasnika ili dokaz za novu odgovornost. |
+| Domen i podaci | Jedna formula, validacija, katalog, stanje i transakcija za istu odgovornost; UI i save čitaju odgovarajući domen. Ista brojčana vrednost ne dokazuje isto pravilo. |
+| Pozivi, render i resursi | Jedan vlasnik životnog ciklusa, registracije, invalidacije, sata, renderera i resursa; bez duplih poziva, nagrada, timeout/RAF petlji ili listenera. Kontroliši nepromenjeno stanje i fokus, prelaze, cleanup, trku i borbu. |
+| CSS/DOM i dokumentacija | Zajednička odgovornost kod postojećeg vlasnika, bez duplih ID, konfliktnih selektora u istom kontekstu ili paralelnog normativnog teksta. Izvedeni indeks nije drugi autoritet. |
+| Pre predaje | Regeneriši indeks, pregledaj sve nove funkcije i call site-ove, exact-body kandidate i nerazrešene relevantne dinamičke veze. Pokreni CI i relevantne pozitivne, negativne i lifecycle testove; sačuvaj neuspehe. |
+
+**Ishod:** potvrđen duplikat iste odgovornosti = FAIL / ZADRŽI ZA QA; ne merge-ovati. Zastareo indeks ili nova/nepregledana grupa identičnih AST tela = automatski FAIL u SC-FUNC CI. Bez automatskog brisanja, bez samoodobravanja izuzetka i bez slabljenja testa. Promena pravila, grupnog izuzetka ili gate-a mora biti obrazložena i pregledana u istom SC-DEC-01 zapisu. Statička analiza ne rešava proizvoljne dinamičke pozive niti dokazuje odsustvo semantički jednakih implementacija sa drugom sintaksom; za njih ostaje obavezna ručna kontrola stvarne odgovornosti.
+
+#### Pregledane grupe identičnih tela (test2)
+
+Kandidat 568c1026c1d3ad322c3e1da8509e285508885b98, [originalni izvršni inventar i CI](https://github.com/tihidon/test2/actions/runs/47584118593/job/145875060841). Pregledano 31 produkcijskih izvora, 220 funkcijskih čvorova, 788 call mesta (382 statički razrešena cilja, 94 callback reference); izolovani LAB 31/217; dve javne stranice bez JS. Od prve inventarizacije uklonjene su dve grupe ponovljenih adaptera, dve preostale imaju različite zatvorene DOM vlasnike. Sledeći markeri su precizni identiteti pregledanih grupa (hash AST tela + lokacije); nisu opšti whitelist imena. Tehničko prihvatanje kandidata ostaje odvojeno.
+
+<!-- SC-FUNC-REVIEW: 1db365c93229d04b65dd -->
+- `1db365c93229d04b65dd`: `showStatus` u arena, breeding, collection, habitat, race i show view-u. Isti primitive textContent, različit statusni DOM čvor i nezavisna povratna informacija svakog ekrana. Namerno eksplicitni upis statusa, ne state-derived guard (live-region povratna informacija). NO-CHANGE; nije drugi izvor poslovnog pravila.
+
+<!-- SC-FUNC-REVIEW: b1a83c7f7b30ee096b95 -->
+- `b1a83c7f7b30ee096b95`: `focusTitle` u arena, habitat i race view-u. Isti native focus poziv, različit lokalni heading i ugovor akcije. NO-CHANGE; ne centralizovati različite fokus efekte samo radi tekstualne metrike.
+
+Sve konkretne ispravke D01–D15, dodatni adapteri i CSS nalaz su u [ARHITEKTURA-TEST2](../../ARHITEKTURA-TEST2.md#faza-3b--semantička-kontrola-duplikata-i-vlasnika-06122026). Ovaj pregled je izvršio ChatGPT kroz sekvencijalne uloge, ne nezavisni D7 evaluator. Novi/izmenjeni izuzetak se ne dodaje samo zato što CI prijavljuje podudaranje.
+
+
 <sub>[↑ Sadržaj](#sadržaj)</sub>
 
 ## 3. Kontradikcije i rizici, ponovo provereni za test1

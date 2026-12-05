@@ -19,6 +19,8 @@ node --experimental-vm-modules --test tests/structure.check.mjs
 node --test
 ```
 
+Za generisani registar funkcija i proveru duplikata koristi [SC-FUNC-01 postupak](docs/alati/README.md#aktuelni-registar-test2); CI proverava da je indeks aktuelan i da nema novih nepregledanih grupa identičnih tela. Obavezan je i pregled odgovornosti, ne samo automatska metrika.
+
 Za Chromium koristi postojeći [CI postupak](.github/workflows/prototype-checks.yml): izolovan Python venv, Playwright 1.62.0 i Chromium, lokalni HTTP server na portu 3000. Pokreni `tests/browser_smoke.py` u tom okruženju. Ne instalirati nove zavisnosti u repo bez odobrenja.
 
 ## Struktura i izvori istine
