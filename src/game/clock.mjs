@@ -1,3 +1,6 @@
+// One calendar-day unit for independent day and week rules.
+export const DAY_MS = 86_400_000;
+
 // Game time advances with tab uptime and resumes from a saved checkpoint.
 // Read the system clock at startup. Rolling it back must never
 // lock a ready egg again or reduce produced sliz.
@@ -20,5 +23,5 @@ export function remainingMs(entry, now) {
 }
 
 export function isDeadlineReady(entry, now) {
-  return Boolean(entry) && remainingMs(entry, now) === 0;
+  return hasValidDeadline(entry) && Number.isFinite(now) && remainingMs(entry, now) === 0;
 }

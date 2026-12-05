@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Faza 3B, semantička kontrola duplikata
+
+- Vlasnik zahteva detaljnu semantičku kontrolu i status PR #4. Baza main ae47a48cb209ee830bfc915c2b627f190ce2e6b2 (PR #6 spojen, post-merge CI 47582631748 PASS). Izvršilac ChatGPT, Coordinator/Engineering/Architecture/QA sekvencijalno; nezavisni D7 nije izvršen. Postojeći ARHITEKTURA-TEST2 dobija D01–D13, vlasnike, NO-CHANGE i granice; nema nove paralelne dokumentacije. PR #4 konfliktan SVG eksperiment, komentar sa statusom, nije spojen ni zatvoren.
+- Kandidati c6ce6ea06b8c51f704103eee80da9f89201596a8 i 19c59cbfaa25bab0b983f3918a57ccc655da1c04, nastavak na istoj grani: objedinjene domenske provere, rokovi, eligibility, rang, proizvodnja, transakcioni put, timeout guard, incremental kolekcija/select, navigation button, CSS tokeni i statusi. Očuvani domain rezultati, save schema 13 i pravila, bez novih biblioteka i test1 koda. Dopunjeni postojeći structure/browser testovi i jedan cross-system test. Originalni CI i ograničenja u razvojnom PR-u; nema merge/deploy ili tvrdnje o formalnom dokazivanju svih klonova.
+
 ## 06.12.2026 — Potvrđen F3-01, selektivni prikaz i ugovor kodiranja
 
 - Vlasnik zahteva korekciju postojeće igre i detaljnu dokumentaciju bez duplikata. PR #6 baza `b1b3a1d027a413c7f1da9a24bd85aa87e24bc441`; baseline test-only CI 47581412580/job 145866469669 FAIL iz oba očekivana razloga, original sačuvan; reload kontrola prolazi. U postojećem app renderGame(previous) bira stvarne potrošače, koristi domenski novčanik i ne zadržava paralelno stanje; postojeći FULL pozivi, izložba, tokeni i Arena prešli na selektivni put, trka zadržava scheduleRace. Test F3-01 nije menjan; proširen postojeći observer za nepogođene prikaze pri collectSliz.

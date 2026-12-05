@@ -210,8 +210,7 @@ function hatchEgg() {
   renderGame(previous);
   breeding.showStatus('');
   timeBreaker.showUseStatus('');
-  openScreen('collection-screen');
-  collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
+  openHatchedCollection();
 }
 
 // Place Parko in the habitat and start updating production.
@@ -256,11 +255,16 @@ function applySpaceAction(action, showStatus, message, focus) {
   return true;
 }
 
+// Navigate and announce the newly appended snail through one confirmation path.
+function openHatchedCollection() {
+  openScreen('collection-screen');
+  collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
+}
+
 // Confirm the cosmic hatch through the same collection view as regular eggs.
 function hatchInCrater() {
   if (!applySpaceAction(hatchCosmicEgg, space.showCraterStatus, '')) return;
-  openScreen('collection-screen');
-  collection.showStatus(`${game.collection.at(-1)} was added to your collection!`);
+  openHatchedCollection();
 }
 
 // Each timed view owns one replaceable timeout and rejects a stale callback.

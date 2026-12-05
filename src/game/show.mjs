@@ -1,3 +1,4 @@
+import { DAY_MS } from './clock.mjs';
 import { cosmicEgg } from './crater.mjs';
 import { hybridOffspring, isCollectionEntrant, recipe, shopEggs } from './game.mjs';
 import { gainXp } from './progression.mjs';
@@ -5,7 +6,6 @@ import { changeBalances } from './wallet.mjs';
 
 // Local exhibition rules from test1. The prototype uses the unlock-level bracket.
 const localLevel = 22;
-const dayMs = 86_400_000;
 const dailyLimit = 3;
 const opponentCount = 3;
 const rewards = [
@@ -43,7 +43,7 @@ export function enterShow(game, entrant, now, random = Math.random) {
     throw new Error('Choose a snail from your collection.');
   }
 
-  const day = Math.floor(now / dayMs);
+  const day = Math.floor(now / DAY_MS);
   const count = game.showDaily?.day === day ? game.showDaily.count : 0;
   if (count >= dailyLimit) throw new Error('The local exhibition limit has been reached.');
 

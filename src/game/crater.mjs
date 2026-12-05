@@ -1,6 +1,7 @@
 import { isDeadlineReady } from './clock.mjs';
 import { eggCategories } from './egg-catalog.mjs';
-import { gainXp, hatchXp } from './progression.mjs';
+import { recordHatch } from './game.mjs';
+import { hatchXp } from './progression.mjs';
 import { changeBalances, currencyBalance } from './wallet.mjs';
 
 // Cosmic Fall uses the catalog entry but keeps its separate fragment transaction.
@@ -24,5 +25,5 @@ export function placeCosmicEgg(game, now) {
 export function hatchCosmicEgg(game, now) {
   if (!isDeadlineReady(game.craterEgg, now)) throw new Error('The cosmic egg is not ready.');
   const award = hatchXp(cosmicEgg.tier, game.level ?? 1);
-  return gainXp({ ...game, craterEgg: null, collection: [...game.collection, cosmicEgg.offspring] }, award);
+  return recordHatch({ ...game, craterEgg: null }, cosmicEgg.offspring, award);
 }

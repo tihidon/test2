@@ -47,12 +47,12 @@ export function createHabitatView({ onPlace, onCollect, onBuild, onUpgrade, onPl
     const { habitat } = game;
     const level = habitat?.firstLevel ?? 1;
     const occupied = habitat ? 1 + (habitat.firstResidents?.length ?? 0) : 0;
-    const { level: requiredLevel, price, bonusPercent } = firstHabitatUpgrade;
-    upgrade.hidden = !habitat || level === 2;
+    const { level: requiredLevel, habitatLevel, price, bonusPercent } = firstHabitatUpgrade;
+    upgrade.hidden = !habitat || level === habitatLevel;
     upgrade.disabled = Boolean(upgradeHabitatBlock(game));
     placeFirstButton.hidden = nextHabitatResident(game, 1) === -1;
     const occupancy = `Habitat Level ${level} · ${occupied} / ${firstHabitatCapacity(habitat)} slots occupied.`;
-    const details = level === 2 ? ` Production +${bonusPercent}%.`
+    const details = level === habitatLevel ? ` Production +${bonusPercent}%.`
       : ` Upgrade at player Level ${requiredLevel} for ${numbers.format(price)} sliz.`;
     upgradeDetails.textContent = occupancy + details;
   }

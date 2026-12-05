@@ -1,18 +1,23 @@
-import { hasValidDeadline, isDeadlineReady } from './clock.mjs';
+import { DAY_MS, hasValidDeadline, isDeadlineReady } from './clock.mjs';
 import { isCollectionEntrant } from './game.mjs';
 import { changeBalances } from './wallet.mjs';
 
 // Solar Core duration and fragment payout from test1.
-export const solarCore = Object.freeze({ durationMs: 86_400_000, fragments: 3, weeklyClaims: 2 });
-const weekMs = 7 * solarCore.durationMs;
+export const solarCore = Object.freeze({ durationMs: DAY_MS, fragments: 3, weeklyClaims: 2 });
+// Calendar weeks must not change when expedition duration is rebalanced.
+const weekMs = 7 * DAY_MS;
+
+function weekIndex(now) {
+  return Math.floor(now / weekMs);
+}
 
 // Use the same week boundary for the limit and the idle UI refresh.
 export function nextFragmentWeekAt(now) {
-  return (Math.floor(now / weekMs) + 1) * weekMs;
+  return (weekIndex(now) + 1) * weekMs;
 }
 
 export function weeklyFragmentClaims(game, now) {
-  const week = Math.floor(now / weekMs);
+  const week = weekIndex(now);
   return game.spaceportClaims?.week === week ? game.spaceportClaims.count : 0;
 }
 
@@ -39,7 +44,7 @@ export function claimExpedition(game, now) {
   return {
     ...changeBalances(game, { cosmicFragments: solarCore.fragments }),
     expedition: null,
-    spaceportClaims: { week: Math.floor(now / weekMs), count: claims + 1 },
+    spaceportClaims: { week: weekIndex(now), count: claims + 1 },
   };
 }
 

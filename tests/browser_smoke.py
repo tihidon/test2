@@ -675,6 +675,7 @@ def check_view_lifecycle(browser, origin):
     page.get_by_role("button", name="Hatch egg").click()
     expect(page.locator("#collection").get_by_text("Twig-Tail", exact=True)).to_have_count(1)
     assert page.evaluate("viewProbe[0].records.length + viewProbe[0].observer.takeRecords().length > 0")
+    assert page.evaluate("viewProbe[0].node.firstElementChild === viewProbe[0].first")
     page.reload()
     expect(page.locator("#balance")).to_have_text(f"{collected_balance - 100} sliz")
     habitat.click()
@@ -721,8 +722,22 @@ def check_timed_view_lifecycle(browser, origin):
     expect(page.get_by_role("button", name="Start training")).to_be_enabled()
     breeding.tap()
     expect(page.locator("#incubator")).to_have_text("The egg is ready to hatch.")
+    page.evaluate("""() => {
+      window.appendProbe = {
+        first: document.querySelector('#collection li'),
+        raceOption: document.querySelector('#race-entrant option[value="2"]'),
+        parentOption: document.querySelector('[name="first"] option[value="0"]'),
+      };
+    }""")
     page.get_by_role("button", name="Hatch egg", exact=True).tap()
     expect(page.locator("#collection").get_by_text("Parko", exact=True)).to_have_count(2)
+    assert page.evaluate("""() =>
+      appendProbe.first === document.querySelector('#collection li')
+      && appendProbe.raceOption === document.querySelector('#race-entrant option[value="2"]')
+      && appendProbe.parentOption === document.querySelector('[name="first"] option[value="0"]')""")
+    expect(page.locator('#race-entrant option[value="3"]')).to_have_text("Parko #2")
+    assert page.locator("#race-entrant").input_value() == "2"
+    assert page.locator('[name="first"]').input_value() == "0"
     expect(page.locator("#balance")).to_have_text("250 sliz")
 
     crater.tap()
@@ -797,6 +812,50 @@ def check_show_level_dependencies(browser, origin):
     assert not failures, failures
 
 
+
+# Rejected purchase feedback survives an unrelated balance change and clears when resolved.
+def check_shop_feedback_lifecycle(browser, origin):
+    page = browser.new_page(viewport={"width": 1200, "height": 700})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    install_test_clock(page)
+    assert page.goto(origin).ok
+    page.evaluate("""sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+      schema: 13, game: {level: 1, xp: 40, sliz: 1000, timeTokens: {whole: 1, half: 0},
+        collection: ['Plamenko', 'Kapljica', 'Parko'],
+        egg: {source: 'shop', offerId: 'basic', readyAt: Date.now() + 30000},
+        habitat: {lastAt: Date.now(), reserveUnits: 0}}
+    }))""")
+    page.reload()
+    menu = page.get_by_role("navigation", name="Main menu")
+    menu.get_by_role("button", name="Shop").click()
+    button = page.get_by_role("button", name="Buy Basic Egg")
+    expect(button).to_be_disabled()
+    # A synthetic stale intent exercises the domain even though the native control is disabled.
+    before = page.evaluate("sessionStorage.getItem('snail-city:test2:prototype')")
+    button.dispatch_event("click")
+    expect(page.locator("#shop-status")).to_have_text("The incubator is occupied.")
+    assert page.evaluate("sessionStorage.getItem('snail-city:test2:prototype')") == before
+    menu.get_by_role("button", name="Habitat").click()
+    page.clock.fast_forward(2100)
+    page.get_by_role("button", name="Collect sliz").click()
+    assert int(page.locator("#balance").inner_text().split()[0]) >= 1030
+    menu.get_by_role("button", name="Shop").click()
+    expect(page.locator("#shop-status")).to_have_text("The incubator is occupied.")
+    expect(button).to_be_disabled()
+    # Shared CSS tokens must retain the original computed colors.
+    assert page.locator("#shop-screen").evaluate("(node) => getComputedStyle(node).backgroundColor") == "rgb(32, 55, 43)"
+    assert page.locator("#shop-screen").evaluate("(node) => getComputedStyle(node).borderTopColor") == "rgb(114, 144, 121)"
+    menu.get_by_role("button", name="Breeding").click()
+    page.clock.fast_forward(30100)
+    page.get_by_role("button", name="Hatch egg", exact=True).click()
+    menu.get_by_role("button", name="Shop").click()
+    expect(page.locator("#shop-status")).to_have_text("")
+    expect(button).to_be_enabled()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -824,3 +883,5 @@ if __name__ == "__main__":
         print("Timed view visibility and catch-up regression passed.")
         check_show_level_dependencies(browser, origin)
         print("Show level-up cross-screen dependency regression passed.")
+        check_shop_feedback_lifecycle(browser, origin)
+        print("Shop feedback, rejected intent and shared CSS color regression passed.")

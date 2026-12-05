@@ -58,3 +58,19 @@ test('module boundaries are acyclic and point to existing files', () => {
   }
   for (const file of dependencies.keys()) visit(file);
 });
+
+// Detect known competing owners without treating textual similarity as semantic proof.
+test('clock and visual scheduling keep one owner for the audited operations', () => {
+  const rules = [
+    { pattern: /\bDate\.now\s*\(/g, owner: 'src/game/clock.mjs', count: 1 },
+    { pattern: /\bperformance\.now\s*\(/g, owner: 'src/game/clock.mjs', count: 2 },
+    { pattern: /\bsetTimeout\s*\(/g, owner: 'src/app.mjs', count: 1 },
+    { pattern: /\bsetInterval\s*\(/g, owner: 'src/app.mjs', count: 1 },
+    { pattern: /\breadyAt\s*-\s*now\b/g, owner: 'src/game/clock.mjs', count: 1 },
+  ];
+  const modules = [...sources].filter(([file]) => file.startsWith('src/') && file.endsWith('.mjs'));
+  for (const { pattern, owner, count } of rules) {
+    const sites = modules.flatMap(([file, source]) => Array.from(source.matchAll(pattern), () => file));
+    assert.deepEqual(sites, Array(count).fill(owner), String(pattern));
+  }
+});

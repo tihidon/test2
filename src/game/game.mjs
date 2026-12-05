@@ -1,5 +1,5 @@
 import { isDeadlineReady } from './clock.mjs';
-import { shopEggs } from './egg-catalog.mjs';
+import { eggCategories, shopEggs } from './egg-catalog.mjs';
 import { gainXp, hatchXp } from './progression.mjs';
 import { startingTimeTokens } from './timebreaker.mjs';
 import { changeBalances } from './wallet.mjs';
@@ -8,7 +8,7 @@ import { changeBalances } from './wallet.mjs';
 export const recipe = Object.freeze({
   parents: Object.freeze(['Plamenko', 'Kapljica']),
   offspring: 'Parko',
-  price: Math.round(500 * 1.5),
+  price: Math.round(eggCategories.standard.price * 1.5),
   incubationMs: 5000,
 });
 
@@ -37,7 +37,7 @@ export function isCollectionEntrant(index, collection) {
   return Number.isInteger(index) && index >= 0 && index < collection.length;
 }
 
-// Reuse existing presentation nodes only if their collection prefix is unchanged.
+// An append-only extension preserves every existing collection index.
 export function isCollectionExtension(previous, next) {
   return Boolean(previous && previous.length <= next.length
     && previous.every((name, index) => name === next[index]));
@@ -94,6 +94,11 @@ export function eggIncubationMs(egg) {
   return recipe.incubationMs;
 }
 
+// Record an offspring and its award together, regardless of its incubation slot.
+export function recordHatch(state, offspring, award) {
+  return gainXp({ ...state, collection: [...state.collection, offspring] }, award);
+}
+
 // Replace the ready egg with a new snail in the collection.
 export function hatch(state, now) {
   if (!isDeadlineReady(state.egg, now)) {
@@ -105,5 +110,5 @@ export function hatch(state, now) {
   const offspring = offer ? offer.offspring : state.egg.offspring ?? recipe.offspring;
   const tier = offer ? offer.tier : 1;
   const award = hatchXp(tier, state.level ?? 1, state.egg.source === 'hybrid');
-  return gainXp({ ...state, egg: null, collection: [...state.collection, offspring] }, award);
+  return recordHatch({ ...state, egg: null }, offspring, award);
 }
