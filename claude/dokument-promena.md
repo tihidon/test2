@@ -1,5 +1,37 @@
 # Dokument promena — Snail City test2
 
+## 05.12.2026 — Evolutivna anatomija i lokalni video pregled
+
+- Vlasnik zahteva pripremu dizajna za buduće ruke od prve kreacije, uz sliku astronauta u referencama; jedan par očnih pipaka bez donjeg para. SC-A10.1 dopunjen; LAB README upućuje na isti izvor. Slika vlasnika kao dokumentacioni WebP 800×731, blob `f347991dc436194d8e466283ed654696618b8de1`; nije produkcijski asset. Uslovi i vreme evolucije otvoreni, bez novih pravila igre.
+- Dostavljeni MP4 57,728 s: OpenCV, 20 pregledanih kadrova na 3 s, opažanja i granice u standardu; ne tvrditi da su svi frejmovi ili sva tri ranija YouTube izvora pregledani. Video nije uvezen u repo. Bez izmene izvršnog LAB-a, ekonomije ili produkcije. D7 NOT RUN. Izvršilac ChatGPT. [PR #3](https://github.com/tihidon/test2/pull/3).
+
+## 05.12.2026 — Referentna priprema pre kreacije puževa
+
+- Dopuna vlasnika: steći celovitu sliku o puževima pre izrade; reference nisu obavezni elementi dizajna. SC-A10.1 proširen postupkom istraživanja i tri dostavljena video-linka. Otvaranje sva tri YouTube URL-a i pretraga po ID-u nisu vratili sadržaj; neposredni pregled BLOCKED. Dodatni stručni izvor McKee i dr. (2013) potvrđuje varijacije načina puzanja prema podlozi kod Cornu aspersum. Bez izmene LAB koda, kataloga ili ekonomije. Izvršilac ChatGPT; D7 NOT RUN. PR #3.
+
+## 05.12.2026 — Prirodno kretanje, dodir i raznolikost vrsta
+
+- Zahtev vlasnika: bez puzanja unazad, skupljanje na dodir, referentni video u dokumentu; obuhvatiti velike, lepe i otrovne puževe.
+- SC-A10.1 dopunjen video/naučnim/muzejskim referencama i kriterijumima, LAB README upućuje na isti izvor. Izvršilac ChatGPT. Pregledani dostupni opisi videa i stručni izvori; direktan pregled frejmova nije izvršen. Statički utvrđeni crawl sinus i stage click → greet u blobu `6db85af6cb37a69333b2d7b7e50ddfcc914cbab2`. Bez izmene HTML-a ili produkcijskog koda, bez novih vrsta i pravila. Korekcija animacija i QA ostaju otvoreni. D7 NOT RUN. [PR #3](https://github.com/tihidon/test2/pull/3), [Issue #1](https://github.com/tihidon/test2/issues/1).
+
+## 05.12.2026 — LAB 0.2 / rast i uzgoj
+
+- Zahtev vlasnika: ažurirati standard i LAB; klasa vidljiva od mladunčeta, specijalizacija tek od mladog puža; igrač bira roditelje, bez udvaranja; ideje postepeno. Vlasnik odobrio merge u ovom opsegu, odvojeno od QA gate-ova.
+- Baza kandidata PR #3: `49735a0a839f320f3f2ca89b033ee99feefb5502`; main `3ec3c53560499a0b832be0a5de095ec601f640d2`. Izvršilac: ChatGPT (dizajn, implementacija, lokalni QA i GitHub); nezavisna delegacija/D7 nisu izvršeni.
+- SC-A10.1 dopunjen, indeks i LAB README usklađeni; postojeći `lab/character-beauty/index.html` proširen na 0.2. Devet razvojnih prikaza, oznake klase, postepena vizuelna specijalizacija, rast, uporedni prikaz, ručni izbor roditelja i probni tok jajeta/izleganja. Recept iz test2: Plamenko + Kapljica → Parko. Za druge vrste preview egg nije recept. Bez izmene src/, glavnog index.html, save-a, ekonomije, verzije igre, CI ili deploy konfiguracije.
+- Dokaz: HTML blob `6db85af6cb37a69333b2d7b7e50ddfcc914cbab2`, SHA-256 `ed3db7ddfa416d30ec163c7102365cc670d4663618a03a36691a26b0cc9152c7`; Chromium 144.0.7559.96, Playwright set_content. Lokalni test: svih devet razvojnih stanja, class marks i gate specijalne akcije, tri uporedne slike po vrsti, egg/hatch/grow, negativne kontrole praznih/istih roditelja i prevremenih radnji, skip/reduced motion, orijentacije, bez pageerror. Stvarni frejmovi/GIF predati vlasniku. Normalna navigacija, fizički uređaj, produkcijska igra, merenje, blind test klase, D7 nisu potvrđeni. Raniji dokaz 0.1 ostaje istorija; bez tvrdnje o release-u.
+- Veza: [Issue #1](https://github.com/tihidon/test2/issues/1), [PR #3](https://github.com/tihidon/test2/pull/3). QA i merge status proveravaju se na tačnom kandidatu.
+
+
+## 05.12.2026 — Character & Beauty LAB 0.1 / standard kreacije puževa
+
+- Zahtev vlasnika: dopuniti standard kreacije; dizajner učestvuje u praktičnom LAB-u; razvijati postepeno, bez kazni za zanemarivanje i bez masovne implementacije ideja.
+- Baza: `3ec3c53560499a0b832be0a5de095ec601f640d2`. Jedan izvršilac (ChatGPT, uloge dizajna, koordinacije, implementacije i lokalnog QA); nezavisni agenti i D7 nisu izvršeni.
+- Promene: SC-A10.1 kao kandidat u postojećem standardu, indeks, izolovani `lab/character-beauty/index.html` i uputstvo. Nema izmene `src/`, glavnog `index.html`, ekonomije, formata sejva, verzije igre, CI ili deploy konfiguracije.
+- Dokaz: lokalno izvršenje istog HTML-a (Git blob `f1b4ae1267c383c9e817b8ef810717680fcbd18d`, SHA-256 `4783a8831dcec9ec60a03f4b924455e5fb228f0cc1ba68662f05a9103623eb74`) u Chromiumu 144.0.7559.96, preko Playwright set_content. Direktna navigacija file/localhost blokirana okruženjem. Potvrđen izbor tri lika, 24 stanja dugmadi, pozdrav na dodir, statična poza, završno stanje izleganja u smanjenom kretanju, zoom, kontrola brzine i CSS širina na 390×844 i 844×390, bez pageerror u izvršenom scenariju. Snimci 1280×820, emulirane orijentacije i tri GIF-a po 22 stvarna frejma sačuvani u predaji vlasniku. Nema merenja performansi, fizičkog telefona, punog gameplay QA ili potvrde normalne navigacije. Finalni dizajn i potpuno razlikovana izleganja ostaju otvoreni.
+- Veza: [Issue #1](https://github.com/tihidon/test2/issues/1). Kandidat za pregled; bez merge/release/deploy odobrenja.
+
+
 ## 05.12.2026 — kandidat za usklađivanje dokumentacije test2
 
 - Zahtev vlasnika: kompletna dokumentacija usklađena sa stvarnom arhitekturom, formatom i pravilima nove igre.
