@@ -619,7 +619,11 @@ def check_view_lifecycle(browser, origin):
       };
       window.clearInterval = id => { active.delete(id); return clear(id); };
       window.reservoirProbe = {active};
-      const targets = ['#collection', '#shop-offers', '#shop-availability'];
+      const targets = [
+        '#collection', '#shop-offers', '#shop-availability',
+        '#race-progress', '#arena-result', '#crater-progress', '#expedition-progress',
+        '#show-preview', '#time-token-inventory', '#incubator-token-inventory',
+      ];
       window.viewProbe = targets.map(selector => {
         const node = document.querySelector(selector);
         const records = [];
@@ -754,6 +758,45 @@ def check_timed_view_lifecycle(browser, origin):
     page.close()
 
 
+
+# A show level-up must unlock the other screens without a reload or unrelated action.
+def check_show_level_dependencies(browser, origin):
+    failures = []
+    for level, xp, balance, screen, control in (
+        (7, 183, 15000, "Shop", "#shop-offers button[aria-describedby='shop-spotted-reason']"),
+        (1, 51, 3000, "Habitat", "#upgrade-habitat"),
+    ):
+        page = browser.new_page(viewport={"width": 1200, "height": 700})
+        install_test_clock(page)
+        assert page.goto(origin).ok
+        page.evaluate("""fixture => sessionStorage.setItem('snail-city:test2:prototype', JSON.stringify({
+          schema: 13, game: {level: fixture.level, xp: fixture.xp, sliz: fixture.balance,
+            collection: ['Plamenko', 'Kapljica', 'Parko'], egg: null,
+            timeTokens: {whole: 1, half: 0}, habitat: {lastAt: Date.now(), reserveUnits: 0}}
+        }))""", {"level": level, "xp": xp, "balance": balance})
+        page.reload()
+        menu = page.get_by_role("navigation", name="Main menu")
+        menu.get_by_role("button", name=screen).click()
+        target = page.locator(control)
+        expect(target).to_be_visible()
+        expect(target).to_be_disabled()
+        menu.get_by_role("button", name="Snail Show").click()
+        page.get_by_label("Show snail").select_option(label="Parko")
+        page.get_by_role("button", name="Enter exhibition").click()
+        expect(page.locator("#show-rewards")).to_have_text("Reward: 0 diamonds · 0 stardust · 3 XP")
+        expect(page.locator("#level-progress")).to_contain_text(f"Level {level + 1} · 2 /" if level == 1 else "Level 8 · 2 /")
+        expect(page.locator("#balance")).to_have_text(f"{balance} sliz")
+        menu.get_by_role("button", name=screen).click()
+        if not target.is_enabled():
+            failures.append(f"{screen}: still disabled after reaching Level {level + 1}")
+        # Reload is the positive control: same persisted state must permit the action.
+        page.reload()
+        menu.get_by_role("button", name=screen).click()
+        expect(target).to_be_enabled()
+        page.close()
+    assert not failures, failures
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
@@ -776,6 +819,8 @@ if __name__ == "__main__":
         check_spotted_egg(browser, origin)
         print("Spotted Egg unlock, incubation and reload regression passed.")
         check_view_lifecycle(browser, origin)
-        print("Controlled view updates and reservoir lifecycle regression passed.")
+        print("Controlled view updates, unrelated view isolation and reservoir lifecycle regression passed.")
         check_timed_view_lifecycle(browser, origin)
         print("Timed view visibility and catch-up regression passed.")
+        check_show_level_dependencies(browser, origin)
+        print("Show level-up cross-screen dependency regression passed.")

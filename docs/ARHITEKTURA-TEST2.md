@@ -42,7 +42,12 @@ može naći čitanjem fajla. Zadrži postojeće uvlačenje i sintaksu jezika.
 
 Jedan komentar po smislenoj celini je dovoljan. Dopuni ga kad se namena
 promeni. Ako izmena uvodi novu celinu, proveri da komentar opisuje stvarno
-ponašanje i da je odmah iznad odgovarajućeg koda.
+ponašanje i da je odmah iznad odgovarajućeg koda. Objasni zašto postoji
+granica ili zaštita, ne prepisuj naziv funkcije ili svaku naredbu. Kod
+nosi kratko objašnjenje; ugovor sa pozivaocima, dokazima i zavisnostima
+ide u [operativni ugovor](#operativni-ugovor-funkcija-i-prikaza).
+Istorija i broj verzije izmene su u Git-u i dnevniku promena, ne u
+zakomentarisanim starim implementacijama.
 
 Ostrvo je početni ekran. Lokacije i povratak su u `index.html`, njihov izgled
 je u `src/ui/island.css`, a prelazi koriste postojeći UI modul za navigaciju.
@@ -438,3 +443,97 @@ Vlasnik 05.12.2026. odobrava početak izmena u test2, bez kopiranja koda iz test
 ### Druga izvršna faza — kandidat (06.12.2026)
 
 Postojeći app tajmeri trke, inkubatora i svemirskog prikaza koriste isti lifecycle kao rezervoar. Navigacija i povratak stranice sinhronizuju vidljive prikaze pre fokusa; skriveni paneli i pagehide zaustavljaju periodična osvežavanja. Svemirski modul razdvaja renderCrater/renderExpedition, zajednički render ostaje za akcije i početno stanje. Rokovi i save ostaju u postojećem domenu; callback proverava identitet svog zakazivanja i inkubator i identitet jajeta. Sedmični rollover ostaje aktivan na vidljivom Spaceport ekranu, a pri otvaranju iz pozadine računa se iz sata. renderGame() nije specijalizovan u ovoj fazi, pa i dalje osvežava više prikaza pri stvarnim akcijama. QA scenario proverava skriveno odbrojavanje, trku, ekspediciju, krater i povratak, izleganje, preuzimanje fragmenata i reload. Fizički uređaji i merenje vremena kadra nisu deo ovog testa. Ne menja domen, mehanike, borbu ili grafički backend.
+
+### Faza 3 — mapa zavisnosti prikaza (06.12.2026, pregledana baza `655357077fbd0b998b8675288614b97e21d28bc9`)
+
+Ovo je mapa postojećih poziva i potrebnih izlaza za postepenu specijalizaciju `renderGame()`, ne novi paralelni registar ili izvršni router. Posmatrani vlasnici: `src/app.mjs` (koordinacija), `src/game/*` (pravila, transakcije i vreme), `src/ui/*` (DOM), `src/storage/save.mjs` (sejv, schema 13). PR #5 je spojen u ovu bazu; tree identičan kandidatu dbdb39b42c8dc724d3894f01c511b980e1d7760a; post-merge CI [47580909759](https://github.com/tihidon/test2/actions/runs/47580909759/job/145864898698) uspešan, originalni log pregledan. D7/produkcijski deploy i fizički uređaji nisu potvrđeni.
+
+#### Potrošači stanja (izvor -> prikaz)
+
+| Podatak | Postojeći potrošači | Okidač |
+|---|---|---|
+| sliz | wallet, breeding (cena), shop (uslovi), habitat (gradnja/nadogradnja) | promena salda |
+| level | progression, shop (unlock), habitat (gradnja/nadogradnja) | promena nivoa |
+| xp | progression | promena XP |
+| collection | collection, progression (broj vrsta), breeding (roditelji), habitat (Parko/slot), race, arena, space expedition, show | dodavanje puža; sačuvati identitet i numerisanje duplikata |
+| egg | breeding (slot, hatch, dugme), shop (zauzet slot) | promena jajeta/roka; periodično samo breeding |
+| habitat | habitat (stanari, stopa, rezervoar, uslovi), shop (otključavanje posle prvog Parka) | promena staništa; vreme samo vidljivi rezervoar |
+| timeTokens | wallet, timeBreaker (radionica i inkubator) | razmena/potrošnja |
+| diamonds/dust/cosmicStones | wallet | promena valute |
+| cosmicFragments | wallet, space crater | promena fragmenta |
+| craterEgg | space crater | promena zasebnog slota/roka; vreme samo vidljivi krater |
+| expedition, spaceportClaims | space expedition | pokretanje, claim, vidljivo odbrojavanje ili sedmični rollover |
+| race | race | početak, vidljivo vreme, povratak |
+| duel | arena | prihvaćen početak/potez, kolekcija |
+| showEntrant/showResult | show | prihvaćen ulaz i promena kolekcije |
+| showDaily | enterShow u domenu (validacija dnevnog limita), nema posebnog prikaza limita | prihvaćen ulaz/novi dan |
+| clockAt / gameNow() | storage checkpoint / habitat, breeding, race, crater, expedition | postojeći zajednički sat, nezavisno od rendera |
+
+#### Akcije (stvarni pozivi i minimalni potrebni potrošači)
+
+Skraćenice: W=wallet, P=progression, C=collection, B=breeding, H=habitat, S=shop, R=race, A=arena, T=timeBreaker, K=crater, E=expedition, X=show. FULL = renderGame() sa svim prikazima. Naveden skup je po mogućim promenama; ne zahteva ponovno iscrtavanje ako prikazana vrednost nije promenjena. Posebne statusne poruke, fokus, navigacija i zakazivanje su dodatni izlazi, ne poslovna pravila.
+
+| Handler / domen | Moguće promene | Sadašnji poziv | Potrebni prikazi / ostalo |
+|---|---|---|---|
+| boot/load | kompletno stanje | FULL + syncVisibleUpdates | svi inicijalno; postojeći save fallback |
+| startBreeding / breed | sliz, egg | FULL, scheduleIncubator | W B H S; status, fokus inkubatora |
+| purchaseEgg / buyEgg | sliz, egg | FULL, scheduleIncubator | W B H S; otvori breeding, fokus |
+| splitToken / splitTimeToken | timeTokens | W T | W T; poruka radionice |
+| applyToken / useTimeToken | timeTokens, egg.readyAt | W T, scheduleIncubator | W T B (rok; slot ostaje zauzet); zadržati fokus hatch ako je spremno |
+| hatchEgg / hatch | egg, collection, level, xp | FULL, scheduleIncubator | B S C P H R A E X; otvori collection i potvrdi novog puža |
+| placeResident / placeParko | habitat | FULL, syncReservoirUpdates | H S; poruka, fokus |
+| applyHabitatAction / buildSecondHabitat, upgradeFirstHabitat | sliz, habitat | FULL | W B H S; poruka, fokus |
+| applyHabitatAction / placeHabitatResident | habitat | FULL | H (S uslov prvog staništa ostaje isti); poruka, fokus |
+| collectProduction / collectSliz | sliz, habitat | FULL | W B H S; iznos prikupljanja |
+| applySpaceAction / placeCosmicEgg | cosmicFragments, craterEgg | FULL, scheduleSpace | W K; poruka/fokus kratera |
+| hatchInCrater / hatchCosmicEgg | craterEgg, collection, level, xp | FULL, scheduleSpace | K C P B H S R A E X; otvori collection i potvrdi novog puža |
+| applySpaceAction / launchExpedition | expedition | FULL, scheduleSpace | E; poruka/fokus |
+| applySpaceAction / claimExpedition | cosmicFragments, expedition, spaceportClaims | FULL, scheduleSpace | W K E; poruka/fokus, nagrada jednom |
+| enterExhibition / enterShow | diamonds/dust, level/xp, showEntrant/showDaily/showResult | W P X | W P X + H S kada nivo poraste (nedostajuća veza) |
+| startArena / startDuel | duel | A | A; fokus i poruka |
+| playArenaTurn / playDuelTurn | duel | A | A; ishod/fokus i poruka, bez nagrade u ovom treningu |
+| startRace / startTraining | race | scheduleRace | R; fokus i poruka, bez nagrade u ovom treningu |
+| odbijena akcija | nema prihvaćene promene | specifičan showStatus | samo relevantna poruka, bez novog sejva ili nagrade |
+| otvaranje/povratak/visibility/pagehide | nema poslovne promene | syncVisibleUpdates + checkpoint pri pagehide | vidljivi vremenski prikaz; pri budućem odlaganju ostalih prikaza sinhronizacija pre fokusa |
+| periodični tick | nema poslovne promene | 4 postojeća handle-a | samo aktivni H/B/R/K ili E; ne pozivati FULL |
+
+#### Defanzivni nalaz i ugovor testa
+
+F3-01: `enterExhibition` u app.mjs poziva samo W/P/X, dok `enterShow` u game/show.mjs poziva `gainXp`. `eggPurchaseBlock` u game/game.mjs čita level; `renderConstruction/renderUpgrade` u ui/habitat.mjs takođe čitaju level. Navigacija sinhronizuje vremenske prikaze, ne shop i kompletni habitat. Statički dokaz nedostajuće veze; moguća posledica: dugme ostaje zaključano do druge FULL akcije ili reload-a, iako domen već dozvoljava kupovinu/nadogradnju. QA ugovor zamrznut pre izvršenja: sintetički schema13 profil sa Parkom u staništu, dovoljan sliz, Level 7 XP 183 (prag 184), odnosno Level 1 XP 51 (prag 52), izložba Parka daje 3 XP (score maksimalno 11, protivnici znatno iznad), prelaz na Level 8/2; bez reload-a, Spotted Egg odnosno Upgrade Habitat 1 mora postati operabilan; pre izložbe mora biti zaključan; nivo i saldo potvrditi. Postojeći smoke proverava nagradu i reload, ali ne ovu vezu. Test se prvo dodaje bez promene produkcijskog koda da se proveri očekivani pad. Kandidat se ne prihvata dok ne prođe isti test i relevantne regresije.
+
+#### Odluka o arhitekturi (predlog)
+
+Zadržati provereni domen/sat/save i vlasnike prikaza, ne nužno sadašnju koordinaciju ili HTML vizuale. Cilj je novi modularni ugovor prikaza, ne potpuno prepisivanje igre niti kopiranje test1. Pre specijalizacije FULL-a popraviti i dokazati F3-01, zatim u postojećem app vlasniku izvesti kontrolu promena stanja (poređenje prethodnog/novog ugovorenog polja ili jednostavni eksplicitni pozivi prema mapi), uz jednu putanju prihvaćene transakcije, očuvan redosled statusa/fokusa, i inicijalni FULL. Izabrati najmanju održivu varijantu nakon uporedivih testova; ne uvoditi event bus, novi scheduler, kopiju stanja ili novi framework unapred. Reference poređenja kolekcije važe samo uz sadašnji append-only/immutable ugovor; budući trajni ID, rast i oprema zahtevaju zaseban domenski plan. Složeni grafički resursi i 2.5D/3D backend razvijaju se nezavisno iza ugovora prikaza, uz budžet resursa i izvršne dokaze. Statusi prodavnice i parcijalno ažuriranje stvarno promenjene kolekcije ostaju otvorene UX stavke. Nema verovatnoće bez podataka; rizik je konkretno izostavljanje potrošača, stale prikaz, dupli efekat, gubitak fokusa ili roka. QA upoređuje isto početno stanje, akcije, sejv i vidljive izlaze; uključiti negativne i granične slučajeve, duplikate, prelaze ekrana, borbu i trku. D7 i D8 odvojeni od CI; nema automatskog merge-a.
+
+#### Izvršni kandidat faze 3A — selektivno osvežavanje
+
+F3-01 je potvrđen na neizmenjenom runtime-u: [originalni FAIL, run 47581412580 / job 145866469669](https://github.com/tihidon/test2/actions/runs/47581412580/job/145866469669), test-only kandidat `b1b3a1d027a413c7f1da9a24bd85aa87e24bc441` na main 655357077fbd0b998b8675288614b97e21d28bc9. Oba očekivana slučaja padaju (Shop Level 8 i Habitat Level 2 ostaju disabled); reload pozitivna kontrola prolazi. Prethodne regresije prolaze. Test F3-01 ostaje neizmenjen.
+
+Korekcija je u postojećem `app.mjs`, ne u posebnoj funkciji za izložbu. `renderGame(previous)` sada bira potrošače prema stvarno promenjenim poljima. Bez argumenta je početni kompletan prikaz. `previous` je kratkotrajna referenca pre prihvaćene akcije, ne druga kopija ili trajni autoritet igre. Polja valute se porede preko postojećih `currencies/currencyBalance`, ne preko nove liste valuta. Za kupovinu se porede i stvarne zavisnosti: prisustvo jajeta/staništa, sliz, level; promena samog roka jajeta ne zahteva novu proveru prodavnice. Kolekcija, tokeni i objekatska stanja koriste identitet reference pod uslovom da svi pisci zamenjuju izmenjeni niz/objekat. Ako se taj ugovor promeni, mora se promeniti i invalidacija u istom PR-u.
+
+Svi raniji FULL pozivi posle akcija i izložba koriste prethodno stanje; razmena i upotreba tokena i potezi Arene takođe koriste isti koordinacioni put. Pokretanje trke zadržava postojeći scheduleRace (vremenski prikaz). Incubator deadline-only promena osvežava se kroz scheduleIncubator; njegov puni prikaz i roditelji zavise od sliza, prisustva jajeta i kolekcije. Krater i ekspedicija imaju nezavisne prikaze; puni space.render ostaje inicijalni wrapper. Postojeći statusi, fokus, redosled sejva i timer lifecycle nisu menjani. Specifične poruke još zahtevaju odvojen UX ugovor; kolekcija pri promeni niza i dalje rekreira stavke, a pojedini akcioni/scheduler pozivi mogu oba odmah osvežiti vidljivi vremenski deo. To nisu zatvorene stavke. Ne uvoditi dupli put radi njihovog rešavanja. Bez novog renderera ili koda iz test1.
+
+Provera: proširen postojeći MutationObserver scenario u browser_smoke sa nevezanim izlazima trke, Arene, kratera, ekspedicije, izložbe i tokena pri collectSliz; očekuje nula mutacija nepromenjenih elemenata, uz promenu salda i kasnije pozitivne kontrole kupovine/izleganja. Dodatni observer je dijagnostika, ne FPS test. F3-01 oracle i stari testovi sačuvani. Status CI/D7 vodi se u [PR #6](https://github.com/tihidon/test2/pull/6); nema tvrdnje o prihvaćenom kandidatu ili post-merge rezultatu.
+
+### Operativni ugovor funkcija i prikaza
+
+**Status:** konkretizacija postojećih SC-FUNC-01 F01–F08, SC-CODE-01 C/D/J i SC-REND-01 RN/T/I za test2, prema zahtevu vlasnika 06.12.2026. U ovom dokumentu je primena za stvarni ES modulni kod; opšta pravila ostaju kod postojećih vlasnika. Predložena primena i nove tehnološke odluke prolaze postojeći SC-KG-01 i D7/D8. Ovo nije novi standard, novi release gate ili dozvola za kopiranje istorijske implementacije.
+
+| Sloj / postojeći vlasnik | Ugovor | Zabranjeno |
+|---|---|---|
+| `src/game/*` | Validira ulaz, računa i vraća stanje ili jasnu grešku. Imenovane jedinice, čuvanje nepogođenih polja/referenci. | DOM, GPU, timer prikaza, direktan save ili nagrada iz animacije. |
+| `src/app.mjs` | Prima intent, zove domen i postojeći save, prihvata stanje, koordinira pogođene prikaze i lifecycle. Jedno mesto za izbor potrošača. | Paralelan autoritet, nova kopija igre, drugi event bus ili tajmer iste namene. |
+| `src/storage/save.mjs` | Validacija/migracija i postojeći format. Greška save-a je vidljiva; trenutni prototip nastavlja sesiju bez trajnosti. | Promena formata radi grafike, lažni uspeh, prikaz ili ekonomija u storage-u. |
+| `src/ui/*` | Native kontrola šalje intent; čita stanje i domenske izvedene vrednosti, piše samo svoj prikaz. | Preračunavanje cena/štete/XP, mutacija game, listener pri svakom renderu, drugi izvor dostupnosti. |
+| `src/ui/navigation.mjs` | Jedan vlasnik prelaza, vidljivost, sinhronizacija pre fokusa, povratak. | Drugi navigator ili dupli aktivni ekran bez ugovora. |
+| Budući grafički backend (nije uveden) | Prikazuje isti read-only vizuelni snapshot/akciju kroz postojeću koordinaciju. Jedan vlasnik projekcije, konteksta i resursa po sceni. | Drugi gameplay, fizička pravila ili sejv u rendereru, zaseban rAF/kontekst po kartici ili pužu. |
+
+**Ugovor pre izmene funkcije.** U postojećoj mapi/PR-u za svaku menjanu javnu ili životno-ciklusnu funkciju navedi: putanju i ime, jednu odgovornost, stvarne pozivaoce (uključujući callback), tip/jedinicu i validaciju ulaza, rezultat i neuspeh, pročitana/pisana polja i sporedne efekte, zavisne prikaze, okidač/učestalost/vidljivost, vlasnika resursa i uslov prekida/oporavka, ciljanu regresiju i rollback. Za običan mali helper dovoljni su jasni potpis, ime i kratak komentar kada razlog nije očigledan. Ne prepisivati ovaj formular za svaku liniju. Prvo pronaći postojeću odgovornost i proširiti ili zameniti na njenom mestu. Sličan naziv nije dokaz duplikata; ista odgovornost i ponašanje jesu razlog za pregled. Pre uklanjanja pretražiti direktne i dinamičke pozive i izvršne scenarije (SC-F06). Za generisani indeks SC-F08 ne prepisivati istorijske test1 linije; aktuelni test2 generator/kompletan graf poziva je otvoren posao.
+
+**Format i komentari.** Zadržati postojeći ES module format, engleski za kod/poruke/komentare, LF, završni novi red, bez tabova i trailing whitespace; postojeći stil uvlačenja i navodnika. SC-CODE-01 J01–J10 vodi dubinu, veličinu, imenovanje, greške i odgovornost. Kratak komentar nad glavnom celinom kaže šta poseduje i zašto je zaštita potrebna; ne duplira implementaciju ili dokument. Kod ne sadrži isključenu staru funkciju, istorijske patch sekcije, kopirane formule ili maskiranje greške praznim catch. Postojeći testovi `tests/structure.check.mjs` proveravaju format i granice ES modula; nisu potpuna provera semantičkih duplikata, dužine, komentara ili RN pravila. Pregled diff-a i stvarnih poziva ostaje obavezan.
+
+**Kategorije renderovanja i učestalost.** Primeniti već definisana R1–R8 u ovom dokumentu i mapu faze 3. Statički layout/asset se pripremi pri mount-u, promeni resursa ili resize-u; reaktivni UI se ažurira po promenjenom polju; vremenski UI čita postojeći gameNow() samo dok treba prikazati napredak; animirani prikaz koristi jednog vlasnika buduće petlje aktivne scene. Neaktivna scena ne troši periodične grafičke resurse. Prilikom otvaranja, resume-a, resize-a i oporavka konteksta, vidljiv prikaz se dovodi u skladu sa autoritativnim stanjem pre upotrebe. Stanje igre nastavlja svoj ugovor vremena, nagrada i borbe nezavisno od FPS-a. `renderGame` je koordinator DOM prikaza, ne GPU renderer. Trenutna optimizacija ne znači da već postoji 3D engine.
+
+**Tehnološka politika — kandidat, ne usvojeni engine.** HTML/CSS za semantički UI i layout, statični jednostavni SVG samo za opravdane ikone, raster portreti/dekoracije za obične kartice, bez složenih animiranih SVG/DOM likova, per-card rAF ili WebGL konteksta. Canvas 2D i WebGL2 kao odvojivi kandidati za prikaz originalnog 3D Parka; 2.5D ili puni 3D tek posle vizuelno i tehnički uporedive probe. WebGPU nije uslov. Ne instalirati biblioteku bez utvrđenog problema, koristi, kompatibilnosti, licence i odobrenja. Vidljive animacije moraju imati potrošača, budžet i uslov prestanka; upload/decode van vruće putanje, deljenje resursa, ograničen keš, cleanup, DPR/LOD i reduced-motion preko postojećih vlasnika. Za budući GPU renderer planirati context loss/restore i bezbedan fallback bez promene stanja. Numerički limiti geometrije, tekstura, draw calls, rezidentne memorije i aktivnih likova ostaju otvoreni do merenja na podržanom fizičkom uređaju; ne izmišljati univerzalne granice. Prethodno ograničeno A/B/R poređenje SVG/Canvas meri JS update, ne ukupni FPS/GPU; vidi [Issue #1, dokaz i ograničenja](https://github.com/tihidon/test2/issues/1#issuecomment-7446870104).
+
+**Kontrola završetka.** Za promenu prikaza: pozitivan i odbijen intent, nepromenjeni input (bez nepotrebnih DOM upisa), granica otključavanja, sve direktne/tranzitivne zavisnosti, fokus, reload, neaktivan ekran, prelaz scene, zastareli callback, duplikati kolekcije i trka/borba. Za novu grafiku: stvarni frejmovi, isti scenariji pre/posle/vraćanje, relevantne metrike PL-01, fizički uređaj, resursi i oporavak. Testovi čuvaju prethodni FAIL i ne menjaju oracle radi zelenog CI-a. Poželjno je mali reverzibilni diff sa jednim vlasnikom, ali refaktor je opravdan kada uklanja dokazanu kontradikciju ili neodrživu granicu; ni staro ni novo nema automatsku prednost. Evidentirati rezultat i ograničenja u istom SC-DEC-01/PR-u, sa D7/D8 i PMV prema postojećim pravilima.
