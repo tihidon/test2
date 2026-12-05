@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Mapiranje zavisnosti prikaza, faza 3
+
+- Baza main `655357077fbd0b998b8675288614b97e21d28bc9`, PR #5 spojen, post-merge CI 47580909759 uspešan. Vlasnik traži mapu i procenu refaktora, bez test1 koda. U postojećem ARHITEKTURA-TEST2 upisana mapa stanja, akcija, potrošača, lifecycle-a i predlog nove koordinacije prikaza. F3-01: enterExhibition ne osvežava level zavisne shop/habitat kontrole; dodat unapred definisan Chromium scenario na neizmenjenom runtime-u, pre korekcije. D7 i izolacija auditora nisu potvrđeni; uloge primenjene sekvencijalno. Bez merge/deploy ili nove biblioteke. Rešenje i ishodi u novom PR-u.
+
 ## 06.12.2026 — Druga faza životnog ciklusa vremenskih prikaza
 
 - Zahtev vlasnika: nastavak migracije i defanzivni pregled. Baza PR #5 `2c5e725fc8e4df7c89d3bb38b355bb7c80746242`; izvršilac ChatGPT, auditor pasivan pregled dostavljenih izvoda; QA/Engineering sekvencijalno, ne nezavisna sesija. U app i ui/space razdvojeni periodični prikazi prema vidljivosti, postojeći domen i sat nepromenjeni; test proširen scenarijem skrivenih ekrana i povratka. Bez test1 koda, novih zavisnosti, promene renderGame() koordinacije ili merge-a. D7 i izvršna izolacija auditora nepotvrđeni; CI status i nalaz evidentirati u PR #5.

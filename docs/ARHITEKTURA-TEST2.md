@@ -438,3 +438,64 @@ Vlasnik 05.12.2026. odobrava početak izmena u test2, bez kopiranja koda iz test
 ### Druga izvršna faza — kandidat (06.12.2026)
 
 Postojeći app tajmeri trke, inkubatora i svemirskog prikaza koriste isti lifecycle kao rezervoar. Navigacija i povratak stranice sinhronizuju vidljive prikaze pre fokusa; skriveni paneli i pagehide zaustavljaju periodična osvežavanja. Svemirski modul razdvaja renderCrater/renderExpedition, zajednički render ostaje za akcije i početno stanje. Rokovi i save ostaju u postojećem domenu; callback proverava identitet svog zakazivanja i inkubator i identitet jajeta. Sedmični rollover ostaje aktivan na vidljivom Spaceport ekranu, a pri otvaranju iz pozadine računa se iz sata. renderGame() nije specijalizovan u ovoj fazi, pa i dalje osvežava više prikaza pri stvarnim akcijama. QA scenario proverava skriveno odbrojavanje, trku, ekspediciju, krater i povratak, izleganje, preuzimanje fragmenata i reload. Fizički uređaji i merenje vremena kadra nisu deo ovog testa. Ne menja domen, mehanike, borbu ili grafički backend.
+
+### Faza 3 — mapa zavisnosti prikaza (06.12.2026, pregledana baza `655357077fbd0b998b8675288614b97e21d28bc9`)
+
+Ovo je mapa postojećih poziva i potrebnih izlaza za postepenu specijalizaciju `renderGame()`, ne novi paralelni registar ili izvršni router. Posmatrani vlasnici: `src/app.mjs` (koordinacija), `src/game/*` (pravila, transakcije i vreme), `src/ui/*` (DOM), `src/storage/save.mjs` (sejv, schema 13). PR #5 je spojen u ovu bazu; tree identičan kandidatu dbdb39b42c8dc724d3894f01c511b980e1d7760a; post-merge CI [47580909759](https://github.com/tihidon/test2/actions/runs/47580909759/job/145864898698) uspešan, originalni log pregledan. D7/produkcijski deploy i fizički uređaji nisu potvrđeni.
+
+#### Potrošači stanja (izvor -> prikaz)
+
+| Podatak | Postojeći potrošači | Okidač |
+|---|---|---|
+| sliz | wallet, breeding (cena), shop (uslovi), habitat (gradnja/nadogradnja) | promena salda |
+| level | progression, shop (unlock), habitat (gradnja/nadogradnja) | promena nivoa |
+| xp | progression | promena XP |
+| collection | collection, progression (broj vrsta), breeding (roditelji), habitat (Parko/slot), race, arena, space expedition, show | dodavanje puža; sačuvati identitet i numerisanje duplikata |
+| egg | breeding (slot, hatch, dugme), shop (zauzet slot) | promena jajeta/roka; periodično samo breeding |
+| habitat | habitat (stanari, stopa, rezervoar, uslovi), shop (otključavanje posle prvog Parka) | promena staništa; vreme samo vidljivi rezervoar |
+| timeTokens | wallet, timeBreaker (radionica i inkubator) | razmena/potrošnja |
+| diamonds/dust/cosmicStones | wallet | promena valute |
+| cosmicFragments | wallet, space crater | promena fragmenta |
+| craterEgg | space crater | promena zasebnog slota/roka; vreme samo vidljivi krater |
+| expedition, spaceportClaims | space expedition | pokretanje, claim, vidljivo odbrojavanje ili sedmični rollover |
+| race | race | početak, vidljivo vreme, povratak |
+| duel | arena | prihvaćen početak/potez, kolekcija |
+| showEntrant/showResult | show | prihvaćen ulaz i promena kolekcije |
+| showDaily | enterShow u domenu (validacija dnevnog limita), nema posebnog prikaza limita | prihvaćen ulaz/novi dan |
+| clockAt / gameNow() | storage checkpoint / habitat, breeding, race, crater, expedition | postojeći zajednički sat, nezavisno od rendera |
+
+#### Akcije (stvarni pozivi i minimalni potrebni potrošači)
+
+Skraćenice: W=wallet, P=progression, C=collection, B=breeding, H=habitat, S=shop, R=race, A=arena, T=timeBreaker, K=crater, E=expedition, X=show. FULL = renderGame() sa svim prikazima. Naveden skup je po mogućim promenama; ne zahteva ponovno iscrtavanje ako prikazana vrednost nije promenjena. Posebne statusne poruke, fokus, navigacija i zakazivanje su dodatni izlazi, ne poslovna pravila.
+
+| Handler / domen | Moguće promene | Sadašnji poziv | Potrebni prikazi / ostalo |
+|---|---|---|---|
+| boot/load | kompletno stanje | FULL + syncVisibleUpdates | svi inicijalno; postojeći save fallback |
+| startBreeding / breed | sliz, egg | FULL, scheduleIncubator | W B H S; status, fokus inkubatora |
+| purchaseEgg / buyEgg | sliz, egg | FULL, scheduleIncubator | W B H S; otvori breeding, fokus |
+| splitToken / splitTimeToken | timeTokens | W T | W T; poruka radionice |
+| applyToken / useTimeToken | timeTokens, egg.readyAt | W T, scheduleIncubator | W T B (rok; slot ostaje zauzet); zadržati fokus hatch ako je spremno |
+| hatchEgg / hatch | egg, collection, level, xp | FULL, scheduleIncubator | B S C P H R A E X; otvori collection i potvrdi novog puža |
+| placeResident / placeParko | habitat | FULL, syncReservoirUpdates | H S; poruka, fokus |
+| applyHabitatAction / buildSecondHabitat, upgradeFirstHabitat | sliz, habitat | FULL | W B H S; poruka, fokus |
+| applyHabitatAction / placeHabitatResident | habitat | FULL | H (S uslov prvog staništa ostaje isti); poruka, fokus |
+| collectProduction / collectSliz | sliz, habitat | FULL | W B H S; iznos prikupljanja |
+| applySpaceAction / placeCosmicEgg | cosmicFragments, craterEgg | FULL, scheduleSpace | W K; poruka/fokus kratera |
+| hatchInCrater / hatchCosmicEgg | craterEgg, collection, level, xp | FULL, scheduleSpace | K C P B H S R A E X; otvori collection i potvrdi novog puža |
+| applySpaceAction / launchExpedition | expedition | FULL, scheduleSpace | E; poruka/fokus |
+| applySpaceAction / claimExpedition | cosmicFragments, expedition, spaceportClaims | FULL, scheduleSpace | W K E; poruka/fokus, nagrada jednom |
+| enterExhibition / enterShow | diamonds/dust, level/xp, showEntrant/showDaily/showResult | W P X | W P X + H S kada nivo poraste (nedostajuća veza) |
+| startArena / startDuel | duel | A | A; fokus i poruka |
+| playArenaTurn / playDuelTurn | duel | A | A; ishod/fokus i poruka, bez nagrade u ovom treningu |
+| startRace / startTraining | race | scheduleRace | R; fokus i poruka, bez nagrade u ovom treningu |
+| odbijena akcija | nema prihvaćene promene | specifičan showStatus | samo relevantna poruka, bez novog sejva ili nagrade |
+| otvaranje/povratak/visibility/pagehide | nema poslovne promene | syncVisibleUpdates + checkpoint pri pagehide | vidljivi vremenski prikaz; pri budućem odlaganju ostalih prikaza sinhronizacija pre fokusa |
+| periodični tick | nema poslovne promene | 4 postojeća handle-a | samo aktivni H/B/R/K ili E; ne pozivati FULL |
+
+#### Defanzivni nalaz i ugovor testa
+
+F3-01: `enterExhibition` u app.mjs poziva samo W/P/X, dok `enterShow` u game/show.mjs poziva `gainXp`. `eggPurchaseBlock` u game/game.mjs čita level; `renderConstruction/renderUpgrade` u ui/habitat.mjs takođe čitaju level. Navigacija sinhronizuje vremenske prikaze, ne shop i kompletni habitat. Statički dokaz nedostajuće veze; moguća posledica: dugme ostaje zaključano do druge FULL akcije ili reload-a, iako domen već dozvoljava kupovinu/nadogradnju. QA ugovor zamrznut pre izvršenja: sintetički schema13 profil sa Parkom u staništu, dovoljan sliz, Level 7 XP 183 (prag 184), odnosno Level 1 XP 51 (prag 52), izložba Parka daje 3 XP (score maksimalno 11, protivnici znatno iznad), prelaz na Level 8/2; bez reload-a, Spotted Egg odnosno Upgrade Habitat 1 mora postati operabilan; pre izložbe mora biti zaključan; nivo i saldo potvrditi. Postojeći smoke proverava nagradu i reload, ali ne ovu vezu. Test se prvo dodaje bez promene produkcijskog koda da se proveri očekivani pad. Kandidat se ne prihvata dok ne prođe isti test i relevantne regresije.
+
+#### Odluka o arhitekturi (predlog)
+
+Zadržati provereni domen/sat/save i vlasnike prikaza, ne nužno sadašnju koordinaciju ili HTML vizuale. Cilj je novi modularni ugovor prikaza, ne potpuno prepisivanje igre niti kopiranje test1. Pre specijalizacije FULL-a popraviti i dokazati F3-01, zatim u postojećem app vlasniku izvesti kontrolu promena stanja (poređenje prethodnog/novog ugovorenog polja ili jednostavni eksplicitni pozivi prema mapi), uz jednu putanju prihvaćene transakcije, očuvan redosled statusa/fokusa, i inicijalni FULL. Izabrati najmanju održivu varijantu nakon uporedivih testova; ne uvoditi event bus, novi scheduler, kopiju stanja ili novi framework unapred. Reference poređenja kolekcije važe samo uz sadašnji append-only/immutable ugovor; budući trajni ID, rast i oprema zahtevaju zaseban domenski plan. Složeni grafički resursi i 2.5D/3D backend razvijaju se nezavisno iza ugovora prikaza, uz budžet resursa i izvršne dokaze. Statusi prodavnice i parcijalno ažuriranje stvarno promenjene kolekcije ostaju otvorene UX stavke. Nema verovatnoće bez podataka; rizik je konkretno izostavljanje potrošača, stale prikaz, dupli efekat, gubitak fokusa ili roka. QA upoređuje isto početno stanje, akcije, sejv i vidljive izlaze; uključiti negativne i granične slučajeve, duplikate, prelaze ekrana, borbu i trku. D7 i D8 odvojeni od CI; nema automatskog merge-a.
