@@ -62,7 +62,7 @@ Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STA
 
 ## Cloudflare R2 — skladište animacija i modela (pilot, nije aktivirano)
 
-Vlasnik je 06.12.2026. odobrio pravac odvajanja velikih grafičkih resursa od Git istorije. Postojeći LAB i SC-A10.1 ostaju vlasnici vizuelnog ugovora; ovo je operativni predlog skladišta, ne novi renderer, standard anatomije ili produkcijski katalog. Jedini indeks dostupnih revizija za ovaj pilot je [asset-index.json](asset-index.json). Status skladišta je `not_verified`; prazna lista revizija i null pokazivači ne znače da je model dostupan. GitHub je javan: ovde nema tajni, privremenih potpisanih URL-ova ni originalnih radnih binarnih fajlova.
+Vlasnik je 06.12.2026. odobrio R2 za razvoj i čuvanje originala, rigova, animacija i radnih revizija. Tek kada je konkretna konačna verzija u celini dogovorena i prihvaćena (1/1), odobreni izvršni resursi prenose se u glavni GitHub izvor te verzije igre (tihidon/test2). Radne arhive, probe, reference i QA dokazi ostaju u R2. Ovo nije odobrenje konkretnog modela, merge-a ili deploy-a. Postojeći LAB i SC-A10.1 ostaju vlasnici vizuelnog ugovora; ovo je operativni predlog skladišta, ne novi renderer, standard anatomije ili produkcijski katalog. Jedini indeks dostupnih revizija za ovaj pilot je [asset-index.json](asset-index.json). Status skladišta je `not_verified`; prazna lista revizija i null pokazivači ne znače da je model dostupan. GitHub je javan: ovde nema tajni, privremenih potpisanih URL-ova ni originalnih radnih binarnih fajlova.
 
 ### Organizacija i identitet
 
@@ -80,7 +80,7 @@ Predloženi jedan privatni R2 Standard bucket `snail-city-assets`. Prefiksi (nis
 
 Koristi stabilne ID-jeve animacija (npr. idle, crawl, turn, retract-emerge, hatching, expressions) i konkretno ime klipa iz stvarnog modela, ne pretpostavljeno ime iz dokumenta. Čitaj po indeksu, ne po najnovijem datumu fajla. Za svaki novi objekat ključ je `<prefiks>/<revizija>/<sha256>/<ime-fajla>`. Ne prepisivati postojeći objekat; ne slati identične bajtove ponovo ako indeks već sadrži isti SHA-256. Ako su više klipova deo jednog GLB-a, indeks navodi isti objekat i njihova stvarna imena; ne praviti kopiju GLB-a po klipu. Originalni radni ZIP je samo prvi uvoz/oporavak; posle inventara čuvati zasebne promenjene izvore i potrebne izvoze, ne praviti puni ZIP za svaku malu izmenu.
 
-Za svaku potvrđenu reviziju u `assetSets.<id>.revisions` evidentirati: `id`, `parentRevision` (null za početnu), `objects` (svaki ima `key`, `sha256`, `bytes`, `mediaType`, `role`), `rigRevision` kada je relevantno, stvarne nazive klipova i referencu na QA dokaz. Odvojiti `workingRevision` od `approvedRevision`. Uvoz ne menja status odobrenja; potvrda D7/D8 ostaje u postojećem postupku. Početni pending import koristi samo identitet iz biblioteke; veličina je prijavljena, ne proveren sadržaj. Ne stvarati lažni ključ ili hash. Popuniti reviziju tek nakon provere stvarnih bajtova i read-back-a.
+Za svaku potvrđenu reviziju u `assetSets.<id>.revisions` evidentirati: `id`, `parentRevision` (null za početnu), `objects` (svaki ima `key`, `sha256`, `bytes`, `mediaType`, `role`), `rigRevision` kada je relevantno, stvarne nazive klipova i referencu na QA dokaz. Odvojiti `workingRevision`, `approvedRevision` i `productionPublication` (null dok nema potvrđene integracije). Za D8 evidentirati tačno odobrene izvršne izvoze, veličine, SHA-256, zavisnosti, prava i referencu na odluku u postojećem SC-DEC-01 zapisu. `productionPublication`, kada postoji, povezuje prihvaćenu reviziju, verziju igre, integracioni Git commit i konkretne ciljne putanje sa digestima odobrenih objekata; evidentira posebno da li je i koji deploy potvrđen. Uvoz ne menja status odobrenja; potvrda D7/D8 ostaje u postojećem postupku. Početni pending import koristi samo identitet iz biblioteke; veličina je prijavljena, ne proveren sadržaj. Ne stvarati lažni ključ ili hash. Popuniti reviziju tek nakon provere stvarnih bajtova i read-back-a.
 
 ### Pristup i komande (kandidat)
 
@@ -113,10 +113,25 @@ Pre upisa proveriti veličinu, SHA-256 i arhivu. Pre korišćenja preuzetog fajl
 ### Razvoj i kriterijum kontinuiteta
 
 - Novi razgovor/agent prvo čita indeks, preuzima izabranu radnu reviziju i potrebne klipove u lokalno izvršno okruženje; ako nema bytes ili dozvole, BLOCKED.
-- Izmeni postojeći model/klip prema SC-A10.1, bez paralelnog riga, očuvaj nepromenjene klipove. QA: originalni Chromium kadrovi i GIF, testovi geometrije i regresije na istom SHA-256.
+- Pre rada odredi klip, stadijum, očekivani rezultat i šta ostaje nepromenjeno. Izmeni postojeći model/klip prema SC-A10.1, bez paralelnog riga. Sačuvaj zajedničke kontrole, identitet nepromenjenih klipova i prethodne originale; ne poistovećuj brojeve umetničkih referenci sa nazivima izvršnih klipova. QA: originalni Chromium kadrovi i GIF, „Pogledaj kretanje“, testovi geometrije, kontinuiteta, kompaktne siluete, reda izlaska i pune retrakcije, regresije klipova i stadijuma prema opsegu. Evidentiraj model, klip, hash, alat/verziju, uslove prikaza i primenljive provere performansi, mobilnog prikaza i reduced motion.
 - Upiši samo nove sadržaje, proveri čitanje, sačuvaj dokaze u qa/ i objavi promenu indeksa u postojećem Git toku. Stari ključevi i revizije ostaju dostupni; bez automatskog brisanja izvora, odobrenih revizija ili QA dokaza.
 - Prihvatanje infrastrukture: stvarni bucket i ograničene dozvole, prenos originalnog ZIP-a (~39 MB), identični SHA-256 i ZIP integritet posle download-a, nezavisna proba čitanja iz novog razgovora/izvršne sesije, razvoj i read-back jedne nove revizije bez promene originala, potvrda da se ne može slučajno prepisati isti ključ. Ako novi razgovor nema mogućnost autorizovanog binarnog prenosa, skladište samo po sebi ne rešava kontinuitet; traži odobreni pristup, ne prijavljuj PASS.
 - Ne uvoditi Worker, novu aplikaciju, javni endpoint, automatsko brisanje ili runtime integraciju pre konkretne potrebe i potvrđene provere. Za pilot nema GML, promene igre ili novih zavisnosti; produkcijski optimizovani asseti nisu deo ovog zadatka.
+
+### Konačno prihvatanje i prenos u GitHub test2
+
+Primeni [SC-DEC-01 D0–D8](../../docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md#d0d8), [arhitekturu](../../docs/ARHITEKTURA-TEST2.md#razvojno-skladište-grafike-i-konačni-resursi-igre) i postojeći PMV. Odluka vlasnika 1/1 znači prihvatanje konkretne kompletne verzije po dogovorenim kriterijumima, ne delimičnog preview-a. Ne mešati usvajanje skladišnog postupka sa prihvatanjem modela ili dozvolom za objavu sajta.
+
+| Korak | Izlaz i provera |
+|---|---|
+| Razvoj u R2 | Radni izvor, povezane revizije i dokaz, bez promene prethodno prihvaćenih resursa |
+| Priprema konačne verzije | Potrebni optimizovani izvozi i zatvorena lista zavisnosti; prava, format, dimenzije, veličine i SHA-256 pre završne provere |
+| QA i D7 | Stvarni model i konačni izvozi na istim identitetima; dokazi animacije, geometrije, regresija, relevantnih performansi i prikaza; otvoreni materijalni nalaz blokira D8 prihvatanje |
+| D8 | Vlasnik izričito prihvata tačan komplet 1/1; approvedRevision se evidentira uz odluku, bez automatske objave |
+| Odobreni prenos/integracija | Ovlašćeni izvršilac prenosi iste odobrene izvršne bajtove i potrebne zavisnosti u ciljnu putanju stvarnog test2 prikaza za odgovarajuću verziju. Bez radnih ZIP-ova, izvornih projekata, proba ili QA snimaka u produkcijskom paketu. Upis na glavnu granu samo po postojećoj dozvoli za merge. |
+| Provera integracije i objave | Read-back svih prenetih resursa, poređenje veličine i SHA-256, provera referenci, relevantni CI i post-merge PMV; ako je objava sajta posebno odobrena i izvršena, poređenje stvarno isporučenih HTTP resursa sa odobrenim sadržajem. productionPublication odražava potvrđeno stanje, ne nameru. |
+
+Ako se posle prihvatanja promeni bilo koji izvršni fajl ili zavisnost, zaustavi prenos izmenjenog kandidata i vrati ga na primenljive provere i novu odluku vlasnika. Sačuvaj prethodnu prihvaćenu reviziju i prethodni Git identitet za odobreni povratak. Ne stavljaj tajne, privatne URL-ove i radni R2 pristup u browser igru; ne izmišljaj produkcijsku putanju ili hosting. GitHub je javan; prenosi se samo sadržaj čija je javna objava dozvoljena.
 
 Zvanični izvori: [R2 S3 setup](https://developers.cloudflare.com/r2/get-started/s3/), [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/), [conditional writes](https://developers.cloudflare.com/r2/api/s3/conditional-operations/), [presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/). Napraviti samo privatni pilot; R2 aktivacija, stvarni objekti, transfer i D7 još nisu potvrđeni.
 
