@@ -48,6 +48,10 @@ Prema SC-A10.1, od prve kreacije predvideti tačke vezivanja i prostor za buduć
 
 Primeni [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), odeljke „Osnovna forma i ponašanje kućice“, „Vizuelno pravilo“ i „Zajednički Master Rig“. Prvo napraviti stvarni skelet kompatibilan sa poluuspravnim modelom bez ruku, sa pripremom za kasniji par ruku. Zajednički klipovi, prelazi i individualni parametri ostaju kandidat za Parko; potom uporediti ostala dva pilota. Original slike naveden je u standardu; binarni GitHub upis je otvoren. Nema nove izvršne implementacije u ovom dokumentacionom paketu. Stari LAB 0.2 i raniji PR #4 ostaju istorijska/probna osnova, ne dokaz nove forme ili riga.
 
+## Korekcija izlaska iz kućice
+
+Obavezni redosled i vremenski označena neposredna video-referenca su u postojećem [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasusi „Redosled izlaska iz kućice“ i „Lokalni pregled izlaska iz kućice“. Primeni ih u postojećoj zajedničkoj animaciji, bez dupliranja riga i uz očuvanje okreta, puzanja i probnih ruku. Nije implementirano ovim dokumentacionim upisom; prethodni vizuelni kandidat nije prihvaćen za redosled. Original MP4 i kontakt list su lokalni izvori, ne repo asseti.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.

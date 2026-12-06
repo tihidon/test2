@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Obavezni redosled izlaska iz kućice
+
+- Vlasnik izričito zahteva oči koje se izvlače iz vidljive kompaktne glave/tela, a ne neposredno iz kućice; mala crtica osmeha tek posle očiju, pun withdrawal bez vidljivog tela. Neposredan pregled lokalnog MP4 20261206-0102-57.9248211.mp4, SHA-256 010428841b13b8379e8db381bc430b6ea2ccd0d36318292bfdf4834274a98ab5, 12 navedenih vremenskih uzoraka; zapažanja i granice u SC-A10.1, LAB upućuje na isti vlasnički standard. Ne tvrditi pregled svih 535 frejmova niti dokaz potpuno skrivene početne poze iz videa. Korisnik odbacio redosled prethodne generisane ilustracije; 3D korekcija i izvršna provera još nisu urađene. Dokumentacioni diff samo, bez izmene riga, runtime-a, funkcijskog registra i ostalih klipova; video i slike nisu upisani na GitHub. Zadržati postojeći PR #8 do primenljivih provera.
+
 ## 06.12.2026 — Vizuelni standard i Master Rig kandidat
 
 - Zahtev vlasnika: usvojiti prikaz Snail Creation Rules kao pravilo kreacije; zajednički animacioni sistem sa individualnim modelima/stanjima. U postojećem SC-A10.1 dopunjena osnovna forma, trajno vezana kućica, ponašanje pri uvlačenju/okretanju, normalna i specijalna koža. Odvojeni tehnički predlog Master Rig i biblioteka animacija, uz LAB referencu; bez paralelnog standarda. Baza 8749e3d93442e850e61bdf99aabfcf092143efd4. Original 1448 × 1086 identifikovan SHA-256 b997b5a10f3f3b48a34c3c8fca1861eb2b5b38b0c4e3fa0dbcc1d21e5104234d; binarni upis otvoren, nema lažnog linka ni tvrdnje o repo upisu. Stvarni rig i animacije nisu implementirani, runtime, save i generisani registar funkcija nepromenjeni. Jedan izvršilac, nije nezavisan D7; ZADRŽI ZA QA za tačan tehnički kandidat. Bez merge-a/deploy-a.
