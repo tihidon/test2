@@ -44,6 +44,28 @@ Vidi [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENA
 
 Prema SC-A10.1, od prve kreacije predvideti tačke vezivanja i prostor za budući par ruku, bez dodavanja ruku u trenutne modele. [Astronaut — referenca vlasnika](../../docs/tehnika/standardi/references/snail-astronaut-reference.webp) pokazuje moguću stilizaciju i opremu, ne finalni asset. Vreme/uslovi evolucije i akcije nisu dogovoreni. Tačke i kompatibilnost riga još nisu implementirane/proverene. Jedan par očnih pipaka, bez donjeg para, ostaje obavezan.
 
+## Master Rig — naredni pilot
+
+Primeni [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), odeljke „Osnovna forma i ponašanje kućice“, „Vizuelno pravilo“ i „Zajednički Master Rig“. Prvo napraviti stvarni skelet kompatibilan sa poluuspravnim modelom bez ruku, sa pripremom za kasniji par ruku. Zajednički klipovi, prelazi i individualni parametri ostaju kandidat za Parko; potom uporediti ostala dva pilota. Original slike naveden je u standardu; binarni GitHub upis je otvoren. Nema nove izvršne implementacije u ovom dokumentacionom paketu. Stari LAB 0.2 i raniji PR #4 ostaju istorijska/probna osnova, ne dokaz nove forme ili riga.
+
+## Korekcija izlaska iz kućice
+
+Obavezni redosled i vremenski označena neposredna video-referenca su u postojećem [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasusi „Redosled izlaska iz kućice“ i „Lokalni pregled izlaska iz kućice“. Primeni ih u postojećoj zajedničkoj animaciji, bez dupliranja riga i uz očuvanje okreta, puzanja i probnih ruku. Nije implementirano ovim dokumentacionim upisom; prethodni vizuelni kandidat nije prihvaćen za redosled. Original MP4 i kontakt list su lokalni izvori, ne repo asseti.
+
+## Mladunče i klasifikacija vizuelnih referenci
+
+Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Klasifikacija animacionih referenci“ i „Prvi trenutak mladunčeta“. Odluka vlasnika: 1/3 izlazak, 2 pospanost, 4 radost; novi vizuelni tok je izleganje, izlazak iz sopstvene kućice, jedenje ljuske jajeta, mali rast u istom stadijumu. Originali i prvi novi kandidat lokalno su identifikovani u SC-A10.1; ne prikazivati ih kao repo assete ili izvršnu animaciju. Očuvati postojeće faze, specijalizaciju tek od mladog stadijuma i zajednički rig. Nema novih mehanika ili promene izvršnog LAB-a ovim upisom.
+
+## Plan pilot izleganja i prvog obroka
+
+Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasus „Plan izleganja, prvog obroka i prezentacije“. Odobren pravac: različiti tempo i intenzitet prezentacije, jači diskretni efekat prvog izleganja, nepromenjene reference, vidljiva tri zalogaja uz mali vizuelni rast i boju. Najpre jedan kompatibilan pilot; testirati 8/12/16 s i zatim intenzitet, bez promena mehanike. Planirana predaja dizajnu, Engineering/Architecture, Renderingu, UX/QA, Marketingu i Reliability-ju; izvršenje i rezultati tek slede. Ne uvoditi drugi standard ili renderer.
+
+## Priprema zajedničke animacione vremenske osnove
+
+`hatch-sequence.json` je jedan radni authoring kandidat za postojeći SC-A10.1, ne paralelni renderer ili izvor pravila igre. Sadrži vremenske tačke mastera (14 s), poređenje 8/12/16 s i simboličke profile efekata. Izbor tačnih podintervala i redosled komada (prednji, desni, levi) izvedeni su iz odobrenog plana i reference br. 2; nisu finalni pokreti. U svim varijantama zadržati događaje i proporcije vremena za prvo poređenje. Tri komada ljuske ostaju prisutna dok ne dođe njihov kontakt/žvakanje/gutanje; posle svakog zalogaja predviđeno blago vizuelno izduživanje i jačanje boje. Stvarno smanjivanje komada, geometrija, materijali, oslonac, mimika, zvuk, skip/reduced motion i integracija sa postojećim `advance()/draw()` nisu izvedeni ovom promenom. Ne koristiti raniji SVG prikaz kao dokaz ove animacije. Podaci nisu učitani u runtime; nema novog schedulera. Postojeći Master Rig 0.2 nije dostupan u aktivnom kontejneru ni u repo tree; ne praviti zamenski rig. Originalne tri reference su pronađene lokalno i provereni su SHA-256 u SC-A10.1; pregledani kadrovi oba GIF-a. Ne menjati originale.
+
+`node --test tests/hatch-sequence.test.mjs` (Node 22.16.0): 4/4 lokalnih testova podataka/izvedene vremenske logike; tri negativne kontrole (izostalo žvakanje, prerano zadovoljstvo, oči pre tela). Provere ne tvrde vizuelni ili geometrijski PASS, stvarni browser test, odziv, FPS niti reakcije igrača. `reviewAt` je testni oracle, ne nova funkcija igre. Sledeće: vratiti tačne izvorne fajlove Master Rig 0.2 i povezati animacione tačke sa stvarnom mrežom u postojećem postupku. Bez izmene produkcije ili starih klipova.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.
