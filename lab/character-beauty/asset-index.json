@@ -27,6 +27,13 @@
           "sha256": "f9253c05e58bcc4a4a7521be64c9fed4ea2c93fae85358b2ed7fc337cd1f69ec",
           "status": "PASS",
           "scope": "Synthetic binary server-side PUT/GET SHA-256; not original archive, not full local transfer"
+        },
+        {
+          "key": "scratch/qa-zip-bridge/6fed9fec874d08afff7f24a8fb626b7ffa680fa866468b3862bbf24e22e6f05b/local-zip-bridge-fixture.zip",
+          "bytes": 268,
+          "sha256": "6fed9fec874d08afff7f24a8fb626b7ffa680fa866468b3862bbf24e22e6f05b",
+          "status": "PASS",
+          "scope": "Actual local ZIP fixture -> MCP Base64/bytes PUT -> separate GET -> local decoded file; byte equality, SHA-256, ZIP CRC and binary member verified. Not scalable full-model transfer or independent conversation; pre-list is not atomic create-only."
         }
       ],
       "unverified": [
