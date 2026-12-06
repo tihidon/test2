@@ -24,6 +24,18 @@ Pri prenošenju svake tačke dogovora ne dodavati epitete, prideve, kvalifikacij
 
 Primeri za otvorenu obuku: „može“ nije „mora“; „istražiti“ nije „implementirati“; „dobrodošlo“ nije „prioritet“; „kompleksnost nije prepreka“ ne znači „maksimalna kreativna sloboda“. Parafraza je prihvatljiva ako čuva smisao. Pri proveri koristiti i pozitivne primere i pokušaje pojačavanja, ublažavanja ili izostavljanja uslova. Ova dopuna ne uvodi novi gate niti potvrđuje izvršenu evaluaciju.
 
+## Bez samovoljne improvizacije — odluka vlasnika 06.12.2026
+
+Ovo konkretizuje postojeće očuvanje smisla dogovora i minimalnu izmenu za sve uloge, ne uvodi novi postupak, nadležnost ili sigurnosnu granicu. Vlasnik zahteva dosledno praćenje uputstava i zabranjuje neodobrenu improvizaciju.
+
+1. Pre izvršenja izdvoj tačne zahteve, obavezna pravila, zabranjene promene, nepromenljive delove i očekivani rezultat u postojećem zapisu zadatka. Razlikuj izričit nalog od predloga i stvarno otvorenih odluka.
+2. Izvrši samo dogovorenu promenu, kod postojećeg vlasnika. Ne menjaj dizajn, redosled animacije, anatomiju, funkciju, mehaniku, tehnologiju, parametre, testni kriterijum ili drugi već dogovoreni deo na osnovu sopstvene estetske ili tehničke preferencije. Proaktivno istraživanje i predlaganje alternative ostaju dozvoljeni u odobrenom opsegu, ali nisu dozvola za njenu primenu. Improvizacija je dozvoljena tek kada je vlasnik zatraži ili odobri njen tačan opseg.
+3. Ako postoji tehnička nemogućnost, kontradikcija ili materijalni rizik, prijavi konkretan problem i ne zameni rezultat drugom vrstom artefakta bez odobrenja. Nastavi samo bezbedan odvojivi deo. Nužni detalji koje zahtev ne određuje biraju se u okviru postojećeg ugovora, bez menjanja njegovog smisla.
+4. Pre predaje uporedi svaku izričitu tačku sa stvarnim rezultatom i očuvanim delovima. Za grafiku proveri redosled i sadržaj kadrova; za kod funkcionalnost, zavisnosti i regresije. Ako makar jedan zahtev nije zadovoljen, označi ga FAIL/DELIMIČNO/BLOCKED kako odgovara dokazu; ne proglašavaj rezultat završenim. Sačuvaj neuspeh, ispravi uzrok, ponovi primenljivu proveru. Ne menjaj očekivanje radi PASS-a.
+5. Cilj je potpuno ispunjenje dogovorenih funkcionalnih kriterijuma bez poznatih grešaka u pregledanom opsegu. To nije garancija odsustva svih grešaka niti dokaz kvalifikacije agenata. Ne navodi „100% funkcionalno“ bez dokaza za ceo ugovor. Auditor ostaje read-only i predaje nalaz ovlašćenom izvršiocu; D7, D8 i SC-KG-01 nisu zaobiđeni.
+
+Primer: kod korekcije izlaska puža iz kućice očuvati odobreni model i ostale klipove, a menjati isključivo dogovoreni redosled ili mimiku. Ne predstavljati generisani GIF kao izvršnu 3D animaciju ili kao dokaz ispravnosti igre. Odobreni zahtev vlasnika važi za ovu dopunu; izvršni dokaz ponašanja svih agenata nije sproveden. Primena izmena profila i objavljenih skillova zahteva usklađivanje i proveru prema postojećem postupku „Primena odobrene promene kroz ceo sistem“.
+
 ## Obavezni preflight — Forced Download / Forced Read (QA kandidat, 28.11.2026)
 
 Status: vlasnik odobrio pripremu i proveru; ova dopuna je kandidat do SC-KG-01, interne D7 provere i D8 odluke o tačnoj reviziji. Ne menja postojeće dozvole, G0–G7, D0–D8, PMV niti status drugih kandidata. Ne predstavlja tehničku blokadu alata.

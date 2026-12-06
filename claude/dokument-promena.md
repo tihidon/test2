@@ -864,3 +864,7 @@ source rules and prototype behavior. Indexed it from the local docs.
 Assigned the prototype its first explicit app version, 0.1.0. The
 static footer shows it at the bottom left, independently of the game
 scripts and save-format version.
+
+## 06.12.2026 — Dosledno izvršavanje zahteva bez samovoljne improvizacije
+
+- Odluka vlasnika: zabrana samovoljne promene dogovorenih zahteva, obavezno očuvanje nepromenljivih delova i pojedinačna provera kriterijuma. U postojećem SC-BEH-01 konkretizovano očuvanje smisla dogovora i minimalna izmena, AGENTS.md upućuje na isti izvor. Povod: ponovljene vizuelne iteracije sa odstupanjima od redosleda izvirivanja i mimike. Auditor primenjen kao pasivna analiza dostavljenog slučaja, bez izvršnih ovlašćenja; upis obavlja ChatGPT kao odvojiva dokumentaciona radnja na zahtev vlasnika. Baza 8749e3d93442e850e61bdf99aabfcf092143efd4; bez promene igre, testova, runtime zavisnosti, samog auditora ili objavljenih pluginova. Potpuna ponašajna kvalifikacija i sistemsko usklađivanje profila nisu izvršeni. Odobrenje pravila nije dokaz 100% funkcionalnosti.
