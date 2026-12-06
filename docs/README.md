@@ -17,6 +17,8 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 | [Character & Beauty LAB](../lab/character-beauty/README.md) | izolovana izvršna radionica 0.2: rast i probni tok uzgoja, ne produkcijski build |
 | [Issue #1](https://github.com/tihidon/test2/issues/1) | predloženo grafičko izdanje i stabilizacija, ne odobren release |
 
+Razvoj modela i animacija: [R2 radno skladište i postupak](../lab/character-beauty/README.md#cloudflare-r2--skladište-animacija-i-modela-pilot-nije-aktivirano), [indeks revizija](../lab/character-beauty/asset-index.json), [arhitektonska granica razvoja i konačnih resursa](ARHITEKTURA-TEST2.md#razvojno-skladište-grafike-i-konačni-resursi-igre). U GitHub test2 ide samo potpuno prihvaćena izvršna verzija resursa; SC-A10.1 i SC-DEC-01 ostaju vlasnici ugovora i odluke. R2 pilot je dokumentacioni kandidat; stvarni bucket, transfer i kontinuitet nisu potvrđeni.
+
 ## Primenljivost standarda i istorijskih dokaza
 
 Normativna pravila i usvojene kontrole ostaju, statusi kandidata ostaju nepromenjeni. Stari snapshotovi, putanje, metrike, gate implementacije i rezultati nisu dokazi za test2. Ako obavezna kontrola nema odgovarajuću implementaciju, evidentiraj BLOCKED i zatraži odluku; N/A samo uz obrazloženje neprimenljivosti.
