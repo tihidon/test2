@@ -44,6 +44,22 @@ Vidi [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENA
 
 Prema SC-A10.1, od prve kreacije predvideti tačke vezivanja i prostor za budući par ruku, bez dodavanja ruku u trenutne modele. [Astronaut — referenca vlasnika](../../docs/tehnika/standardi/references/snail-astronaut-reference.webp) pokazuje moguću stilizaciju i opremu, ne finalni asset. Vreme/uslovi evolucije i akcije nisu dogovoreni. Tačke i kompatibilnost riga još nisu implementirane/proverene. Jedan par očnih pipaka, bez donjeg para, ostaje obavezan.
 
+## Master Rig — naredni pilot
+
+Primeni [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), odeljke „Osnovna forma i ponašanje kućice“, „Vizuelno pravilo“ i „Zajednički Master Rig“. Prvo napraviti stvarni skelet kompatibilan sa poluuspravnim modelom bez ruku, sa pripremom za kasniji par ruku. Zajednički klipovi, prelazi i individualni parametri ostaju kandidat za Parko; potom uporediti ostala dva pilota. Original slike naveden je u standardu; binarni GitHub upis je otvoren. Nema nove izvršne implementacije u ovom dokumentacionom paketu. Stari LAB 0.2 i raniji PR #4 ostaju istorijska/probna osnova, ne dokaz nove forme ili riga.
+
+## Korekcija izlaska iz kućice
+
+Obavezni redosled i vremenski označena neposredna video-referenca su u postojećem [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasusi „Redosled izlaska iz kućice“ i „Lokalni pregled izlaska iz kućice“. Primeni ih u postojećoj zajedničkoj animaciji, bez dupliranja riga i uz očuvanje okreta, puzanja i probnih ruku. Nije implementirano ovim dokumentacionim upisom; prethodni vizuelni kandidat nije prihvaćen za redosled. Original MP4 i kontakt list su lokalni izvori, ne repo asseti.
+
+## Mladunče i klasifikacija vizuelnih referenci
+
+Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Klasifikacija animacionih referenci“ i „Prvi trenutak mladunčeta“. Odluka vlasnika: 1/3 izlazak, 2 pospanost, 4 radost; novi vizuelni tok je izleganje, izlazak iz sopstvene kućice, jedenje ljuske jajeta, mali rast u istom stadijumu. Originali i prvi novi kandidat lokalno su identifikovani u SC-A10.1; ne prikazivati ih kao repo assete ili izvršnu animaciju. Očuvati postojeće faze, specijalizaciju tek od mladog stadijuma i zajednički rig. Nema novih mehanika ili promene izvršnog LAB-a ovim upisom.
+
+## Plan pilot izleganja i prvog obroka
+
+Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasus „Plan izleganja, prvog obroka i prezentacije“. Odobren pravac: različiti tempo i intenzitet prezentacije, jači diskretni efekat prvog izleganja, nepromenjene reference, vidljiva tri zalogaja uz mali vizuelni rast i boju. Najpre jedan kompatibilan pilot; testirati 8/12/16 s i zatim intenzitet, bez promena mehanike. Planirana predaja dizajnu, Engineering/Architecture, Renderingu, UX/QA, Marketingu i Reliability-ju; izvršenje i rezultati tek slede. Ne uvoditi drugi standard ili renderer.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.

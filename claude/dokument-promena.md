@@ -1,5 +1,17 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Klasifikacija animacionih referenci i prvi trenutak mladunčeta
+
+- Vlasnik razvrstao reference 1/3 kao izlazak iz kućice, 2 kao pospanost, 4 kao radost i oduševljenje; traži mladunče koje se izleže, izlazi iz sopstvene kućice, jede ljusku jajeta i malo poraste. Dopuna postojećeg SC-A10.1 i referenca u LAB README, bez menjanja obaveznog redosleda ili faza rasta. Originali 1–4 sačuvani bajt-po-bajt u lokalnom ZIP-u sa identitetima; generisana prva nova proba 05, nije odobrena i ima otvorene međupoze i ostatak ljuske. Nema binarnog repo upisa, izmene runtime-a, riga, funkcijskog registra, ekonomije ili merge-a. Zadržati originalne dokaze i odvojiti umetničku referencu od izvršnog dokaza.
+
+## 06.12.2026 — Obavezni redosled izlaska iz kućice
+
+- Vlasnik izričito zahteva oči koje se izvlače iz vidljive kompaktne glave/tela, a ne neposredno iz kućice; mala crtica osmeha tek posle očiju, pun withdrawal bez vidljivog tela. Neposredan pregled lokalnog MP4 20261206-0102-57.9248211.mp4, SHA-256 010428841b13b8379e8db381bc430b6ea2ccd0d36318292bfdf4834274a98ab5, 12 navedenih vremenskih uzoraka; zapažanja i granice u SC-A10.1, LAB upućuje na isti vlasnički standard. Ne tvrditi pregled svih 535 frejmova niti dokaz potpuno skrivene početne poze iz videa. Korisnik odbacio redosled prethodne generisane ilustracije; 3D korekcija i izvršna provera još nisu urađene. Dokumentacioni diff samo, bez izmene riga, runtime-a, funkcijskog registra i ostalih klipova; video i slike nisu upisani na GitHub. Zadržati postojeći PR #8 do primenljivih provera.
+
+## 06.12.2026 — Vizuelni standard i Master Rig kandidat
+
+- Zahtev vlasnika: usvojiti prikaz Snail Creation Rules kao pravilo kreacije; zajednički animacioni sistem sa individualnim modelima/stanjima. U postojećem SC-A10.1 dopunjena osnovna forma, trajno vezana kućica, ponašanje pri uvlačenju/okretanju, normalna i specijalna koža. Odvojeni tehnički predlog Master Rig i biblioteka animacija, uz LAB referencu; bez paralelnog standarda. Baza 8749e3d93442e850e61bdf99aabfcf092143efd4. Original 1448 × 1086 identifikovan SHA-256 b997b5a10f3f3b48a34c3c8fca1861eb2b5b38b0c4e3fa0dbcc1d21e5104234d; binarni upis otvoren, nema lažnog linka ni tvrdnje o repo upisu. Stvarni rig i animacije nisu implementirani, runtime, save i generisani registar funkcija nepromenjeni. Jedan izvršilac, nije nezavisan D7; ZADRŽI ZA QA za tačan tehnički kandidat. Bez merge-a/deploy-a.
+
 ## 06.12.2026 — Faza 3B, semantička kontrola duplikata
 
 - Faza 3C kandidat 568c1026c1d3ad322c3e1da8509e285508885b98: originalni CI 47584118593/job 145875060841 PASS (3/3 struktura, 22/22 Node, SC-FUNC self-test, svi Chromium scenariji). Generisani SC-FUNC test2 indeks upisan iz originalnog CI loga (1562 reda), 220 produkcijskih funkcijskih čvorova, 788 call mesta, 31 LAB čvor. Dve exact-body grupe pregledane kao različiti DOM status/focus vlasnici. U postojećem SC-FUNC-01 uvedena konkretizacija zahteva vlasnika o neprihvatljivosti duplikata; AGENTS, indeks i README upućuju na isti standard. CI prelazi iz review output-a na strogi --check. Završni kandidat zadržati za QA/D8; bez merge/deploy, D7, fizičkog uređaja ili tvrdnje o potpunoj semantičkoj ekvivalenciji.
@@ -864,3 +876,9 @@ source rules and prototype behavior. Indexed it from the local docs.
 Assigned the prototype its first explicit app version, 0.1.0. The
 static footer shows it at the bottom left, independently of the game
 scripts and save-format version.
+
+- 06.12.2026 — Vlasnik prihvatio novu vizuelnu referencu izleganja sa diskretnim svetlucanjem, evidentirana u postojećem SC-A10.1; lokalni GIF identičan originalu. Naredna proba: bleđe mladunče, postepeno dobijanje boje pri jedenju ljuske u 2–3 zalogaja, uz očuvanje kompozicije. Bez runtime izmene, binarnog upisa ili tvrdnje o finalnoj animaciji.
+
+- 06.12.2026 — Izbor vlasnika: poslednji GIF izleganja/hranjenja kao referenca br. 2, dostavljeni statički kadar napuklog jajeta kao br. 3. Originalne lokalne kopije i identiteti evidentirani u SC-A10.1; bez izmene prethodne reference, runtime-a ili binarnog GitHub upisa.
+
+- 06.12.2026 — Vlasnik prihvatio razvojni pravac različitih trajanja izleganja i testiranje reakcija igrača, sa diskretnijim efektima običnog jajeta i naglašenijim prvim iskustvom. U SC-A10.1 dodat storyboard 14 s, kandidati 8/12/16 s za poređenje, kriterijumi vidljivog hranjenja, efekata, preskakanja i plan odgovornosti. LAB upućuje na isti standard. Tumačenje prvog jajeta kao prvog izleganja igrača označeno radno; ne menja klasu. Referentni GIF/WebP identiteti prethodno evidentirani i lokalno provereni. Baza e0ab6d45ad1ae618713491acb5ad3904a10768c4. Dokumentaciona promena, bez izvršnog asseta, mehanike, analitike, binarnog prenosa, merge-a ili nezavisne D7. Jedan izvršilac koristi stručne profile sekvencijalno; nema tvrdnje o delegiranju ili izvršenim testovima igrača.
