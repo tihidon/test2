@@ -403,6 +403,12 @@ Dizajn i Engineering koriste postojeće vlasnike. Za svaki uvedeni asset zabele�
 
 Za vizuelnu izmenu traži originalne snimke stvarnog kandidata u Chromiumu u obe orijentacije, fokus, dodir, kontrast, stanja, animaciju/reduced motion i uporediv trošak kadra prema postojećim standardima. Generisana slika je koncept, ne runtime dokaz. Bez automatskog merge/deploy.
 
+### Razvojno skladište grafike i konačni resursi igre
+
+Odluka vlasnika 06.12.2026: R2 je razvojno skladište originala i radnih revizija modela/animacija; GitHub test2 je izvor konačnih, potpuno prihvaćenih izvršnih resursa konkretne verzije igre. Operativni postupak je u [Character & Beauty LAB](../lab/character-beauty/README.md#cloudflare-r2--skladište-animacija-i-modela-pilot-nije-aktivirano), razvojni indeks je [asset-index.json](../lab/character-beauty/asset-index.json); kriterijumi kreacije u [SC-A10.1](tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), odluka i dokazi u [SC-DEC-01](tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md). R2 nije save igrača, novi runtime renderer ni potvrđeni servis produkcije. Planirani privatni bucket i pristup još nisu potvrđeni izvršnom probom.
+
+Za konačni prenos utvrdi stvarnog vlasnika prikaza i ciljnu putanju prema postojećoj arhitekturi; ne uvoditi proizvoljan paralelni katalog, loader ili renderer. Uključi samo odobrene potrebne izvršne fajlove sa zavisnostima i pravima; originalni projekti, radne arhive, reference i QA snimci ne pripadaju produkcijskom paketu samo zato što postoje. Optimizuj pre prihvatanja. Posle odobrenja identitet bajtova ostaje isti pri prenosu, read-back-u i odobrenoj objavi; evidentirati tačan Git commit, verziju, ciljnu putanju i dokaze iz postojećeg PMV. Nema runtime pristupa privatnim R2 tajnama ili zavisnosti igre od radnog skladišta. Način serviranja i integracije utvrditi na stvarnom kandidatu; trenutni hosting i novi grafički backend nisu potvrđeni.
+
 ## Kontrolisani pozivi prikaza i životni ciklus scena
 
 **Status:** kandidat konkretizacije obaveznog zahteva vlasnika od 05.12.2026. (ko, kada i zašto poziva prikaz; uključiti borbu). Odluka o tačnom tekstu i izvršnoj primeni ide kroz SC-DEC-01/D7/D8. Ne uvodi drugi standard ili dodatni release gate. Primena postojećih [SC-REND-01, RN01–RN12](tehnika/standardi/SC-REND-01-CIST-KOD-I-RENDER.md#3-render-vodič-rn01rn12), [SC-FUNC-01](tehnika/standardi/SC-FUNC-01-REGISTAR-FUNKCIJA-I-POZIVA.md), SSOT i PL-01 na test2, ne prenos istorijskog WebGL koda.
