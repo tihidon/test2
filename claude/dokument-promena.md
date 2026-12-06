@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Vizuelni standard i Master Rig kandidat
+
+- Zahtev vlasnika: usvojiti prikaz Snail Creation Rules kao pravilo kreacije; zajednički animacioni sistem sa individualnim modelima/stanjima. U postojećem SC-A10.1 dopunjena osnovna forma, trajno vezana kućica, ponašanje pri uvlačenju/okretanju, normalna i specijalna koža. Odvojeni tehnički predlog Master Rig i biblioteka animacija, uz LAB referencu; bez paralelnog standarda. Baza 8749e3d93442e850e61bdf99aabfcf092143efd4. Original 1448 × 1086 identifikovan SHA-256 b997b5a10f3f3b48a34c3c8fca1861eb2b5b38b0c4e3fa0dbcc1d21e5104234d; binarni upis otvoren, nema lažnog linka ni tvrdnje o repo upisu. Stvarni rig i animacije nisu implementirani, runtime, save i generisani registar funkcija nepromenjeni. Jedan izvršilac, nije nezavisan D7; ZADRŽI ZA QA za tačan tehnički kandidat. Bez merge-a/deploy-a.
+
 ## 06.12.2026 — Faza 3B, semantička kontrola duplikata
 
 - Faza 3C kandidat 568c1026c1d3ad322c3e1da8509e285508885b98: originalni CI 47584118593/job 145875060841 PASS (3/3 struktura, 22/22 Node, SC-FUNC self-test, svi Chromium scenariji). Generisani SC-FUNC test2 indeks upisan iz originalnog CI loga (1562 reda), 220 produkcijskih funkcijskih čvorova, 788 call mesta, 31 LAB čvor. Dve exact-body grupe pregledane kao različiti DOM status/focus vlasnici. U postojećem SC-FUNC-01 uvedena konkretizacija zahteva vlasnika o neprihvatljivosti duplikata; AGENTS, indeks i README upućuju na isti standard. CI prelazi iz review output-a na strogi --check. Završni kandidat zadržati za QA/D8; bez merge/deploy, D7, fizičkog uređaja ili tvrdnje o potpunoj semantičkoj ekvivalenciji.
