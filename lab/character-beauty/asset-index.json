@@ -4,7 +4,39 @@
     "provider": "cloudflare-r2",
     "bucket": "snail-city-assets",
     "access": "private",
-    "status": "not_verified"
+    "status": "bucket_verified_transfer_partial",
+    "verification": {
+      "date": "2026-12-06",
+      "location": "EEUR",
+      "storageClass": "Standard",
+      "createdAt": "2026-12-06T04:14:18.437Z",
+      "publicManagedDomainEnabled": false,
+      "publicCustomDomains": [],
+      "transport": "Cloudflare Snail City OAuth MCP; authenticated R2 REST API",
+      "tests": [
+        {
+          "key": "scratch/connection-test-20261206-041418.bin",
+          "bytes": 14,
+          "sha256": "63ae16d213374754d6e81f7b6d4692614fb001a366ae1cda713b4ee6dd8df47f",
+          "status": "PASS",
+          "scope": "Small binary PUT/GET and local decoded bytes verified across subsequent turns; no separate conversation proof"
+        },
+        {
+          "key": "scratch/transfer-scale-compact-pilot-32435147.bin",
+          "bytes": 32435147,
+          "sha256": "f9253c05e58bcc4a4a7521be64c9fed4ea2c93fae85358b2ed7fc337cd1f69ec",
+          "status": "PASS",
+          "scope": "Synthetic binary server-side PUT/GET SHA-256; not original archive, not full local transfer"
+        }
+      ],
+      "unverified": [
+        "atomic create-only writes",
+        "least-privilege token configuration",
+        "original ZIP transfer and local extraction",
+        "independent new conversation continuity",
+        "D7"
+      ]
+    }
   },
   "assetSets": {
     "master-rig": {
@@ -21,6 +53,14 @@
       "sourceName": "Snail-City-Master-Rig-Age-Fit-0.2.zip",
       "reportedBytes": 39183622,
       "status": "pending_original_bytes"
+    },
+    {
+      "assetSet": "master-rig",
+      "revision": "compact-pilot",
+      "sourceName": "Snail-City-Master-Rig-Compact-Pilot.zip",
+      "reportedBytes": 32435147,
+      "status": "pending_original_bytes",
+      "note": "Newer Library item observed; ancestry and contents unverified"
     }
   ]
 }
