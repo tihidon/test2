@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Cloudflare R2 pilot skladišta animacija
+
+- Vlasnik odabrao Cloudflare za čitanje, razvoj i čuvanje animacija bez velikih ZIP-ova u Git istoriji. Baza `f348657950fae6b14ee7e3a3e5b4d325ba102090`. Postojeći Character & Beauty LAB README proširen predlogom privatnog bucketa `snail-city-assets`, prefiksima, jednim indeksom verzija i postupkom S3 prenosa sa create-only uslovom i SHA-256 read-back-om. `asset-index.json` vodi samo pending import Age Fit 0.2, nema potvrđenih objekata ni pokazivača na radnu/odobrenu verziju. Pristup GitHub-u potvrđen, R2 konektor/aktivna autentifikacija u radnoj sesiji nisu dostupni, originalni ZIP još nije materijalizovan. BLOCKED za kreiranje bucketa, prenos i potvrdu kontinuiteta u novoj sesiji. Nema tajni, binarnog Git upisa, izmene modela/igre, novih runtime zavisnosti, automatskog brisanja, merge-a/deploy-a ili D7 tvrdnje. Dokumentacioni kandidat za odobreni pilot.
+
 ## 06.12.2026 — Klasifikacija animacionih referenci i prvi trenutak mladunčeta
 
 - Vlasnik razvrstao reference 1/3 kao izlazak iz kućice, 2 kao pospanost, 4 kao radost i oduševljenje; traži mladunče koje se izleže, izlazi iz sopstvene kućice, jede ljusku jajeta i malo poraste. Dopuna postojećeg SC-A10.1 i referenca u LAB README, bez menjanja obaveznog redosleda ili faza rasta. Originali 1–4 sačuvani bajt-po-bajt u lokalnom ZIP-u sa identitetima; generisana prva nova proba 05, nije odobrena i ima otvorene međupoze i ostatak ljuske. Nema binarnog repo upisa, izmene runtime-a, riga, funkcijskog registra, ekonomije ili merge-a. Zadržati originalne dokaze i odvojiti umetničku referencu od izvršnog dokaza.
