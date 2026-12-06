@@ -10,7 +10,8 @@
     "master-rig": {
       "workingRevision": null,
       "approvedRevision": null,
-      "revisions": []
+      "revisions": [],
+      "productionPublication": null
     }
   },
   "pendingImports": [
