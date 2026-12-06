@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "storage": {
+    "provider": "cloudflare-r2",
+    "bucket": "snail-city-assets",
+    "access": "private",
+    "status": "not_verified"
+  },
+  "assetSets": {
+    "master-rig": {
+      "workingRevision": null,
+      "approvedRevision": null,
+      "revisions": []
+    }
+  },
+  "pendingImports": [
+    {
+      "assetSet": "master-rig",
+      "revision": "age-fit-0.2",
+      "sourceName": "Snail-City-Master-Rig-Age-Fit-0.2.zip",
+      "reportedBytes": 39183622,
+      "status": "pending_original_bytes"
+    }
+  ]
+}
