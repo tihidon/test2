@@ -52,6 +52,10 @@ Primeni [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AG
 
 Obavezni redosled i vremenski označena neposredna video-referenca su u postojećem [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasusi „Redosled izlaska iz kućice“ i „Lokalni pregled izlaska iz kućice“. Primeni ih u postojećoj zajedničkoj animaciji, bez dupliranja riga i uz očuvanje okreta, puzanja i probnih ruku. Nije implementirano ovim dokumentacionim upisom; prethodni vizuelni kandidat nije prihvaćen za redosled. Original MP4 i kontakt list su lokalni izvori, ne repo asseti.
 
+## Mladunče i klasifikacija vizuelnih referenci
+
+Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasuse „Klasifikacija animacionih referenci“ i „Prvi trenutak mladunčeta“. Odluka vlasnika: 1/3 izlazak, 2 pospanost, 4 radost; novi vizuelni tok je izleganje, izlazak iz sopstvene kućice, jedenje ljuske jajeta, mali rast u istom stadijumu. Originali i prvi novi kandidat lokalno su identifikovani u SC-A10.1; ne prikazivati ih kao repo assete ili izvršnu animaciju. Očuvati postojeće faze, specijalizaciju tek od mladog stadijuma i zajednički rig. Nema novih mehanika ili promene izvršnog LAB-a ovim upisom.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.

@@ -1,5 +1,9 @@
 # Dokument promena — Snail City test2
 
+## 06.12.2026 — Klasifikacija animacionih referenci i prvi trenutak mladunčeta
+
+- Vlasnik razvrstao reference 1/3 kao izlazak iz kućice, 2 kao pospanost, 4 kao radost i oduševljenje; traži mladunče koje se izleže, izlazi iz sopstvene kućice, jede ljusku jajeta i malo poraste. Dopuna postojećeg SC-A10.1 i referenca u LAB README, bez menjanja obaveznog redosleda ili faza rasta. Originali 1–4 sačuvani bajt-po-bajt u lokalnom ZIP-u sa identitetima; generisana prva nova proba 05, nije odobrena i ima otvorene međupoze i ostatak ljuske. Nema binarnog repo upisa, izmene runtime-a, riga, funkcijskog registra, ekonomije ili merge-a. Zadržati originalne dokaze i odvojiti umetničku referencu od izvršnog dokaza.
+
 ## 06.12.2026 — Obavezni redosled izlaska iz kućice
 
 - Vlasnik izričito zahteva oči koje se izvlače iz vidljive kompaktne glave/tela, a ne neposredno iz kućice; mala crtica osmeha tek posle očiju, pun withdrawal bez vidljivog tela. Neposredan pregled lokalnog MP4 20261206-0102-57.9248211.mp4, SHA-256 010428841b13b8379e8db381bc430b6ea2ccd0d36318292bfdf4834274a98ab5, 12 navedenih vremenskih uzoraka; zapažanja i granice u SC-A10.1, LAB upućuje na isti vlasnički standard. Ne tvrditi pregled svih 535 frejmova niti dokaz potpuno skrivene početne poze iz videa. Korisnik odbacio redosled prethodne generisane ilustracije; 3D korekcija i izvršna provera još nisu urađene. Dokumentacioni diff samo, bez izmene riga, runtime-a, funkcijskog registra i ostalih klipova; video i slike nisu upisani na GitHub. Zadržati postojeći PR #8 do primenljivih provera.
