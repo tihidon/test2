@@ -878,3 +878,5 @@ static footer shows it at the bottom left, independently of the game
 scripts and save-format version.
 
 - 06.12.2026 — Vlasnik prihvatio novu vizuelnu referencu izleganja sa diskretnim svetlucanjem, evidentirana u postojećem SC-A10.1; lokalni GIF identičan originalu. Naredna proba: bleđe mladunče, postepeno dobijanje boje pri jedenju ljuske u 2–3 zalogaja, uz očuvanje kompozicije. Bez runtime izmene, binarnog upisa ili tvrdnje o finalnoj animaciji.
+
+- 06.12.2026 — Izbor vlasnika: poslednji GIF izleganja/hranjenja kao referenca br. 2, dostavljeni statički kadar napuklog jajeta kao br. 3. Originalne lokalne kopije i identiteti evidentirani u SC-A10.1; bez izmene prethodne reference, runtime-a ili binarnog GitHub upisa.
