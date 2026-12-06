@@ -1,0 +1,36 @@
+{
+  "status": "authoring-candidate",
+  "masterDurationMs": 14000,
+  "comparisonDurationsMs": [8000, 12000, 16000],
+  "fragments": ["front", "right", "left"],
+  "effectProfiles": {
+    "ordinary": "subtle",
+    "firstHatch": "celebratory-subtle"
+  },
+  "effectCues": ["egg-crack", "satisfied"],
+  "cues": [
+    { "atMs": 0, "name": "egg-rest" },
+    { "atMs": 1000, "name": "egg-crack" },
+    { "atMs": 2500, "name": "egg-opening" },
+    { "atMs": 3000, "name": "shell-only" },
+    { "atMs": 3500, "name": "body-emerges" },
+    { "atMs": 4000, "name": "eye-buds" },
+    { "atMs": 4500, "name": "eyes-readable" },
+    { "atMs": 5000, "name": "look-around" },
+    { "atMs": 6000, "name": "notice-food" },
+    { "atMs": 6500, "name": "turn-to-food", "fragment": "front" },
+    { "atMs": 7000, "name": "bite-contact", "fragment": "front" },
+    { "atMs": 7500, "name": "chew", "fragment": "front" },
+    { "atMs": 8000, "name": "swallow", "fragment": "front" },
+    { "atMs": 8500, "name": "turn-to-food", "fragment": "right" },
+    { "atMs": 9000, "name": "bite-contact", "fragment": "right" },
+    { "atMs": 9500, "name": "chew", "fragment": "right" },
+    { "atMs": 10000, "name": "swallow", "fragment": "right" },
+    { "atMs": 10500, "name": "turn-to-food", "fragment": "left" },
+    { "atMs": 11000, "name": "bite-contact", "fragment": "left" },
+    { "atMs": 11500, "name": "chew", "fragment": "left" },
+    { "atMs": 12000, "name": "swallow", "fragment": "left" },
+    { "atMs": 12500, "name": "satisfied" },
+    { "atMs": 14000, "name": "complete" }
+  ]
+}
