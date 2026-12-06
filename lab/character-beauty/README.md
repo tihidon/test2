@@ -60,6 +60,66 @@ Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STA
 
 Vidi postojeći [SC-A10.1](../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md), pasus „Plan izleganja, prvog obroka i prezentacije“. Odobren pravac: različiti tempo i intenzitet prezentacije, jači diskretni efekat prvog izleganja, nepromenjene reference, vidljiva tri zalogaja uz mali vizuelni rast i boju. Najpre jedan kompatibilan pilot; testirati 8/12/16 s i zatim intenzitet, bez promena mehanike. Planirana predaja dizajnu, Engineering/Architecture, Renderingu, UX/QA, Marketingu i Reliability-ju; izvršenje i rezultati tek slede. Ne uvoditi drugi standard ili renderer.
 
+## Cloudflare R2 — skladište animacija i modela (pilot, nije aktivirano)
+
+Vlasnik je 06.12.2026. odobrio pravac odvajanja velikih grafičkih resursa od Git istorije. Postojeći LAB i SC-A10.1 ostaju vlasnici vizuelnog ugovora; ovo je operativni predlog skladišta, ne novi renderer, standard anatomije ili produkcijski katalog. Jedini indeks dostupnih revizija za ovaj pilot je [asset-index.json](asset-index.json). Status skladišta je `not_verified`; prazna lista revizija i null pokazivači ne znače da je model dostupan. GitHub je javan: ovde nema tajni, privremenih potpisanih URL-ova ni originalnih radnih binarnih fajlova.
+
+### Organizacija i identitet
+
+Predloženi jedan privatni R2 Standard bucket `snail-city-assets`. Prefiksi (nisu kreirani dok nema objekata):
+
+| Prefiks | Odgovornost |
+|---|---|
+| `rigs/master/` | Zajednički originalni rig, zajednička geometrija i klipovi ugrađeni u njega |
+| `rigs/parko/`, `rigs/orkan/`, `rigs/opalis/` | Originalna različita geometrija i konfiguracija stadijuma; referenca na kompatibilan master |
+| `animations/<clip-id>/` | Zaseban izvor klipa, samo ako nije već ugrađen u rig; reference na master i klip u indeksu |
+| `materials/` | Zajedničke i specifične teksture/materijali |
+| `references/` | Originalne umetničke/video reference sa poreklom i pravima; nisu izvršni dokaz |
+| `qa/` | Stvarni Chromium frejmovi, GIF, snimci i rezultat testa na preciznoj reviziji |
+| `scratch/` | Privremene probe; eventualno ograničeno zadržavanje tek po odluci vlasnika |
+
+Koristi stabilne ID-jeve animacija (npr. idle, crawl, turn, retract-emerge, hatching, expressions) i konkretno ime klipa iz stvarnog modela, ne pretpostavljeno ime iz dokumenta. Čitaj po indeksu, ne po najnovijem datumu fajla. Za svaki novi objekat ključ je `<prefiks>/<revizija>/<sha256>/<ime-fajla>`. Ne prepisivati postojeći objekat; ne slati identične bajtove ponovo ako indeks već sadrži isti SHA-256. Ako su više klipova deo jednog GLB-a, indeks navodi isti objekat i njihova stvarna imena; ne praviti kopiju GLB-a po klipu. Originalni radni ZIP je samo prvi uvoz/oporavak; posle inventara čuvati zasebne promenjene izvore i potrebne izvoze, ne praviti puni ZIP za svaku malu izmenu.
+
+Za svaku potvrđenu reviziju u `assetSets.<id>.revisions` evidentirati: `id`, `parentRevision` (null za početnu), `objects` (svaki ima `key`, `sha256`, `bytes`, `mediaType`, `role`), `rigRevision` kada je relevantno, stvarne nazive klipova i referencu na QA dokaz. Odvojiti `workingRevision` od `approvedRevision`. Uvoz ne menja status odobrenja; potvrda D7/D8 ostaje u postojećem postupku. Početni pending import koristi samo identitet iz biblioteke; veličina je prijavljena, ne proveren sadržaj. Ne stvarati lažni ključ ili hash. Popuniti reviziju tek nakon provere stvarnih bajtova i read-back-a.
+
+### Pristup i komande (kandidat)
+
+1. Vlasnik u [Cloudflare Dashboard](https://dash.cloudflare.com/) aktivira R2 ako nije aktivan i kreira privatni bucket `snail-city-assets`, Standard storage. Ne uključivati javni r2.dev ni javni custom domain za radne izvore.
+2. Za odobrenu radnu sesiju koristiti S3-kompatibilan klijent sa ograničenim R2 Object Read & Write tokenom samo za ovaj bucket; za čitaoca Object Read. Ključeve čuvati u bezbednim tajnama/autentifikovanom okruženju, ne u chatu, Git-u, klijentskom JS-u ili indeksu. Token Read & Write omogućava i brisanje; agentu se ne odobrava brisanje, a za trajniju automatizaciju razmotriti posebne kratkotrajne i usko ograničene kredencijale. Za pojedinačan ručni transfer mogu se koristiti kratkotrajni potpisani GET/PUT URL-ovi; oni nisu trajno rešenje kontinuiteta između sesija.
+3. U autorizovanom terminalu koristiti postojeći AWS CLI v2 ili kompatibilan S3 klijent, bez novih zavisnosti igre. `AWS_ENDPOINT_URL` je stvarni R2 S3 endpoint iz Dashboard-a, `AWS_REGION=auto`, kredencijali dolaze iz sigurnog okruženja. Sledeće komande su pilot za fajl ispod granice single PUT; nisu izvršene prema stvarnom bucketu.
+
+```sh
+# Local authorized shell; set AWS_ENDPOINT_URL and credentials securely first.
+set -eu
+export AWS_REGION=auto
+BUCKET=snail-city-assets
+aws s3api list-objects-v2 --bucket "$BUCKET" --prefix rigs/master/ --max-items 20
+
+# Set FILE to the actual local original, after checking ZIP integrity.
+FILE=Snail-City-Master-Rig-Age-Fit-0.2.zip
+SHA=$(sha256sum "$FILE" | cut -d ' ' -f 1)
+KEY="rigs/master/age-fit-0.2/$SHA/$FILE"
+aws s3api put-object --bucket "$BUCKET" --key "$KEY" \
+  --body "$FILE" --content-type application/zip --if-none-match '*'
+# Never overwrite an existing key. On 412, verify existing bytes instead.
+# Read-back in a separate directory; never overwrite the source.
+mkdir -p verified-download
+aws s3api get-object --bucket "$BUCKET" --key "$KEY" "verified-download/$FILE"
+printf '%s  %s\n' "$SHA" "verified-download/$FILE" | sha256sum --check
+```
+
+Pre upisa proveriti veličinu, SHA-256 i arhivu. Pre korišćenja preuzetog fajla proveriti hash i veličinu sa indeksom; pri neuspehu zaustaviti rad. Ne koristiti nepotvrđen model, ne pretpostavljati da su ETag i SHA-256 isti. Na konflikt 412 ne ponavljati bez provere postojećeg objekta. Na nejasan rezultat upisa proveriti read-back i hash; ne ažurirati indeks dok se podaci ne poklapaju. Na novoj reviziji prvo sačuvati i proveriti objekte, potom kroz Git diff izmeniti indeks; ne prepisivati rad drugog agenta.
+
+### Razvoj i kriterijum kontinuiteta
+
+- Novi razgovor/agent prvo čita indeks, preuzima izabranu radnu reviziju i potrebne klipove u lokalno izvršno okruženje; ako nema bytes ili dozvole, BLOCKED.
+- Izmeni postojeći model/klip prema SC-A10.1, bez paralelnog riga, očuvaj nepromenjene klipove. QA: originalni Chromium kadrovi i GIF, testovi geometrije i regresije na istom SHA-256.
+- Upiši samo nove sadržaje, proveri čitanje, sačuvaj dokaze u qa/ i objavi promenu indeksa u postojećem Git toku. Stari ključevi i revizije ostaju dostupni; bez automatskog brisanja izvora, odobrenih revizija ili QA dokaza.
+- Prihvatanje infrastrukture: stvarni bucket i ograničene dozvole, prenos originalnog ZIP-a (~39 MB), identični SHA-256 i ZIP integritet posle download-a, nezavisna proba čitanja iz novog razgovora/izvršne sesije, razvoj i read-back jedne nove revizije bez promene originala, potvrda da se ne može slučajno prepisati isti ključ. Ako novi razgovor nema mogućnost autorizovanog binarnog prenosa, skladište samo po sebi ne rešava kontinuitet; traži odobreni pristup, ne prijavljuj PASS.
+- Ne uvoditi Worker, novu aplikaciju, javni endpoint, automatsko brisanje ili runtime integraciju pre konkretne potrebe i potvrđene provere. Za pilot nema GML, promene igre ili novih zavisnosti; produkcijski optimizovani asseti nisu deo ovog zadatka.
+
+Zvanični izvori: [R2 S3 setup](https://developers.cloudflare.com/r2/get-started/s3/), [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/), [conditional writes](https://developers.cloudflare.com/r2/api/s3/conditional-operations/), [presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/). Napraviti samo privatni pilot; R2 aktivacija, stvarni objekti, transfer i D7 još nisu potvrđeni.
+
 ## Sledeći korak
 
 Unaprediti lepotu kućica i čitljivost klase u stvarnoj veličini, razlikovati originalno izleganje po elementima, usavršiti organski rast i mimiku. Poređenje varijanti i stvarni frejmovi pre dalje odluke; samo tri vrste. Bez obaveznog raspoloženja, kazni, AI/servera i novih pravila uzgoja.
