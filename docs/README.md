@@ -508,3 +508,7 @@ nivoe, cene, kapacitete, nadogradnje, polja i osnovni rezervoar.
 
 [XP i napredovanje iz test1](XP-I-NIVOI-TEST1.md) čuva formulu nivoa,
 uslove za otključavanje viših nivoa i pravila za glavne izvore XP-a.
+
+## Parko — radna obuka dizajnera (07.12.2026)
+
+[Organski izlazak i povratak](qa/PARKO-ORGANIC-MOTION-TRAINING.md): vežba samostalne dijagnoze, transporta mišićne mase, ponovnog uvoza GLB-a i prenosa znanja. Vezano za postojeći SC-A10.1 i SC-KG-01; nije promena kanona, igre ili formalna kvalifikacija. Praktična obuka i D7 nisu izvršeni.
