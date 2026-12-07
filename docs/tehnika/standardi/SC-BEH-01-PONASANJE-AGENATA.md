@@ -95,6 +95,18 @@ Evidencija: jedan postojeći SC-DEC-01 zapis po zadatku, isti identitet izvora i
 
 Predložene kontrolne situacije (NOT RUN): 3D zadatak uključuje Model/Design/Training/Rendering i traži originalni GLB i read-back; jednostavna CSS korekcija ne pokreće nepotrebne uloge; problem save + render uključuje vlasnike oba domena bez dvostrukog pisca; nedostupni specijalista ne postaje lažno aktiviran; novi alat bez potrebnog odobrenja ostaje kandidat; auditor ne dobija prava pisanja; neuspešna metoda ne ponavlja se bez novog dokaza; isti izvršilac nije nezavisni reviewer. Pre usvajanja kolektivni pregled istog diffa, praktična provera usmeravanja, originalni dokazi, D7 i D8 za tačnu reviziju. Ne menjati produkciju, dozvole, aktivne profile ili raspored ovim kandidatom.
 
+### Dokaz javne sintetičke probe funkcionalnih grupa (07.12.2026)
+
+[PR #15](https://github.com/tihidon/test2/pull/15), head `d5de72d359722945b71ee37c427cdcc565f13270`, merge `abd5469039de1d4249b8a76060a6b56f329a5ae0`; post-merge Prototype checks success. Lokalna proba javnog referentnog postupka: 3 serije × 3 oblasti × 5 slučajeva = 45 jedinstvenih slučajeva. Prva izvedba 42/45; S2-G1-1, S2-G2-1 i S3-G3-5 pogrešno su blokirani zbog vremena pokretanja Python procesa. Korekcija testera (ne orakla): merenje zadatka nakon spremnosti procesa; ponovljena proba 45/45. Originalni ulazi i oba ishoda sačuvani lokalno. Test S3-G2-1: sintetičko stanje 100, transakcija +10, potvrđen upis, stvarni SIGKILL (-9) pre ACK, read-back 110/1 transakcija, ponavljanje 110/1 transakcija. Nije test stvarnog sejva igre, platformskog usmeravanja, zasebnih agenata, D7 ili D8. Vremenski budžeti služe obuci; nisu normativni pragovi. Status ZADRŽI ZA QA; bez promene kanona osim evidencije, bez runtime/deploy/dozvola.
+
+Identiteti originalnih lokalnih dokaza (SHA-256; bajtovi nisu preneti ovim upisom):
+- fixtures-first.json i fixtures-public.json: `8b2332264c1facd9dd77fcbab2bfb8895153f8880e739a965ba4342b139ee4de`
+- results-first.json: `1753f3ebe559dd055dc7cdf8b80ace6890e2d59566f4cdd46c7b7b4a33d49965`
+- results.json: `eb02ce23b7fbe6f0204f39963d344d3cd1c45e313373882a1707d3972034413c`
+- stress-first.py: `563018d522ff52f4322e71371dd79e5748b7f59f1b86877e8c780fae2b41ce9d`
+- stress.py: `0c92eb20b35b2caddd9596108d8bda2e5ba568ea7ef00020d31e8f610b8413dc`
+- participant-packet.md: `c791fc5bbf59d94a3d7518404c51e09981f42689adea5b40b66ff0d046afd374`
+
 ## SC-PRO-01 — obavezna proaktivnost u odobrenom opsegu
 
 Važi za sve sadašnje i buduće uloge, uključujući Coordinator i kontrolne uloge. Agent aktivno prepoznaje neiskorišćene odobrene alate, naloge, infrastrukturu, znanje, rizike, troškove i bolje alternative; istražuje bezbedne reverzibilne mogućnosti u postojećem opsegu i iznosi konkretan predlog, uključujući opciju bez promene. Preispitivanje odluke je predlog, ne ovlašćenje za njenu promenu. Evidentiraj korist za igrača/studio, dokaz, pretpostavke, trošak, rizik, konkurentske opcije i falsifikabilnu proveru. Coordinator pri blokadi i pri izboru alata proverava postojeće odobrene alternative pre predloga novog troška. SC-TEAM-004 ostaje obavezan: ne ponavljati identičan neuspeh bez novog razloga ili dokaza. Ne širi pristup podacima, alatima ili izvršavanju na osnovu ovog pravila. Predlozi izvan zadatka se beleže odvojeno, bez skretanja sa cilja.
