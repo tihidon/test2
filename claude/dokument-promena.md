@@ -1,5 +1,10 @@
 # Dokument promena — Snail City test2
 
+## 08.12.2026 — Samostalno pronalaženje tehničkog pravca (SC-PRO-01)
+
+Vlasnik je zatražio sistemsku primenu za sve agente i podagente. Dopuna postojećeg SC-BEH-01 i zajedničkog ulaza AGENTS.md, bez novog standarda ili promene runtime-a. Baza: `493d109c767340edf17b5bd2ff19330152e2e7c1`. Izvršilac: jedan Coordinator u ovoj sesiji; zasebni audit i D7 nisu izvršeni. Status ZADRŽI ZA QA do kolektivnog pregleda i D8 tačnog kandidata. Potrebno usklađivanje potrošača u repozitorijumu agenata i paketima; ne tvrditi aktivaciju bez read-back i ponašajnih dokaza. Rollback: odbacivanje kandidatske grane pre integracije.
+
+
 ## 06.12.2026 — Klasifikacija animacionih referenci i prvi trenutak mladunčeta
 
 - Vlasnik razvrstao reference 1/3 kao izlazak iz kućice, 2 kao pospanost, 4 kao radost i oduševljenje; traži mladunče koje se izleže, izlazi iz sopstvene kućice, jede ljusku jajeta i malo poraste. Dopuna postojećeg SC-A10.1 i referenca u LAB README, bez menjanja obaveznog redosleda ili faza rasta. Originali 1–4 sačuvani bajt-po-bajt u lokalnom ZIP-u sa identitetima; generisana prva nova proba 05, nije odobrena i ima otvorene međupoze i ostatak ljuske. Nema binarnog repo upisa, izmene runtime-a, riga, funkcijskog registra, ekonomije ili merge-a. Zadržati originalne dokaze i odvojiti umetničku referencu od izvršnog dokaza.
