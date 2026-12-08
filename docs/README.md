@@ -508,3 +508,7 @@ nivoe, cene, kapacitete, nadogradnje, polja i osnovni rezervoar.
 
 [XP i napredovanje iz test1](XP-I-NIVOI-TEST1.md) čuva formulu nivoa,
 uslove za otključavanje viših nivoa i pravila za glavne izvore XP-a.
+
+## Funkcionalne stručne grupe — QA kandidat (07.12.2026)
+
+[SC-BEH-01](tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) je jedini normativni izvor grupnog usmeravanja. [Repo skill](../.agents/skills/coordinate-team/SKILL.md) upućuje na taj izvor; [PR #15](https://github.com/tihidon/test2/pull/15) sadrži razradu. U SC-BEH-01 je zabeležen sintetički pilot 42/45 pa 45/45, uključujući prekid procesa; originali nisu ponovo preneti u repo. Nema potvrde aktivacije, nezavisne delegacije, D7/D8 ili produkcije.
