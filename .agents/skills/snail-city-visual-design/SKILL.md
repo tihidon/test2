@@ -18,4 +18,4 @@ Pri direktnom pozivu učitaj kanonski `docs/tehnika/standardi/SC-BEH-01-PONASANJ
 
 ## Radni modul obuke — Parko (07.12.2026)
 
-Za organski izlazak i povratak koristi [modul obuke](../../../docs/qa/PARKO-ORGANIC-MOTION-TRAINING.md) pre editora: samostalna dijagnoza, proba na identifikovanom GLB-u, razlikovanje transporta mase od gubitka punoće, ponovno učitavanje i prenos na izlazak bez nagoveštaja. Rendering i auditor zadržavaju odvojene nadležnosti. SC-A10.1 i SC-KG-01 ostaju; modul nije novi standard, master ili kvalifikacija. Mentorski ključ ne čitati pre predaje.
+Za organski izlazak i povratak koristi [modul obuke](../../../docs/qa/PARKO-ORGANIC-MOTION-TRAINING.md) pre editora: samostalna dijagnoza, proba na identifikovanom GLB-u, razlikovanje stvarnog transporta mase i dozvoljene lokalne kontrakcije od globalnog skaliranja ili skrivanja, ponovno učitavanje i prenos na izlazak bez nagoveštaja. Rendering i auditor zadržavaju odvojene nadležnosti. SC-A10.1 i SC-KG-01 ostaju; modul nije novi standard, master ili kvalifikacija. Mentorski ključ ne čitati pre predaje.

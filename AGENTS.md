@@ -6,6 +6,10 @@
 
 Pre svake izmene utvrdi stvarni checkout, commit, ulaz, module, opseg i dokaze. Pregledana baza: `f374b733baf1196102bf7c5c8487ac3066f787e9`, aplikacija 0.1.0, ES moduli, bez starog monolitnog builda i SW. Ovo nije trajni pin ni dokaz produkcijskog deploy-a.
 
+## Funkcionalno usmeravanje — QA kandidat
+
+Za kratke pozive grupa i multidisciplinarne zadatke učitaj [coordinate-team](.agents/skills/coordinate-team/SKILL.md) i odgovarajući odeljak [SC-BEH-01](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md). SC-BEH-01 je jedini normativni izvor; status kandidata i postojeći gate-ovi ostaju. Poziv grupe nije dokaz zasebne sesije.
+
 ## Pre bilo kakve izmene
 
 > **QA kandidat, 28.11.2026:** [Obavezni preflight — Forced Download / Forced Read](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#obavezni-preflight--forced-download--forced-read-qa-kandidat-28112026). Za pilot primeni kompletno i sveže čitanje, task-specific rasuđivanje i izvršni dokaz do kraja; ne tretiraj kandidata kao aktiviran standard. Važeća pravila i dozvole ostaju nepromenjeni.
@@ -80,6 +84,8 @@ Use the SC-DEBUG-01 phase B contract where applicable. Historical tools/qa/runti
 Aktuelni identitet paketa i svakog skilla je u [DOC-003 registru](https://github.com/tihidon/agenti/blob/main/agenti-GPT/docs/README.md#doc-003--aktuelni-agent-team-registar-snapshot-26112026); primeni DOC-VER-01 iz SC-AGENT-01. Team paket koordinira postojeći SC-DEC-01. DOC-003 razlikuje verzije paketa na sajtu i lokalnih repo profila. Grafički specijalista koristi [projektni rendering candidate](.agents/skills/snail-city-rendering-performance/SKILL.md) kada je odgovarajući zadatak; podržava D1/D3/D4/D6, ne menja vlasnike faza. Bez stvarne delegacije prijaviti sekvencijalno izvršavanje. D7 status zavisi od izvršenih provera i originalnih dokaza. Handoff prema SC-DEC-01 ostaje kanonski.
 
 ## Zajedničko ponašanje svih agenata
+
+Za samostalni izbor, praktičnu proveru i promenu neuspešne tehnike primeni [dopunu SC-PRO-01](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#samostalno-pronalaženje-ispravnog-tehničkog-pravca--odluka-vlasnika-08122026-kandidat-za-integraciju) prema njenom statusu kandidata. Obuhvata sve uloge i podagente; ne menja granice ovlašćenja ni SC-KG-01/D7/D8.
 Pre zadatka primeni [SC-BEH-01](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) uz SC-DEC-01 i SC-REL-01. Važi za sve projektne uloge unutar stvarne hijerarhije instrukcija platforme. Za specijalizovane preglede koristi [pravnog specijalistu](.agents/skills/snail-city-legal/SKILL.md), [defanzivnog auditora](.agents/skills/snail-city-defensive-auditor/SKILL.md) i [kontrolora rada agenata](.agents/skills/snail-city-agent-conduct/SKILL.md). D7 i autorizacija vlasnika idu kroz postojeći SC-DEC-01 postupak. Istorijski Team plugin v0.3.0 sadržao je prateće uputstvo.
 
 ### Obavezna proaktivnost i usvajanje znanja
