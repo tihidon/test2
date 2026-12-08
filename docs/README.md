@@ -512,3 +512,7 @@ uslove za otključavanje viših nivoa i pravila za glavne izvore XP-a.
 ## Funkcionalne stručne grupe — QA kandidat (07.12.2026)
 
 [SC-BEH-01](tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) je jedini normativni izvor grupnog usmeravanja. [Repo skill](../.agents/skills/coordinate-team/SKILL.md) upućuje na taj izvor; [PR #15](https://github.com/tihidon/test2/pull/15) sadrži razradu. U SC-BEH-01 je zabeležen sintetički pilot 42/45 pa 45/45, uključujući prekid procesa; originali nisu ponovo preneti u repo. Nema potvrde aktivacije, nezavisne delegacije, D7/D8 ili produkcije.
+
+## Parko — radna obuka dizajnera (07.12.2026)
+
+[Organski izlazak i povratak](qa/PARKO-ORGANIC-MOTION-TRAINING.md): vežba samostalne dijagnoze, transporta mišićne mase, ponovnog uvoza GLB-a i prenosa znanja. Vezano za postojeći SC-A10.1 i SC-KG-01; nije promena kanona, igre ili formalna kvalifikacija. Praktična obuka i D7 nisu izvršeni.
