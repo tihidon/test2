@@ -1,6 +1,6 @@
 # GAME-FIRST 3D — istraživačka vodilja Snail City
 
-Datum: 09.12.2026. | Revizija: 0.1 | Status: dokumentacioni kandidat / ZADRŽI ZA QA za trajno usvajanje i izvršne promene.
+Datum: 09.12.2026. | Revizija: 0.2 | Status: dokumentacioni kandidat / ZADRŽI ZA QA za trajno usvajanje i izvršne promene.
 
 Odluka vlasnika: napraviti zajednički dostupan dokument, upoznati sve relevantne uloge; pitanja arhitekture podležu mogućoj korekciji ako to nalaže tehničko rešenje. Odobren je dokument i istraživački pravac, ne unapred određena biblioteka, izmena runtime-a, trošak, merge ili deploy. Baza dokumenta: test2 `60ab2044c18652f193a01b5fdd71895f3980ebc4`.
 
@@ -108,3 +108,61 @@ Za svaku stvarnu ulogu iz aktuelnog DOC-003 registra, Coordinator u postojećem 
 Jedan postojeći SC-DEC-01 zapis: baseline/kandidati/rollback, originalni GLB i SHA, read-back, komande i verzije, poreklo, tabela rezultata, raw trace, snimci, negativne kontrole, A/B/R, odluke i odbijeni pristupi, nalaz o arhitekturi, predlog integracije, redigovana auditorska predaja, D7 i D8. D0/D1/D3/D5 Architecture/Engineering; D2/D4/D6 QA uz Rendering; D7 interna provera, D8 vlasnik. Ako nema dokaza, BLOCKED/NOT RUN prema uzroku. Bez promene produkcije, sejva, ekonomije, aktivnih skillova ili dozvola ovim dokumentom. Ako je dokument spojen, primeniti PMV u docs-only opsegu.
 
 Početni praktični posao: identifikovati tačan Parko GLB od približno 25 MB, inventarisati ga, zamrznuti vizuelni ugovor i testne scenarije, pa napraviti uporedive GAME kandidate u odobrenom LAB-u. S1–S7, stvarni mobilni testovi, stručne pojedinačne predaje i D7 nisu izvršeni ovim dokumentom. Radni budžeti, ponderi i izbor serija su predlozi. Dugoročno, tek nakon potvrde tehnologije: ponovljiv authoring/export pipeline i parametarski alat za referentne faze, akcije, trajanje i intenzitet, uz automatsku validaciju i ljudski pregled.
+
+## 13. Lekcije iz stvarnog M1 razvoja V33–V93 — kandidat za obuku agenata
+
+Vlasnik je dostavio devet istorijskih GLB-a (V33, V37, V45, V49, V57, V64, V74, V79, V85), V93 iz prethodne predaje i Snail_City_Organic_Tissue_Rigid_Shell_Sources.txt (SHA-256 c733e67729d837cd4b689fecde4d6a9563ec0562fc98d5faa7643e2e358e4d4a). Ovo je M1, ne Parko. Dokument Sources je predlog, ne dokaz implementiranih API-ja, parametara ili usvojenog standarda. Izvorni GLB-i nisu menjani. Jedan izvršilac, ne nezavisni agenti. V91/V92 i verzije između uzoraka nisu dostupne, ne pripisivati tačan uzrok određenoj neviđenoj reviziji.
+
+### Izvršeni dokaz i njegov opseg
+
+Python 3.13.5 / NumPy 2.3.5, GLB header, JSON i binarni accessori; 10 modela, 190 pojedinačnih morf pozicija, 902 uzorka lokalne interpolacije 22 LINEAR weight kanala (41 tačka po kanalu, uključeni krajevi), upoređeni SHA-256 atributa, indeksa, rig/nodes/skin, inverse bind matrica i svih klipova. Kontrole: sintetički kolaps trougla daje nultu površinu, dosledno preindeksiranje čuva površinu. Prag za skoro degenerisani trougao: površina < 1e-10 × dijagonala bbox osnovnog tela na kvadrat; radni dijagnostički prag, ne release standard. To nije test vizuelnog defekta, post-skin geometrije, samopreseka ili kolizije; konačan rezultat zavisi od stvarnog prikaza. Nisu proverene sve tačke neprekidnog vremena.
+
+| Verzija | GLB B | Skoro degenerisani trouglovi osnovnog tela | Najveći broj u uzorkovanom morf klipu |
+|---|---:|---:|---:|
+| V33 | 28816352 | 1013 | 1363 |
+| V37 | 28816368 | 1013 | 1360 |
+| V45 | 28816520 | 1013 | 1322 |
+| V49 | 28816512 | 1013 | 1315 |
+| V57 | 28816516 | 1013 | 1314 |
+| V64 | 28816520 | 1013 | 1314 |
+| V74 | 28816520 | 1013 | 22304 |
+| V79 | 28816516 | 1013 | 23616 |
+| V85 | 26808168 | 0 | 20920 |
+| V93 | 26809928 | 0 | 20917 |
+
+- V33–V79: 45141 verteksa/89954 trouglova tela, isti indeksi i osnovne pozicije; 687 boundary i 363 nonmanifold ivica na sirovim indeksima (ne weld, mogu uključivati export seam). Kućica 67650 V/135296 T, identični atributi i indeksi. V33→V37 menja 17 pozicionih/normalnih targeta i dva LAB klipa; V37→V45 9 targeta; V45→V49 10, bez izmene klipova; V49→V57 10 i dva klipa; V57→V64 9, bez izmene klipova. Ne zaključivati da je naziv operacije dokaz uspeha.
+- V64→V74: šest promenjenih pozicionih/normalnih targeta (10,12,13,14,15,16), dva LAB klipa, bez promene osnovne mreže ili skin/bind/nodes. U uzorku povratka u 2,7 s: 22304 skoro degenerisanih, 21308 novih u odnosu na bazu, 918 tačno nultih. Pri strožem pragu 1e-12 ostaje 16229. To je dokaz velike razlike lokalne površine, ne automatski vidljivi defekt. Prvi veliki skok je u intervalu V64–V74, tačna međurevizija i autor uzroka nepoznati. V74→V79: 5 morfova, boja, LAB retract; maksimum 23616.
+- V79→V85: promenjeni svi osnovni atributi i indeksi obe mreže, svi morfovi; telo 43883 V/87762 T, kućica 58485 V/116966 T. Na sirovim indeksima tela 0 boundary/nonmanifold, u osnovnoj pozi 0 skoro degenerisanih trouglova. Skin/node i inverse bind potpis isti; to nije dokaz kompatibilnosti morph paketa. U povratku 3,4 s ostaje 20920 skoro degenerisanih (0 tačno nultih u tom uzorku). Osnovna topologija sređena, deformacioni problem nije rešen ovim merilom. Promena kućice između verzija nije sama po sebi dokaz deformacije tokom klipa.
+- V85→V93: osnovni atributi/indeksi obe mreže isti, rig/nodes i inverse bind isti, promenjeni targeti 3,4,6,7,8,9,10,11,12,13,14,15,16 i tri klipa (retract, oba LAB ciklusa). V93 extras deklaracija LAB_V86_trial_slots preuzima 3,4,7,8 za kubne kontrolne tačke; targetNames i LAB nazivi još nose starije oznake V18/V28, scope metadata V25 u svih deset. Isti naziv ili rig nije dovoljan za semantičku kompatibilnost. Proveriti sve presete i mapiranje klipova, uključujući obični retract. V93 u LAB retract 3,4 s: 20917 skoro degenerisanih, 0 tačno nultih, 10362 pri 1e-12. Ne tvrditi da su svi nulti ili vizuelno vidljivi.
+- Svih 10: kućica ima jednu aktivnu kost Shell sa zbirnom težinom 1. U V33–V79 obični retract ipak animira pretke Pelvis (skala 0.19–1) i ShellMount (1–5.263158). To može biti kompenzacija, ali ne dokazuje rigidnost između ključeva; proveriti stvarni world transform, singularne vrednosti, rastojanja i kontakt. U V85/V93 nema nejediničnih animiranih scale vrednosti na pregledanom lancu kućice; pozitivan strukturni nalaz, ne kompletan dokaz rigidnosti.
+- V33–V79: morf payload 20.584.296 B (pozicije i normale po 10.292.148), geometrija 8.028.408 B. V85/V93: morf payload 20.010.648 B, geometrija 6.551.504 B, animacije 97.436 B, 38.300 B standardnim referencama nepokriveno (ne brisati bez custom pregleda). 19 targeta kroz sve verzije. Za V93 74,64% paketa čine morfovi; odvojeni kompletni GLB po akciji bi duplirao najveći trošak. Sparse proba iz prethodne predaje ne donosi uštedu na gustim deltama V93; gzip je transfer, kvantizacija numerički kandidat, ne gotov eksport.
+
+Originali: ZIP M1-V33-V93-training-evidence.zip, SHA-256 3da3a3f91e509b0d6fbaed244e04e624517fbf5b5c4e88170a8edd3bde1c91d7, dostavljen vlasniku u razgovoru (nije uploadovan u repo), sadrži skripte, JSON sa svim punim hash-evima, logove i uputstvo reprodukcije. V93 SHA-256 c5da7ab66fff540c80f923641d891bd1722f368e15913dc846a6c0430f5af154.
+
+### Šta izbegavati, šta popravljati, čime se služiti
+
+1. Ne proglašavati sveže verzije boljim, niti ponavljati Smooth/Sinc samo prema nazivu. Freeze baseline i prve razlike; prvo V64/V74 isti topology i relevantni uzorci, izolovati promenu targeta naspram weight kanala, uz očuvanje ispravnih delova V85/V93. Promena jedne promenljive, zatim interakcije. Ne preskakati prethodni klip.
+2. Ne kompresovati tkivo u matematički skoro jednu tačku samo da nestane; lokalno preraspodeliti preseke, održati vidljivi oblik i obod, zaštititi stopalo i lice. Uporediti lokalno pre i posle skinninga; topološki, near-zero, normalni ugao, kontakt/samopresek i vizuelni oracle odvojeni. Ne zahtevati konstantnu zapreminu. Pozitivan topology rezultat V85 sačuvati, ne vraćati staru mrežu samo zbog bolje lokalne metrike V64.
+3. Od Sources predloga koristiti prvo parametarski Surface Flow/curve sa nezavisnim rx/ry presecima, lattice/FFD i lokalne korektivne morfove kao offline kandidate, uz zaštićene zone i stabilnu korespondenciju verteksa. SDF/koliziona pomoćna mreža je kandidat za kontakt, ne dokaz samopreseka niti automatska korekcija. Testirati prvo minimalnu razlikovnu probu, potom PBD/XPBD/FEM/MPM samo ako jednostavnije ne zadovoljava; ne uvoditi solver ili library automatski. Surface Flow i funkcije flowAlongPath, fitToAperture, growEyeStalks itd. su predlozi sopstvenog API-ja, ne postojeće funkcije. Parametri mekoće nisu izmereni fizički parametri.
+4. Odvojena kruta kućica sa stvarnim otvorom, jedan rigidni kontroler; dozvoljene translacije i rotacije. Ne oslanjati se samo na jednu kost: proveriti roditeljske transformacije i bind, veličinu i rastojanja tokom svih klipova; skalirana kompenzacija može varirati između ključeva.
+5. Organska anatomija: masa nisko kroz otvor, širenje, glava, pupoljci, pipci, oči, lice; povratak zasebno (mimika, pokrivanje očiju, povlačenje pipaka, kompaktno tkivo, uvlačenje). Ne zamenjivati organski rast globalnim scale-om/opacity; ne presuđivati prema nazivima V37/V64. Očitati i renderovati stvarne međukadrove; proveriti odsustvo prodora i vidljivost u svim ugovorenim uglovima. Ovaj istorijski pregled nije dokaz redosleda anatomije.
+6. Ne pretpostavljati da GLB prenosi Blender authoring modifikatore. Bake na stabilni rig/morfove, reimport u nezavisan renderer, validacija accessora i svih klipova, uključujući normala/boje/materijale, presete i trial slot semantiku. Izvorna deklaracija nije lanac dokaza; za trajnu bazu znanja Training mora proveriti primarni i nezavisni drugi izvor.
+7. Game-first: odvojiti master od GAME asseta; retopologija sa zajedničkom mapom svih atributa i targeta, selektivno gušće oko očiju/otvora, deljeni rig, istražiti manji broj korektivnih morfova uz vizuelni oracle, kvantizaciju i kompatibilnu kompresiju. Ne birati renderer pre poređenja stvarne potrošnje i kvaliteta. Arhitektura otvorena za korekciju kada dokazi nalažu.
+
+### Konkretna nadogradnja obuke po ulogama (kandidat, ne aktivacija ili kvalifikacija)
+
+| Uloga | Nova praktična kompetencija i minimalni dokaz |
+|---|---|
+| Coordinator / Handoff | Verzija, SHA, stvarni stage i clip mapa; zamrznuti kontraprimer, predati prvi neuspeh i rollback. Ne proglasiti V93 finalnim zbog imena. |
+| Training | Razlikovati lokalnu near-zero metriku od vidljivog defekta; preneti princip na svež kandidat; uporediti FFD/curve/SDF i korektivne morfove iz dva izvora, izolovana proba. |
+| 3D Master Creator / Organic QA | V64→V74: izolovati šest promenjenih targeta i dva weight klipa uz istu topologiju. Proveriti površinu, normalu, kontakt, siluetu, skin i sve klipove. Očuvati topološko poboljšanje V85. |
+| Visual Design | Redosled anatomije u emergence i return, karakter na 1–2 cm, isti ugao i vreme; ne zameniti referencu generičkim pužem. |
+| Rendering | Rigidnost lanca i bind, stvarni reimport, problem normala vs geometrija, uzorkovanje među ključevima i post-skin; rasterizacija nije dokaz kolizije. |
+| Architecture / Engineering | Semantička kompatibilnost targetNames/slotova, preset i clip ID; dokazati NO-CHANGE/minimalnu korekciju/alternativni backend. Odvojiti authoring, asset package, renderer i domain/clock/save. |
+| Stress / Chromium QA | Uporedive scene i stvarni uređaji, cold/warm, lifecycle, fallback, frame time i memorija; bez tvrdnje o FPS iz GLB-a. |
+| QA Planning / Assurance | Prag i oracle pre probe; različiti pragovi i tačne nule; ne proglasiti zatvorenu mrežu bezkolizionom; validirati malformed i nekompatibilne pakete. |
+| Defensive Auditor | Read-only redigovani nalazi: tražiti dokaz prve razlike, ne prihvatiti PASS iz metadata ili topologije; odbraniti korisnu V85 promenu, predati QA-u minimalnu proveru. |
+| Reliability / D7 Controller / Conduct | Originalni dokaz i tačna revizija, odvojiti test, kvalifikaciju i odluku vlasnika, ne samopotvrđivati. |
+| Legal / Marketing / Release | Poreklo/licenca, stvarna veličina i prikaz, neobećavati performanse ili release na osnovu LAB-a, PMV kad primenljiv. |
+
+Sledeći ciljani test: na odobrenim kopijama V64/V74 ista osnovna mreža, izolovana matrica 2×2 (V64 morfovi/weights, V74 morfovi/weights, oba ukrštena), iste fizičke tačke i svi relevantni klipovi; prvo proveriti indeks/target semantics i prikaz. Zatim V85/V93 kao kandidati sa čistom osnovnom mrežom, ispitati zaštićenu lokalnu preraspodelu i kontinuirane međukadrove. Ne usvajati metode samo iz ove istorijske dijagnostike. D7 i pojedinačne kompetencije ostaju nepotvrđene, nezavisne sesije nisu pokrenute. Bez izmene produkcije, mastera ili aktivnih skillova.
