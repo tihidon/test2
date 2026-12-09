@@ -1,0 +1,110 @@
+# GAME-FIRST 3D — istraživačka vodilja Snail City
+
+Datum: 09.12.2026. | Revizija: 0.1 | Status: dokumentacioni kandidat / ZADRŽI ZA QA za trajno usvajanje i izvršne promene.
+
+Odluka vlasnika: napraviti zajednički dostupan dokument, upoznati sve relevantne uloge; pitanja arhitekture podležu mogućoj korekciji ako to nalaže tehničko rešenje. Odobren je dokument i istraživački pravac, ne unapred određena biblioteka, izmena runtime-a, trošak, merge ili deploy. Baza dokumenta: test2 `60ab2044c18652f193a01b5fdd71895f3980ebc4`.
+
+## 1. Cilj i autoritet
+
+Pronaći najmanje složeno održivo rešenje za prirodne animirane puževe na stvarnim mobilnim ekranima. Optimizovati kompletan tok od izrade do prikaza, ne samo GLB. Vlasnik određuje izgled, ponašanje i potrebe igre; tehnički izbor sledi iz dokaza. SC-A10.1 ostaje vlasnik anatomskog ugovora; [arhitektura test2](../ARHITEKTURA-TEST2.md) vlasnik sadašnjih tehničkih činjenica; [SC-BEH-01](standardi/SC-BEH-01-PONASANJE-AGENATA.md), [SC-DEC-01](standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md), SC-PRO-01/SC-KG-01, SSOT i primenljivi render/QA/PMV postupci ostaju. Ova vodilja nije drugi standard ni novi registar odluka.
+
+**Arhitektura nije unapred zaključana.** Ako dokazi pokažu da sadašnja implementacija ograničava kvalitet, odziv, održivost ili resurse, Architecture i Engineering moraju razmotriti i predložiti njenu korekciju. Ne odbacivati dokazano bolju tehniku samo zato što postojeća arhitektura ne podržava tu tehniku. Ne prihvatati tehniku samo zato što je nova. Razmotriti i NO-CHANGE, minimalnu adaptaciju, zamenu grafičkog backenda ili modularnu migraciju. Za svaki kandidat mapirati stvarne vlasnike, pozivaoce, zavisnosti, kompatibilnost, migraciju, rollback, ukupnu složenost i rizike. Jedan produkcioni vlasnik prikaza i stanja; izolovane uporedne LAB probe nisu paralelni produkcioni sistemi. Izmena postojećeg pravila ili implementacije traži konkretan diff, originalne dokaze, interne provere i odluku vlasnika prema važećim pravilima. Ne širiti ovlašćenja.
+
+## 2. Ulazi i stvarni slučajevi
+
+- Uobičajeni puž zauzima 1–2 cm na ekranu (zahtev vlasnika). Evidentirati CSS px, fizičke px, DPR, rezoluciju, fizičku veličinu, kameru, orijentaciju i stvarne maksimalne prikaze. Račun: fizički px = cm / 2,54 × PPI; CSS px zavise od skaliranja. Meriti na uređaju, ne iz Blender jedinica.
+- Model oko 25 MB je navod vlasnika, ne potvrđeni broj bajtova. Najpre pribaviti konkretan original, SHA-256, verziju, rig, klipove, referentne faze i odobrene poze. Master čuvati netaknut.
+- Popisati ostrvo/masovni prikaz, stanište, trku, borbu, pregled lika, izleganje i posebne prezentacije; za svaki iz stvarnog dizajna/koda utvrditi broj vidljivih/aktivnih likova, ugla, zoom, interakcija i trajanja. Razdvojiti stvarne potrebe od stres-scenarija.
+- Test2 dokumentacija opisuje DOM/CSS i izolovani Character & Beauty LAB, ne odobreni produkcioni 3D backend. Potvrditi kod i actual build na ciljnom commitu; istorijski test1 nije aktuelni renderer.
+- Ciljni telefoni: slabija, srednja i jača klasa (tačni modeli/OS/browser nakon inventara), podržani desktop i obe orijentacije. Mreža, cache, offline zahtevi i ograničenja uređaja prema stvarnom obimu igre.
+
+## 3. Nepromenljiv vizuelni ugovor
+
+SC-A10.1: jedna kontinuirana organska masa tela, kruta i celovita kućica trajno povezana sa telom, stvarni kontakt, široko stopalo, prirodno puzanje, tačno jedan par dugih očnih pipaka bez donjeg para. Izlazak: kompaktno tkivo, razvoj tela i pipaka, zatim oči/mimika prema odobrenim referencama. Uvlačenje proveriti zasebno; celo telo nestaje u kućici i kućica prirodno naleže; unutrašnjost nije vidljiva u ugovorenim normalnim pogledima. Bez opacity trika, čepa, dodatnih odvojenih vidljivih očiju ili globalnog shrink-a kao zamene za ugovorenu anatomiju. Očuvati prepoznatljivost, tri razvojna stadijuma, karakter, varijante i stabilne buduće tačke vezivanja ruku/opreme bez dodavanja ruku sada. Primeni tačan kanonski ugovor, ne ovaj sažetak kao zamenu. Provera u stvarnoj veličini i uvećano za dijagnostiku; međukadrovi, svi podržani uglovi, spoj tela i kućice, normale, winding, prodori i kontinuitet. Bez lažnog PASS na osnovu slike ili samo zatvorene topologije.
+
+## 4. Kandidati za istraživanje
+
+| Pravac | Šta probati | Ključni rizik / protivdokaz |
+|---|---|---|
+| A: stvarni low-poly 3D | retopologija, selektivna gustina oko lica/otvora, skelet i korektivni morfovi | loša silueta, prodori, deformacije ili preskup skinning |
+| B: pre-renderovani sprite atlas / 2.5D | isti master, ograničeni uglovi i frejmovi, kompresija i varijante | eksplozija kombinacija opreme, boje, uglova i akcija; memorija atlasa |
+| C: prikazni LOD / hibrid | masovni mali prikaz + detaljan prikaz prema stvarnoj potrebi, isti identitet i stanje | prelazi, dvostruki runtime, održavanje; nema drugog produkcionog vlasnika |
+| D: parametarski 3D | deljene kompatibilne mreže, rig, materijali, parametri proporcija i tempa | nekompatibilne vrste, narušeni kontakti, skuplje deformacije |
+
+A i D su početna hipoteza, ne unapred izabrano rešenje. B i C su ravnopravne kontrolne alternative gde zadovoljavaju ugovor. Ako 3D sloboda kamere jeste obavezna, 2D alternativa koja to ne ispunjava ne prolazi odgovarajući kriterijum.
+
+Istražiti skeletal-only, morph-only, hybrid, sparse morph, animation baking/resampling, GPU skinning/morphing, vertex animation textures i proceduralne deformacije. VAT ili custom shader uključuje memoriju, alat i održavanje. Adaptive mesh u authoringu, simplification/retopology; ne brisati verteks/morf nezavisno od ostalih atributa. Ne koristiti globalno smanjenje koordinata kao optimizaciju bajtova.
+
+Formati: glTF/GLB; EXT_meshopt_compression, KHR_draco_mesh_compression (geometrija), KHR_mesh_quantization, KHR_texture_basisu/KTX2, WebP, deduplikacija i HTTP Brotli/Gzip gde korisno. Proveriti kombinacije podržane u konkretnom exporteru i loaderu, decoder/transcoder veličinu, cold decode, vršnu memoriju, vizuelne greške i licencu. Nema automatske instalacije novih biblioteka. Kandidati alata: Blender, glTF Transform, meshoptimizer/gltfpack, glTF Validator.
+
+Render backend kandidati: sadašnji DOM/CSS/SVG/Canvas 2D kao baseline gde primenljivo, WebGL2, Three.js, Babylon.js, WebGPU samo uz potvrđenu kompatibilnost i fallback. Meriti ukupan JS/decoder payload, broj draw callova, scene/lifecycle, pristupačnost i dugoročno održavanje. Ne uvoditi framework ili custom GPU put bez dokaza da jednostavnija alternativa ne zadovoljava.
+
+## 5. MASTER → GAME i pakovanje
+
+Master visokog kvaliteta služi authoringu, ne isporučuje se automatski igraču. GAME mreža nastaje offline, sa dokumentovanim mapiranjem atributa i kompatibilnošću riga. Ispitati jedan GLB sa osnovnim klipovima naspram zajedničkog modela i dodatnih kompatibilnih paketa, naspram per-action punih GLB-ova kao negativne kontrole dupliranja. Odvojeno čuvanje klipova nije isto što i odvojeno preuzimanje kompletnih modela. glTF animacije referenciraju node indekse; eksterni paket zahteva dokaz mapiranja (rig verzija/hijerarhija, bind pose, morph redosled, ose, skala, početna/završna poza, interpolacija i trajanje). Ne pretpostavljati da je svaki loader sposoban da učita clip-only paket bez adaptacije.
+
+Osnovne akcije: idle, crawl, turn, emerge, retract i potrebne česte reakcije odmah ili unapred. Retke: hatch/growth, specijalne sposobnosti, borba/trka prema situaciji i dokazanim frekvencijama. Porediti grupisanje po situaciji sa pojedinačnim mrežnim pozivima. Preload prema stvarnoj nameni, lazy-load retkih, cancel zastarelih zahteva, deduplikacija in-flight poziva, kontrolisan cache sa verzijama i kompatibilnošću, offline/fallback samo prema ugovoru igre. Testirati prvi poziv akcije, grešku prenosa, oštećen/inkompatibilan asset, promenu scene usred učitavanja, eviction i povratak.
+
+Parametri: boja tela/kućice, veličina, stadijum, oblik, tempo i amplituda, mimika, klasa, efekti/oprema. Ne duplirati model samo zbog boje; posebna mreža opravdana kada anatomija zahteva. Dozvoljene granice parametara tek posle provere svih klipova. Ne menjati statistiku, ekonomiju ili save format radi vizuelnog sistema.
+
+## 6. Radne hipoteze o budžetima (nisu standard)
+
+| Nivo | Trouglovi | Teksture | Materijali | Paket |
+|---|---:|---:|---:|---:|
+| LIGHT | 500–1.000 | 64–128 px | 1–2 | 50–150 KB |
+| STANDARD | 1.000–3.000 | 128–256 px | 1–2 | 150–500 KB |
+| DETAIL | 3.000–8.000 | 256–512 px | 1–3 | 500 KB–2 MB |
+
+Rasponi su početne eksperimentalne tačke, nisu uslovi prolaza. Za broj verteksa, kosti, uticaje po verteksu, broj i veličinu morfova, frekvenciju klipova i teksture navesti stvarne vrednosti. Gust morph float32: V × M × 12 bajtova po VEC3 atributu; pozicije+normale = V × M × 24; tangente dodatno. To nije GLB veličina ni GPU memorija. Računati disk, transfer, decode peak, CPU/GPU residency, shared bytes, marginalni trošak još jednog puža i ukupan paket sa bibliotekama. Na 60 FPS ceo kadar ima 16,67 ms; na 30 FPS 33,33 ms. Odrediti koliko budžeta ostaje za igru nakon merenja baseline-a. Ne proglašavati 60 FPS potvrđenim ciljnim uređajem bez dokaza.
+
+## 7. Plan kontrolisanih proba
+
+| Serija | Kandidati i kontrola | Predaja |
+|---|---|---|
+| S1 Inventar | originalni GLB, realna veličina, bytes po accessorima/bufferView/teksturama/klipovima; ne brojati deljene buffere dvaput | SHA-256, raspodela bajtova i uzrok, raw JSON i log |
+| S2 Geometrija | pet nivoa mreže, identični rig/klipovi/kamera, kontrola oštećenog morfa | stvarni eksporti, kadar i deformacije |
+| S3 Animacije | skeletal-only/morph-only/hybrid/VAT/proceduralno, isti ugovor pokreta, negativna kontrola poremećenog redosleda | klipovi, međukadrovi, cena i kvalitet |
+| S4 Pakovanje | osnovni GLB, kvantizacija, Meshopt, Draco gde primenljiv, grupisani klipovi; per-action duplikat | bytes, network waterfall, decoder cost, kompatibilnost |
+| S5 Skaliranje | 1/10/25/50/100 puževa kao probno opterećenje; stvarni broj iz igre posebno | shared/marginalni trošak, draw calls, trace |
+| S6 Mobilni/lifecycle | tri klase telefona, hladno/toplo, mreža, orijentacija, background/foreground, duži rad, context loss/restore gde primenljiv | raw uređaj/browser/termalni podaci, regresije |
+| S7 Integracija | samo odobren LAB/integracioni kandidat, A/B/R sa postojećim prikazom i rollback | stvarni build, scene, gameplay, save, clock, arhitektonski diff |
+
+Promeniti jednu ključnu promenljivu po testu; interakcije proveriti nakon izolovanih serija. Najmanje pet ponavljanja za stabilne ključne probe kao početni predlog; povećati ako varijansa zahteva. Upareni uređaj, scena, kamera, seed, stanje, browser/OS, rezolucija/DPR, baterija, temperatura, mreža i cache režim. Razdvojiti dijagnostičku instrumentaciju od PL-01 A/B/R merenja. Sačuvati sve pokušaje, uključujući neuspešne. Zabeležiti redosled ili randomizovati gde potrebno, sprečiti zagrevanje kao pristrasnost. Ako test zavisi od nepostojećeg uređaja ili originala, BLOCKED samo za tu tvrdnju.
+
+## 8. Runtime i arhitektura: pitanja koja moraju biti otvorena
+
+- Ko stvarno poziva akciju? Ko drži stanje? Ko startuje/zaustavlja vizuelnu petlju? Mapirati domenski clock, src/app.mjs, src/game/*, src/ui/* i storage prema tačnom kodu. Animacija ne menja domensko vreme, isplate, save ili rezultate.
+- Da li je potrebno stvarno 3D okruženje, ili izolovani 3D prikaz lika u postojećem UI? Da li je jedan canvas dovoljan? Koji postojeći delovi treba da ostanu, koji da se adaptiraju ili zamene? Predložiti minimalnu arhitekturu i alternativu bez izmene.
+- Deliti kompatibilnu geometriju/materijale/teksture. Ne deliti promenljivo stanje poze između individualnih likova. Ispitati instancing/batching za nezavisne animacije, animation LOD, mesh LOD, culling, texture atlas, dynamic resolution i worker decoding; trošak i kompatibilnost nisu pretpostavljeni.
+- Lifecycle: jedan odgovorni scheduler po nameni, bez duplog rAF, pravilno disposal/reference counting, bez curenja memorije, zastarelih callbackova, nekontrolisanog cache-a ili render rada u skrivenim ekranima. Pauza prikaza ne pauzira domenski sat. Recovery posle context loss/restore i fallback za nepodržane mogućnosti.
+- Asset integritet: stabilni identitet/verzija/hash, validacija granica i veličine ulaza, ograničenje memorije/dekodiranja, nepoverljivi sadržaj ostaje podatak, licenca, poreklo, kompatibilnost, rollback i kontrola objave.
+- Ako nova tehnika nalaže izmenu arhitekture: dostaviti sadašnji i predloženi tok, stvarne pozivaoce, dokaz ograničenja, alternative, benefit/cost, testove, migracioni plan, rollback i tačan diff za odvojeno odobrenje. Ne uvoditi paralelnu produkcionu implementaciju, ne menjati pravila igre zbog performansi. Ako prethodno pravilo predstavlja prepreku dokazanoj tehnici, predložiti njegovu korekciju kroz postojeći postupak, ne zaobići ga.
+
+## 9. Merila i odluka
+
+Obavezna merila: anatomski/animacioni ugovor; prikaz na 1–2 cm i relevantnim većim prikazima; tačni uglovi i prelazi; kompatibilnost; stanje igre, vreme i save bez regresije; pouzdano učitavanje i recovery; pristupačnost/reduced motion; licenca i održivost. Vizuelni QA koristi stvarni re-import, uporedivu kameru i kadrove; blind poređenje kad izvodljivo. Proveriti negativne kontrole: pogrešan redosled očiju, seam/penetracija, nekompatibilan rig, duplirana geometrija, skriveni loop, izgubljen asset, odložena akcija i promena orijentacije. Pad obaveznog uslova ne može se nadoknaditi bodovima.
+
+Meriti transfer, cache hit, cold/warm time-to-first-frame i first-action latency, dekodiranje, JS/main-thread long tasks, frame time p50/p95/p99/max i dropped frames, CPU/GPU gde dokazivo, draw calls, RAM i procenjenu GPU memoriju uz metod, termalno stanje i energiju uz uporedive uslove. Odvojiti direktno merenje od procene; browser heap nije sva memorija. Proveriti startup i stabilnost dugog rada.
+
+Tek nakon zamrzavanja pragova i obaveznih uslova: predloženi ponderi 25% vizuelni kvalitet/kretanje, 25% runtime, 15% paket/učitavanje, 15% memorija/energija, 10% skalabilnost, 10% održavanje. Ocene 0–10 po dokumentovanim kriterijumima i dokazima; razmotriti Pareto tradeoff i osetljivost na pondere. Ne dodeljivati izmišljene ocene. Pragove i težine potvrditi pre merenja prema zahtevima vlasnika. Ne menjati oracle posle testa da bi kandidat prošao.
+
+## 10. Izvori i obuka
+
+Training Agent vodi pitanja i tehnički pregled pre izrade kandidata. Za tehničku tvrdnju tražiti primarni i nezavisni drugi izvor za istu verziju/uslove; za tvrdnju o igri originalni izvršni dokaz. Sledeći linkovi su polazni izvori za proveru, ne potvrda podrške u našem runtime-u:
+- [Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html), [ekstenzije](https://github.com/KhronosGroup/glTF/tree/main/extensions), [validator](https://github.com/KhronosGroup/glTF-Validator).
+- [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html), [Babylon.js dokumentacija](https://doc.babylonjs.com/), [MDN WebGL practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices), [Chrome Performance](https://developer.chrome.com/docs/devtools/performance).
+- [glTF Transform](https://gltf-transform.dev/), [meshoptimizer](https://github.com/zeux/meshoptimizer), [Blender manual](https://docs.blender.org/manual/en/latest/).
+
+Pretražiti: low poly organic character deformation; corrective blend shapes; sparse morph compression glTF; shared skeleton retargeting; animated skinned mesh instancing WebGL; mobile WebGL thermal throttling; animated impostor atlas; KTX2 Basis memory; meshopt vs Draco decode; lazy loading animation clips; vertex animation textures. Za svaku tehniku predati tvrdnju, oba izvora, verziju, licencu, preduslove, ograničenje, alternativu, minimalnu probu, negativnu kontrolu i status. Kod iz spoljnog izvora ne izvršavati ili prenositi bez propisanog pregleda i ovlašćenja. U obuci proveriti prenos znanja na nov primer, uključujući identifikaciju loše prakse.
+
+## 11. Raspodela i upoznavanje svih
+
+Coordinator odgovara za dostupnost istog dokumenta/revizije, raspodelu i kompletan zapis. 3D Master Creator vodi stvarne asset kandidate; Design čuva anatomiju, identitet i čitljivost; Training istražuje i obučava; Rendering meri stvarni eksport i prikaz; Architecture/Engineering vode tehnički izbor i predlog korekcije postojećeg sistema; Stress/Chromium QA izvršavaju kontrole; QA Assurance proverava kompatibilnost, pristupačnost, bezbednost i lifecycle; Defensive Auditor read-only pregleda dostavljene redigovane dokaze; Reliability vodi D7; vlasnik odlučuje D8. Legal proverava licencu kad je relevantno. Agent Conduct proverava opseg i tačnost predaje. Ostale uloge iz aktuelnog registra (npr. Marketing, handoff i release) dobijaju istu referencu i izjašnjavaju se o primenljivosti; ne pokretati nepotrebne testove. Svim ulogama omogućiti pristup unutar postojećih dozvola, bez javnog deljenja ili širenja pristupa.
+
+Za svaku stvarnu ulogu iz aktuelnog DOC-003 registra, Coordinator u postojećem SC-DEC-01 zapisu evidentira: ime/identitet, tačan SHA dokumenta, kanal predaje, datum i potvrdu prijema, lični sažetak relevantnih obaveza, odgovor na pitanje „kada je opravdana korekcija arhitekture?“, sopstvenu otvorenu stavku ili obrazloženo N/A, originalni izlaz i status. Dostupnost dokumenta, prijem, čitanje, razumevanje i izvršna kompetencija su različite stvari. Bez zasebne sesije i originalnog odgovora: NEPOTVRĐENO; ne simulirati kolektivnu saglasnost. Za auditora odobrena redigovana predaja, bez mreže, upisa ili izvršenja. Koordinator traži predaju kroz stvarno dostupan kanal, ne izmišlja dostavu. Upoznavanje nije formalna kvalifikacija.
+
+## 12. Predaja i status
+
+Jedan postojeći SC-DEC-01 zapis: baseline/kandidati/rollback, originalni GLB i SHA, read-back, komande i verzije, poreklo, tabela rezultata, raw trace, snimci, negativne kontrole, A/B/R, odluke i odbijeni pristupi, nalaz o arhitekturi, predlog integracije, redigovana auditorska predaja, D7 i D8. D0/D1/D3/D5 Architecture/Engineering; D2/D4/D6 QA uz Rendering; D7 interna provera, D8 vlasnik. Ako nema dokaza, BLOCKED/NOT RUN prema uzroku. Bez promene produkcije, sejva, ekonomije, aktivnih skillova ili dozvola ovim dokumentom. Ako je dokument spojen, primeniti PMV u docs-only opsegu.
+
+Početni praktični posao: identifikovati tačan Parko GLB od približno 25 MB, inventarisati ga, zamrznuti vizuelni ugovor i testne scenarije, pa napraviti uporedive GAME kandidate u odobrenom LAB-u. S1–S7, stvarni mobilni testovi, stručne pojedinačne predaje i D7 nisu izvršeni ovim dokumentom. Radni budžeti, ponderi i izbor serija su predlozi. Dugoročno, tek nakon potvrde tehnologije: ponovljiv authoring/export pipeline i parametarski alat za referentne faze, akcije, trajanje i intenzitet, uz automatsku validaciju i ljudski pregled.
