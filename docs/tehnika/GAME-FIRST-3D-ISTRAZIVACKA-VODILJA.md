@@ -166,3 +166,16 @@ Originali: ZIP M1-V33-V93-training-evidence.zip, SHA-256 3da3a3f91e509b0d6fbaed2
 | Legal / Marketing / Release | Poreklo/licenca, stvarna veličina i prikaz, neobećavati performanse ili release na osnovu LAB-a, PMV kad primenljiv. |
 
 Sledeći ciljani test: na odobrenim kopijama V64/V74 ista osnovna mreža, izolovana matrica 2×2 (V64 morfovi/weights, V74 morfovi/weights, oba ukrštena), iste fizičke tačke i svi relevantni klipovi; prvo proveriti indeks/target semantics i prikaz. Zatim V85/V93 kao kandidati sa čistom osnovnom mrežom, ispitati zaštićenu lokalnu preraspodelu i kontinuirane međukadrove. Ne usvajati metode samo iz ove istorijske dijagnostike. D7 i pojedinačne kompetencije ostaju nepotvrđene, nezavisne sesije nisu pokrenute. Bez izmene produkcije, mastera ili aktivnih skillova.
+
+### Izvršena razlikovna 2×2 proba V64/V74
+
+Zaključana ista osnovna mreža (identične pozicije i indeksi), imena i broj targeta, trajanja i nazivi klipova. Na 41 istoj vremenskoj tački po klipu ukršteni su lokalni pozicioni morfovi i LINEAR weight kanali; ukupno 328 uzoraka, dijagonale 164 uzorka daju identične brojeve prethodnoj probi. Ukršteni parovi su samo dijagnostička numerička kontrola, nisu eksportovani kandidati.
+
+| Izvor morfova | Izvor weights | Max emerge | Max retract |
+|---|---|---:|---:|
+| V64 | V64 | 1314 | 1314 |
+| V64 | V74 | 1314 | 1315 |
+| V74 | V64 | 22318 | 22323 |
+| V74 | V74 | 22250 | 22304 |
+
+Za ovu metriku skok prati pozicione morfove V74, ne primarno promenjene weight krive. Ne popravlja se samo retimingom. Sledeća razlikovna proba: izolovati šest promenjenih targeta pojedinačno i njihove kombinacije, locirati pogođene materijalne preseke i redistribuirati lokalno; validirati post-skin i stvarni vizuelni ugovor. Ne prenositi morfove V64 naslepo na V85/V93 (promenjena topologija). Originalni komplet sa dodatnom probom: M1-V33-V93-training-evidence-full.zip SHA-256 a52315e1f993108ba5a9f50799cde09e76f68e5ceca30f1cd3f448e4f3268b48; dostavljen vlasniku, nije uploadovan u repo. Bez izmene GLB-a ili aktivnih skillova.
