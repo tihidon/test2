@@ -179,3 +179,20 @@ Zaključana ista osnovna mreža (identične pozicije i indeksi), imena i broj ta
 | V74 | V74 | 22250 | 22304 |
 
 Za ovu metriku skok prati pozicione morfove V74, ne primarno promenjene weight krive. Ne popravlja se samo retimingom. Sledeća razlikovna proba: izolovati šest promenjenih targeta pojedinačno i njihove kombinacije, locirati pogođene materijalne preseke i redistribuirati lokalno; validirati post-skin i stvarni vizuelni ugovor. Ne prenositi morfove V64 naslepo na V85/V93 (promenjena topologija). Originalni komplet sa dodatnom probom: M1-V33-V93-training-evidence-full.zip SHA-256 a52315e1f993108ba5a9f50799cde09e76f68e5ceca30f1cd3f448e4f3268b48; dostavljen vlasniku, nije uploadovan u repo. Bez izmene GLB-a ili aktivnih skillova.
+
+### Ciljana izolacija šest morfova i brzina dijagnostike (09.12.2026)
+
+Na istoj osnovnoj mreži V64/V74 i fiksnim V74 weight kanalima izvršeno 14 varijanti × 41 vremenska tačka × 2 klipa = 1148 lokalnih uzoraka. Dve polazne kontrole identične prethodnoj 2×2 probi; kontrolisani kolaps i dosledna reindeksacija prolaze očekivane provere. Prag ostaje isti. Pojedinačno dodavanje promenjenog V74 morfa u V64 i pojedinačno vraćanje V64 morfa u V74 su dijagnostičke numeričke probe, ne novi GLB kandidati.
+
+| Target indeks (0-based) / stage | Dodavanje u V64: emerge / retract max | Vraćanje u V74: emerge / retract max |
+|---|---:|---:|
+| 10 / 08 | 1314 / 6329 | 22250 / 22304 |
+| 12 / 10 | 6288 / 6284 | 22250 / 22304 |
+| 13 / 11 | 19304 / 19250 | 22132 / 22130 |
+| 14 / 12 | 6764 / 7104 | 21547 / 21836 |
+| 15 / 13 | 18915 / 6412 | 22250 / 22304 |
+| 16 / 14 | 6280 / 6342 | 22250 / 22304 |
+
+Baseline V64 morfovi sa V74 weights: 1314/1315; V74: 22250/22304. Najveći pojedinačni doprinos u ovom eksperimentu: target 13 (LAB_V18_CycleStage_11), zatim 15 za emerge. Vraćanje samo jednog targeta ne uklanja problem; maksimumi se mogu javiti u različitim vremenima i nisu aditivni. Potrebna je lokalna, koordinisana korekcija više faza uz oracle anatomije, kontakta i post-skin prikaza. Ne vraćati istorijske delte u V93 bez mapiranja promenjene topologije. Jedno izvršenje trajalo 7,26 s (Python/NumPy, OPENBLAS_NUM_THREADS=1); nije dokaz ubrzanja celog projekta. Originali netaknuti. Paket M1-target-isolation-training.zip SHA-256 c85624adeeda32a5f9890e6d42b1a2b8c30aaa0d28c4f3f1aa13984ffa4f16db, predat vlasniku u razgovoru, nije uploadovan u repo; skripta, JSON uzorci i log.
+
+**Primenjiva lekcija za bržu realizaciju (kandidat):** pre ručne korekcije inventar/hash i diff atributa; zatim razdvojiti weight od morph geometrije, izolovati promenjene targete, ispitati njihove interakcije, pa tek onda lokalno korigovati. Smoothing koristiti samo za dokazanu neravninu, ne kao zamenu za korekciju raspodele materijalnih preseka. Odvojiti brzu lokalnu trijažu od potpune vizuelne i runtime provere; ne skraćivati obavezne provere. Koordinator meri vreme do prve dokazive dijagnoze, broj odbačenih pokušaja, broj regresija i vreme do prihvaćenog rezultata u narednim uporedivim zadacima. Training zadaje svež slučaj sa promenjenim targetom/weights bez unapred datog odgovora; 3D i Rendering predaju originalne dokaze; QA proverava kontraprimer i post-skin; Reliability proverava nezavisnu predaju. Nema dokaza ubrzanja drugih agenata dok se ne izmere njihove stvarne predaje. D7/D8 i aktivni skillovi nepromenjeni.
