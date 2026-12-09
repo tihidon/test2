@@ -14,6 +14,7 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 | [Alati](alati/README.md) | postojeće i istorijske provere |
 | [SC-FUNC-01 — test2 registar](tehnika/standardi/SC-FUNC-01-TEST2-REGISTAR.md) | generisani inventar funkcija, poziva i exact-body kandidata; pravilo u postojećem SC-FUNC-01 |
 | [SC-A10.1 — Kreacija puževa](tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#101-kreacija-pu%C5%BEeva--character--beauty-test2-kandidat-05122026) | fazni razvoj anatomije, klase, rasta, uzgoja i karaktera, kandidat |
+| [GAME-FIRST 3D — istraživačka vodilja](tehnika/GAME-FIRST-3D-ISTRAZIVACKA-VODILJA.md) | Zajednički istraživački kandidat za mobilne 3D modele, animacije, optimizaciju i dokazima uslovljenu korekciju arhitekture; upoznavanje svih uloga |
 | [Character & Beauty LAB](../lab/character-beauty/README.md) | izolovana izvršna radionica 0.2: rast i probni tok uzgoja, ne produkcijski build |
 | [Issue #1](https://github.com/tihidon/test2/issues/1) | predloženo grafičko izdanje i stabilizacija, ne odobren release |
 
