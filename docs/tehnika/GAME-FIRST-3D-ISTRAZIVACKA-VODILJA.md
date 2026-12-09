@@ -204,3 +204,45 @@ Kanon istraživanja: ovaj dokument; zajednički zapis i originalne predaje: [PR 
 Read-back 09.12.2026: kontrolne sume lokalnog originala V93 i tri ZIP paketa iz prethodnih predaja potvrđene; ZIP integritet (CRC) bez greške. Dokazi su predati vlasniku u razgovoru, nisu kopirani u GitHub. V93 ZIP SHA-256 e8dd089a8eb69c549490e21962751df2a5fb983363f19b686793bff82659db67; istorijski puni ZIP i izolacija targeta: lokatori i hash u §13. Ne tvrditi da su time potvrđeni svi rezultati ili kvalifikacija; formalni D7 nije izvršen.
 
 Za svaki profil: isti kanonski dokument, jedan svež stručni slučaj, originalna predaja pre povratne informacije, poređenje sa prethodno zamrznutim kriterijumom, drugi slučaj za prenos znanja. Četiri ravnopravna kriterijuma: stručnost, samostalnost, snalažljivost, pouzdanost. Koordinator ostaje vodeći; bez kanala za nativno pozivanje zasebnih sesija, dostupne profile primenjivati sekvencijalno kao jedan izvršilac i ne pripisivati mu nezavisne ocene. Pojedinačni rezultati NEPOTVRĐENO; dostupnost, čitanje i kompetencija se ne izjednačavaju. U DOC-003 se vodi samo potvrđeni identitet profila, ne izmišljena nova verzija ili status kvalifikacije. Sync znači zajednička referenca na ovu vodilju, ne promena aktivnih pluginova. Vlasnik je odobrio dokumentacioni merge; izvršni kandidati i trajno usvajanje metoda ostaju ZADRŽI ZA QA.
+
+
+## 15. LAB-KG-001 — obuka i trening, ciklusi I–III (09.12.2026)
+
+**ZADRŽI ZA QA — odluka vlasnika.** Dokumentaciona predaja, ne novi standard, aktivacija metoda ili odobrenje modela. Tri ciklusa po devet profilnih etapa (27 ukupno), jedan izvršilac sa sekvencijalno učitanim profilima; nema nezavisne individualne kvalifikacije. D7/E7 BLOCKED. Originali i postojeći standardi NO-CHANGE. Primenjuju se postojeći SC-KG-01, SC-DEC-01 i DOC-003.
+
+### Rezultati i lekcije
+- Ciklus I: sintetičke kontrole geometrije, faza, prikaza, kontraprimera i predaja. Ciklus II: stvarni MC-001 i PH-002, sampled kolizije, oslonac, VTK reprodukcija, prvi checker i stres-test. Ciklus III: R3, SSOT i stvarne B/C korektivne LAB kopije. Nema potvrde Parkovog identiteta, produkcijskog runtime-a ili formalne stručnosti.
+- R2: 41/61 tačnih klasifikacija, 14 lažnih PASS, 1 lažni FAIL, 5 izuzetaka. R3: 59/61 na istom katalogu, 95/97 sa 36 dodatnih slučajeva, zasebno 8/8 provera stvarnih lokatora; ukupno 103/105. Bez lažnih PASS/FAIL i izuzetaka u ovom javnom katalogu. Dva neslaganja: C02, S22_start_no_deps i S26_scope_contradiction imaju identične ulaze/ugovor sa suprotnim oracle statusima. Originalni oracle ostaje očuvan; odgovorni vlasnik ugovora treba da razreši konflikt pre usvajanja. R3 ne dokazuje autentičnost merenja i nije produkcijski gate.
+- PH-002: prodor kućice 0,08 m, 42 kontaktna temena tela pri razlivanju. A podizanje sklopa gubi oslonac, B menja obod; odbijeni. CIII-PH-003-C: lokalna korekcija kućice očuvala telo, obod i ključeve, min y približno -2,52e-9 m, 42 kontaktna temena, 0/145 registrovanih preseka tela i zida. 870 uzoraka uključujući ponovljene kontrole. Nije kontinuirana koliziona provera, kontaktna temena nisu površina oslonca. Rast zapremine ~3,08x i vidljivo telo u otvoru ostaju. C nije Parko niti zamena odobrenog modela.
+- VTK Reader: stvarna reprodukcija morph animacije; 21 uzorak pri mapiranju trajanja 0,6x/1x/1,5x, očuvano sedam poza, nije izvezen novi retimed klip. Četiri nezavisna čitača, 108 CPU update+copy merenja; ne dokaz GPU/Android performansi. Raniji Importer prepoznao klip bez deformacije. Očuvanje zapremine kompenzacijom može izgubiti oslonac: ne prihvatati korekciju po jednoj metrici.
+- SSOT: test2 baza `5df76c2d23122da1f9a24583b498febcc8a9b537`; `tests/structure.check.mjs` i `tests/browser_smoke.py` dostupni. Dokumentovane putanje `tools/reliability/check_evidence.py`, `check_decision.py`, `d7_local.py` vratile 404; postoje u istorijskom [test1@7aefe156](https://github.com/tihidon/test1/commit/7aefe15694f6ef4c50353b21907fe7e96825c88a). R3 je izolovana LAB specijalizacija, ne zamena za Reliability. Ručni ciljani pregled; kanonska SSOT skripta nedostupna.
+
+### Trening za naredni praktični krug (javni zadaci; ne formalni ispit)
+
+| Profil | Zadatak i očekivani dokaz | Kontraprimer / NO-CHANGE |
+|---|---|---|
+| 3D Master Creator | Na novoj LAB kopiji zaključati osnovnu geometriju, otvor, oslonac, obod i referentni identitet pre animacije; predati diff i GLB | Odbiti podizanje sklopa ako telo gubi oslonac |
+| Organic Asset QA | Proveriti celu mrežu, kontakt, samopreseke i kritične intervale; navesti ograničenje uzorkovanja | Čisti krajnji frejmovi nisu dokaz čistog intervala |
+| Phase-to-3D | Mapirati svaku odobrenu fazu i odvojiti trajanje od amplitude; reimport i kontrola međupoza | Promena trajanja ne sme promeniti ključnu pozu |
+| Visual Design | Upareni stvarni renderi, vlasnički reperi, vidljivost u početnoj/završnoj pozi, proporcije i oslonac | Broj temena kontakta nije estetski ni fizički dokaz |
+| Rendering | Nezavisna reprodukcija stvarnih morfova, više instanci i A/B/R u odgovarajućem runtime-u | Naziv klipa nije dokaz deformacije; CPU nije GPU |
+| Defensive Auditor | Redigovani nalazi; razlikovati dokazani FAIL, BLOCKED i legitimni NO-CHANGE | Ne izvršavati kod u ulozi auditora, ne odbijati ispravan kontakt |
+| Trenning Agent | Pripremiti parove pozitivnih/negativnih slučajeva, zamrznuti ugovor i tražiti nov individualni odgovor | Ne koristiti javni ključ kao slepi ispit |
+| Team Collaboration | Jedan vlasnik izvora, provera revizije, zavisnosti i originalnih dokaza; razrešiti konflikt oracle-a | Ne kreirati paralelni registar, ne simulirati delegaciju |
+| Reliability / D7 | Podoban kontrolor, originalni dokazi i sveži zaključani slučajevi prema SC-DEC-01/SC-EQ-01 | Bez samosertifikacije; odvojiti D8 |
+
+Zadaci su predložene javne vežbe; formalni prenos znanja i odgovori pojedinačnih učesnika još nisu dokazani. Kriterijumi se zaključavaju pre nove probe, a prethodni neuspeh ostaje sačuvan.
+
+### Lokatori originalnih dokaza
+
+Pet originalnih arhiva ponovo lokalno provereno ZIP CRC (5/5), sledeći SHA-256 i broj članova. Arhive su predate vlasniku u razgovoru; ovom objavom nisu prenete na GitHub. Pre D7 obezbediti trajan odobren pristup originalima. Prethodna CIII kontrola evidentirala 155/155 očuvanih ranijih putanja.
+
+| Arhiva | Članovi | SHA-256 |
+|---|---:|---|
+| Snail-City-LAB-Knowledge-001.zip | 135 | `266779f1d93186c4afbac3f6f72834c3d61e88d001a02227e566543d8f19a05d` |
+| Snail-City-LAB-Knowledge-001-R2.zip | 142 | `025f322b5d8c823beee31c3c64528b81fa120692deb75f78414f868d07c6d96a` |
+| Snail-City-CII-08-Coordinator.zip | 10 | `5410afcb0b4500772218dc4f2ba2409922e22d8d79a074915a871a8023d385e6` |
+| Snail-City-CII-09-Final-Review.zip | 6 | `f3570c1b1291a2e3d5cc8736359c9a8925e93613cc6ffbc9d2b6e24768d73ec8` |
+| Snail-City-CIII-LAB-Knowledge-R3-delta.zip | 45 | `31dd77915b424e0f07ed0c4e56c7c4c0cd0c89c3610f929cc0c79052619fadd2` |
+
+U R3 delta arhivi: `cycle3_final/EVIDENCE-INDEX.json`, `cycle3_final/FINAL-REPORT.md`, manifest, R3 checker, ugovori, rezultati i B/C GLB. CIII-PH-003-C SHA-256 `f4883734e07ba94ba3d0a32a24ec085e1375b8c94f31b64c8ffdf735ae97a237`. Originalni dokazi ostaju vlasnici brojčanih nalaza; ne prepisivati tabele u skillove. Standardi i dokumentacija se sada ne reorganizuju.
