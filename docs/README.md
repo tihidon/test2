@@ -33,7 +33,7 @@ Normativna pravila i usvojene kontrole ostaju, statusi kandidata ostaju nepromen
 | [VRSTE-JAJA-TEST1](VRSTE-JAJA-TEST1.md), [XP-I-NIVOI-TEST1](XP-I-NIVOI-TEST1.md), [ZGRADE-I-STANISTA-TEST1](ZGRADE-I-STANISTA-TEST1.md), [EKONOMIJA-V153](istorija/EKONOMIJA-V153.md) | istorijsko poreklo i specifikacija; važeći kod i odobrene test2 vrednosti imaju prednost |
 | [qa/](qa/), stari CSS audit i [PW-01 snapshot](tehnika/pwa-offline/PW-01-STANJE-0.8.92.md) | istorijski i kandidatski dokazi; ne prenositi PASS na test2 |
 | [.agents/skills/](../.agents/skills/) | uloge i postupci; istorijske reference ne mogu promeniti trenutni target ili dozvole |
-| [DOC-003 registar agenata](https://github.com/tihidon/agenti/blob/main/agenti-GPT/docs/README.md#doc-003--aktuelni-agent-team-registar-snapshot-26112026) | spoljni vlasnik identiteta paketa; verzije i aktivaciju proveriti odvojeno |
+| [DOC-003 registar agenata](https://github.com/tihidon/agenti/blob/main/agenti-GPT/docs/README.md) | spoljni vlasnik identiteta paketa; verzije i aktivaciju proveriti odvojeno |
 
 Svi izvorni standardi su u [tehnika/standardi](tehnika/standardi/). Njihove ranije verzije i statusi ostaju dostupni. Izmene samih normativnih zahteva idu kroz SC-KG-01/D7/D8; ovaj dokument ih ne prepisuje.
 
