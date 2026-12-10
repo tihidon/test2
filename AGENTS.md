@@ -6,7 +6,7 @@
 
 Pre svake izmene utvrdi stvarni checkout, commit, ulaz, module, opseg i dokaze. Pregledana baza: `f374b733baf1196102bf7c5c8487ac3066f787e9`, aplikacija 0.1.0, ES moduli, bez starog monolitnog builda i SW. Ovo nije trajni pin ni dokaz produkcijskog deploy-a.
 
-Pre svakog zadatka, i pri direktnom pozivu stručnog profila, primeni [SC-BEH-01 — poznate greške i proverene tehnike](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#obavezni-preflight--poznate-greške-i-proverene-tehnike). Poštuj opseg i status tog pravila; za audit koristi dostavljenu redigovanu predaju.
+Pre svakog Snail City zadatka, uključujući direktan poziv ili nezavisnog izvršioca iz drugog GPT-a ili okruženja, primeni [SC-BEH-01 — poznate greške i proverene tehnike](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#obavezni-preflight--poznate-greške-i-proverene-tehnike). Poštuj opseg i status tog pravila; za audit koristi dostavljenu redigovanu predaju.
 
 ## Funkcionalno usmeravanje — QA kandidat
 
