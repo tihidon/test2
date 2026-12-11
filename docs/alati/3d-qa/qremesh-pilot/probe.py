@@ -21,6 +21,11 @@ def create(name,v,f):
     o=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(o)
     return o
 def generate():
+    if C.get("fixture")=="shell":
+        sys.path.insert(0,"/scripts")
+        from shell_fixture import generate_shell
+        raw=generate_shell();need(sha(raw)==C["source_sha256"],"Locked shell source mismatch")
+        return raw
     nlon,nlat=40,28;v=[[0.,0.,.61]]
     for j in range(1,nlat):
         t=np.pi*j/nlat
@@ -120,6 +125,28 @@ def compare(A,B,p95limit,maxlimit):
     if p95>p95limit:fail.append("surface_p95")
     if mx>maxlimit:fail.append("surface_max")
     return {"source":ta,"candidate":tb,"p95":p95,"sampled_max":mx,"samples":[len(da),len(db)],"failures":fail}
+def aperture(S):
+    if C.get("fixture")!="shell":return None
+    V,F,T=S
+    tree=BVHTree.FromPolygons(V,T,all_triangles=True)
+    cfg=C["aperture"];z0=-1.5
+    def hit(x,y):
+        p,_,_,_=tree.ray_cast(Vector((x,y,z0)),Vector((0,0,1)),4.0)
+        return None if p is None else float(p.z)
+    clear=[hit(x,y) for x in cfg["clear_xy"] for y in cfg["clear_xy"]]
+    outer=math.sqrt(1-(cfg["rim_z"]/.9)**2);inner=math.sqrt(1-(cfg["rim_z"]/.78)**2)
+    rim=[]
+    for i in range(cfg["rim_rays"]):
+        p=2*math.pi*i/cfg["rim_rays"]
+        rim.append(hit((1.2*outer+1.08*inner)*.5*math.cos(p),(.9*outer+.78*inner)*.5*math.sin(p)))
+    clear_ok=all(z is not None and z>=cfg["clear_min_z"] for z in clear)
+    rim_ok=all(z is not None and cfg["rim_min_z"]<=z<=cfg["rim_max_z"] for z in rim)
+    return {"clear_hits_z":clear,"rim_hits_z":rim,"clear_pass":clear_ok,"rim_pass":rim_ok,"pass":clear_ok and rim_ok}
+def plugged_control(S):
+    v,f,t=S
+    newv=list(v)+[Vector((-0.5,-0.5,-.38)),Vector((.5,-.5,-.38)),Vector((.5,.5,-.38)),Vector((-.5,.5,-.38))]
+    n=len(v)
+    return aperture((newv,list(f)+[(n,n+1,n+2),(n,n+2,n+3)],list(t)+[(n,n+1,n+2),(n,n+2,n+3)]))
 def load_obj(path,name):
     return create(name,*parse(path.read_bytes()))
 def roundtrip(o,label):
@@ -133,8 +160,9 @@ def roundtrip(o,label):
     q=meshes[0];bpy.context.view_layer.update()
     S=snap(q);S=([q.matrix_world @ p for p in S[0]],S[1],S[2])
     res=compare(snap(o),S,C["roundtrip_limit"],C["roundtrip_limit"])
+    ap=aperture(S)
     for x in new:bpy.data.objects.remove(x,do_unlink=True)
-    return {"bytes":path.stat().st_size,"sha256":sha(path.read_bytes()),"comparison":res}
+    return {"bytes":path.stat().st_size,"sha256":sha(path.read_bytes()),"comparison":res,"aperture":ap}
 try:
     need(bpy.app.version_string.startswith(C["blender_version"]),"Unexpected Blender version")
     status=pathlib.Path("/proc/self/status").read_text().splitlines()
@@ -182,7 +210,12 @@ try:
         g=compare(A,snap(flat),C["surface_p95_limit"],C["surface_max_limit"])
         R["negative_controls"]={"hole":h,"flat":g}
         need("candidate_topology" in h["failures"] and "surface_p95" in g["failures"],"Negative controls failed")
+        if C.get("fixture")=="shell":
+            R["aperture_source"]=aperture(A)
+            R["aperture_plug_control"]=plugged_control(A)
+            need(R["aperture_source"]["pass"] and not R["aperture_plug_control"]["clear_pass"],"Aperture controls failed")
         R["source_glb"]=roundtrip(a,"A")
+        if C.get("fixture")=="shell":need(R["source_glb"]["aperture"]["pass"],"Source GLB aperture failed")
         need(not R["source_glb"]["comparison"]["failures"],"Source GLB failed")
         R["results"]={}
         for label in ("baseline","qremeshify"):
@@ -194,8 +227,9 @@ try:
                 report=compare(A,B,C["surface_p95_limit"],C["surface_max_limit"])
                 red=report["candidate"]["triangles"]<report["source"]["triangles"] and report["candidate"]["quads"]>0
                 rt=roundtrip(o,label)
-                ok=not report["failures"] and red and not rt["comparison"]["failures"]
-                R["results"][label]={"status":"PASS_LIMITED_STATIC_AB" if ok else "FAIL_LIMITED_STATIC_AB","input_sha256":sha(path.read_bytes()),"geometry":report,"reduction_check":red,"glb":rt}
+                ap=aperture(B)
+                ok=not report["failures"] and red and not rt["comparison"]["failures"] and (ap is None or (ap["pass"] and rt["aperture"]["pass"]))
+                R["results"][label]={"status":"PASS_LIMITED_STATIC_AB" if ok else "FAIL_LIMITED_STATIC_AB","input_sha256":sha(path.read_bytes()),"geometry":report,"reduction_check":red,"glb":rt,"aperture":ap}
             except Exception as e:R["results"][label]={"status":"ERROR","reason":repr(e)}
         R["status"]="PASS_LIMITED_AB" if all(x["status"]=="PASS_LIMITED_STATIC_AB" for x in R["results"].values()) else "FAIL_LIMITED_AB"
         R["limitations"]="Static synthetic shape only. Surface sampling not exact Hausdorff; no collision/rig/animation/game test; unequal densities not proof of superiority. Linux package experimental."

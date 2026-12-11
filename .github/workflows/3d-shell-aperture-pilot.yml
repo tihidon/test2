@@ -1,0 +1,43 @@
+name: 3D shell aperture and Windows preflight - pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/alati/3d-qa/qremesh-pilot/**'
+      - '.github/workflows/3d-shell-aperture-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  shell-aperture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Execute isolated shell remesh comparison
+        run: bash docs/alati/3d-qa/qremesh-pilot/run.sh shell
+      - name: Preserve synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sc3d-shell-aperture-evidence
+          path: ${{ runner.temp }}/sc3d-qremesh-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+  windows-preflight:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Read isolation capabilities (no native execution or installation)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $features = Get-WindowsOptionalFeature -Online | Where-Object { $_.FeatureName -match 'Hyper-V|Containers|DisposableClientVM' } | Select-Object FeatureName,State
+          $cpu = Get-CimInstance Win32_Processor | Select-Object Name,VirtualizationFirmwareEnabled,SecondLevelAddressTranslationExtensions,VMMonitorModeExtensions
+          $os = Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber
+          $docker = Get-Command docker -ErrorAction SilentlyContinue
+          $dockerInfo = $null
+          if ($docker) { $dockerInfo = (docker info --format '{{.OSType}} {{.ServerVersion}}' 2>&1 | Out-String).Trim() }
+          $r = [ordered]@{scope='read-only capability inventory, not native test';os=$os;cpu=$cpu;features=$features;docker_info=$dockerInfo;native_executed=$false;sandbox_executable=(Test-Path "$env:WINDIR\System32\WindowsSandbox.exe")}
+          $r | ConvertTo-Json -Depth 6

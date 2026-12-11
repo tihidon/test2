@@ -5,6 +5,15 @@ scripts="$GITHUB_WORKSPACE/docs/alati/3d-qa/qremesh-pilot"
 work="$RUNNER_TEMP/sc3d-qremesh"
 evidence="$RUNNER_TEMP/sc3d-qremesh-evidence"
 mkdir -p "$work"/{blender,context,empty,source,baseline,native,verify-input,verify} "$evidence"
+fixture="${1:-closed}"
+if [[ "$fixture" == shell ]]; then
+  mkdir "$work/scripts"
+  cp "$scripts"/{probe.py,prepare-addon.py,Dockerfile,shell_fixture.py} "$work/scripts/"
+  cp "$scripts/shell-contract.json" "$work/scripts/contract.json"
+  scripts="$work/scripts"
+elif [[ -n "$fixture" && "$fixture" != closed ]]; then
+  echo "Unknown fixture"; exit 2
+fi
 curl --fail --location --retry 2 --max-time 180 --output "$work/blender.tar.xz" https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
 echo "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845  $work/blender.tar.xz" | sha256sum -c -
 tar -xJf "$work/blender.tar.xz" -C "$work/blender" --strip-components=1 --no-same-owner
@@ -62,7 +71,8 @@ for stage,folder in (("source","source"),("baseline","baseline"),("qremeshify","
 PY
 run_stage verify "$work/verify-input" "$work/verify" "$work/empty" 120 || true
 # Final result is from separate verifier; native logs are artifacts, not workflow commands.
-python3 - "$work/verify" "$evidence" <<'PY'
+verify_exit=0
+python3 - "$work/verify" "$evidence" <<'PY' || verify_exit=$?
 import json,pathlib,sys,shutil
 p,e=map(pathlib.Path,sys.argv[1:])
 for name in ("result.json","A.glb","baseline.glb","qremeshify.glb"):
@@ -74,3 +84,17 @@ exits={s:int((e/(s+".exit")).read_text()) for s in ("source","baseline","qremesh
 print(json.dumps({"stage_exits":exits,"verification":report},indent=2))
 sys.exit(0 if all(x==0 for x in exits.values()) and report.get("status")=="PASS_LIMITED_AB" else 1)
 PY
+
+if [[ "$fixture" == shell ]]; then
+  python3 - "$evidence" <<'PY'
+import pathlib,base64,gzip,sys
+p=pathlib.Path(sys.argv[1])
+for name in ("source.obj","baseline.obj","qremeshify.obj"):
+    f=p/name
+    if f.is_file() and f.stat().st_size<=150000:
+        data=gzip.compress(f.read_bytes(),mtime=0)
+        print("SC3D_SYNTHETIC_OBJ "+name+" "+base64.b64encode(data).decode("ascii"))
+PY
+fi
+
+exit "$verify_exit"

@@ -1,0 +1,54 @@
+{
+  "scope": "Synthetic thick-walled shell with real cavity and rim, no Parko or game asset. Same static oracle plus aperture and rim rays. Test settings, not visual tolerances for game.",
+  "source_sha256": "c7655c698e086d52dc714373692be44aee5a7eba7faeb0131938704543a96626",
+  "blender_version": "4.5.3",
+  "blender_sha256": "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845",
+  "qremesh_sha256": "0dc21180a8f48c75a072d0bd1248a8648bb0419a434cbb73bd9d1c31fbe3c2de",
+  "qremesh_native_sha256": {
+    "QRemeshify/lib/liblib_quadpatches.so": "19f7f3639241eda27d22b0efcf270d0001e45450e7142ee02171e5c24191e2f1",
+    "QRemeshify/lib/liblib_quadwild.so": "1f38dd658dc3b0e65eb1ea4d6f183c5fc92bb03257b47e1518cbb2398a65687c"
+  },
+  "quadriFlow": {
+    "target_faces": 500,
+    "seed": 0,
+    "use_mesh_symmetry": false,
+    "use_preserve_sharp": true,
+    "use_preserve_boundary": false
+  },
+  "qremeshify": {
+    "useCache": false,
+    "debug": false,
+    "enableRemesh": true,
+    "enableSmoothing": true,
+    "enableSharp": true,
+    "symmetryX": false,
+    "symmetryY": false,
+    "symmetryZ": false,
+    "scaleFact": 2.5,
+    "timeLimit": 60
+  },
+  "samples_per_direction": 256,
+  "surface_p95_limit": 0.012,
+  "surface_max_limit": 0.03,
+  "roundtrip_limit": 0.00001,
+  "resource_cap": {
+    "cpus": 2,
+    "memory": "3g",
+    "pids": 256,
+    "native_wall_seconds": 180
+  },
+  "oracle": "Same locked source. Closed manifold, one component, positive signed volume, no near-zero/duplicate faces/winding errors, fewer triangles and at least one quad, sampled bidirectional BVH p95/max limits inherited from AB01, GLB reimport. Missing or invalid native output fails; controls: deleted face and flattened shape. Scale factor is not exact face target; no equal-density superiority claim. Aperture: 9 center rays reach inner back, 8 rim rays hit mouth plane band. Negative plugged mouth must fail. Preserve positive source and GLB roundtrip.",
+  "fixture": "shell",
+  "aperture": {
+    "clear_min_z": 0.4,
+    "rim_min_z": -0.5,
+    "rim_max_z": -0.2,
+    "clear_xy": [
+      -0.2,
+      0,
+      0.2
+    ],
+    "rim_rays": 8,
+    "rim_z": -0.38
+  }
+}
