@@ -1,0 +1,376 @@
+{
+  "run": 48846480752,
+  "job": 150200165579,
+  "head": "818cb8bcc3cf4c6cee1f473ac3aca797c73f006e",
+  "artifact": 16557341166,
+  "artifact_sha256": "699208cc2b99810183eebe03d2c2f701305bc513df822c74458585561ecf8bad",
+  "source": "original job stdout JSON, preserved parsed content",
+  "contract": {
+    "scope": "Static synthetic proxy only. Compare actual built-in QuadriFlow and experimental QRemeshify Linux 1.1.0 in separate network-disabled containers. No user asset, rig or game tolerance change.",
+    "source_sha256": "301f9af28c9a0caa354db9081eae28abb19e2f88d5cc1a63ae88e8ecff50f113",
+    "blender_version": "4.5.3",
+    "blender_sha256": "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845",
+    "qremesh_sha256": "0dc21180a8f48c75a072d0bd1248a8648bb0419a434cbb73bd9d1c31fbe3c2de",
+    "qremesh_native_sha256": {
+      "QRemeshify/lib/liblib_quadpatches.so": "19f7f3639241eda27d22b0efcf270d0001e45450e7142ee02171e5c24191e2f1",
+      "QRemeshify/lib/liblib_quadwild.so": "1f38dd658dc3b0e65eb1ea4d6f183c5fc92bb03257b47e1518cbb2398a65687c"
+    },
+    "quadriFlow": {
+      "target_faces": 500,
+      "seed": 0,
+      "use_mesh_symmetry": false,
+      "use_preserve_sharp": false,
+      "use_preserve_boundary": false
+    },
+    "qremeshify": {
+      "useCache": false,
+      "debug": false,
+      "enableRemesh": true,
+      "enableSmoothing": true,
+      "enableSharp": false,
+      "symmetryX": false,
+      "symmetryY": false,
+      "symmetryZ": false,
+      "scaleFact": 2.5,
+      "timeLimit": 60
+    },
+    "samples_per_direction": 256,
+    "surface_p95_limit": 0.012,
+    "surface_max_limit": 0.03,
+    "roundtrip_limit": 0.00001,
+    "resource_cap": {
+      "cpus": 2,
+      "memory": "3g",
+      "pids": 256,
+      "native_wall_seconds": 180
+    },
+    "oracle": "Same locked source. Closed manifold, one component, positive signed volume, no near-zero/duplicate faces/winding errors, fewer triangles and at least one quad, sampled bidirectional BVH p95/max limits inherited from AB01, GLB reimport. Missing or invalid native output fails; controls: deleted face and flattened shape. Scale factor is not exact face target; no equal-density superiority claim."
+  },
+  "original_result": {
+    "stage_exits": {
+      "source": 0,
+      "baseline": 0,
+      "qremeshify": 0,
+      "verify": 47
+    },
+    "verification": {
+      "stage": "verify",
+      "blender": "4.5.3 LTS",
+      "scope": "Static synthetic proxy only. Compare actual built-in QuadriFlow and experimental QRemeshify Linux 1.1.0 in separate network-disabled containers. No user asset, rig or game tolerance change.",
+      "status": "FAIL_LIMITED_AB",
+      "isolation_observed": {
+        "uid": 1001,
+        "effective_capabilities": "0000000000000000",
+        "network_interfaces": [
+          "lo"
+        ]
+      },
+      "negative_controls": {
+        "hole": {
+          "source": {
+            "vertices": 1082,
+            "faces": 2160,
+            "triangles": 2160,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 2.251292076599114,
+            "diagonal": 3.1272991687075704
+          },
+          "candidate": {
+            "vertices": 1082,
+            "faces": 2159,
+            "triangles": 2159,
+            "quads": 0,
+            "boundary_edges": 3,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 3,
+            "duplicate_faces": 0,
+            "signed_volume": 2.250942776957634,
+            "diagonal": 3.1272991687075704
+          },
+          "p95": 2.7351174658147476e-8,
+          "sampled_max": 4.367071838397879e-8,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": [
+            "candidate_topology"
+          ]
+        },
+        "flat": {
+          "source": {
+            "vertices": 1082,
+            "faces": 2160,
+            "triangles": 2160,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 2.251292076599114,
+            "diagonal": 3.1272991687075704
+          },
+          "candidate": {
+            "vertices": 1082,
+            "faces": 2160,
+            "triangles": 2160,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 1.2382106476307928,
+            "diagonal": 2.9566604452316803
+          },
+          "p95": 0.08444652489285959,
+          "sampled_max": 0.08777542460423116,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": [
+            "surface_p95",
+            "surface_max"
+          ]
+        }
+      },
+      "source_glb": {
+        "bytes": 39764,
+        "sha256": "b5f2867ad37f62607c6f1f36941069e9e2d2eb35c72931b26b6d4a11becfb2f7",
+        "comparison": {
+          "source": {
+            "vertices": 1082,
+            "faces": 2160,
+            "triangles": 2160,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 2.251292076599114,
+            "diagonal": 3.1272991687075704
+          },
+          "candidate": {
+            "vertices": 1082,
+            "faces": 2160,
+            "triangles": 2160,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 2.251292076599114,
+            "diagonal": 3.1272991687075704
+          },
+          "p95": 2.3601349070439716e-8,
+          "sampled_max": 4.367071838397879e-8,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": []
+        }
+      },
+      "results": {
+        "baseline": {
+          "status": "PASS_LIMITED_STATIC_AB",
+          "input_sha256": "d788121e1644abffde4e6efac5170d576810c7e5f990c2583261b69a8d2a8fd7",
+          "geometry": {
+            "source": {
+              "vertices": 1082,
+              "faces": 2160,
+              "triangles": 2160,
+              "quads": 0,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 2.251292076599114,
+              "diagonal": 3.1272991687075704
+            },
+            "candidate": {
+              "vertices": 541,
+              "faces": 539,
+              "triangles": 1078,
+              "quads": 539,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 2.2223243997063733,
+              "diagonal": 3.112653546969566
+            },
+            "p95": 0.0023843596425411084,
+            "sampled_max": 0.003916983928828556,
+            "samples": [
+              262,
+              262
+            ],
+            "failures": []
+          },
+          "reduction_check": true,
+          "glb": {
+            "bytes": 20324,
+            "sha256": "a110012109a8c711736514ff1b3a9ba9c44f9cdf60536431a1f9a1c93cad2e37",
+            "comparison": {
+              "source": {
+                "vertices": 541,
+                "faces": 539,
+                "triangles": 1078,
+                "quads": 539,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 2.2223243997063733,
+                "diagonal": 3.112653546969566
+              },
+              "candidate": {
+                "vertices": 541,
+                "faces": 1078,
+                "triangles": 1078,
+                "quads": 0,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 2.2239661227576315,
+                "diagonal": 3.112653546969566
+              },
+              "p95": 2.1938098673404116e-8,
+              "sampled_max": 4.387619734680823e-8,
+              "samples": [
+                262,
+                262
+              ],
+              "failures": []
+            }
+          }
+        },
+        "qremeshify": {
+          "status": "FAIL_LIMITED_STATIC_AB",
+          "input_sha256": "7ec8aa36dd4119c0d090db8df628cb9de52ebc75e45ac91288ffba37b8f937ec",
+          "geometry": {
+            "source": {
+              "vertices": 1082,
+              "faces": 2160,
+              "triangles": 2160,
+              "quads": 0,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 2.251292076599114,
+              "diagonal": 3.1272991687075704
+            },
+            "candidate": {
+              "vertices": 3452,
+              "faces": 3450,
+              "triangles": 6900,
+              "quads": 3450,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 2.241215127072825,
+              "diagonal": 3.1171073616453673
+            },
+            "p95": 0.000794150224488667,
+            "sampled_max": 0.0020828272688362976,
+            "samples": [
+              262,
+              262
+            ],
+            "failures": []
+          },
+          "reduction_check": false,
+          "glb": {
+            "bytes": 125132,
+            "sha256": "35d597855879519b3f0e31c7cb18c31418b1984c99ca3f3c8966ad1e1050b5ce",
+            "comparison": {
+              "source": {
+                "vertices": 3452,
+                "faces": 3450,
+                "triangles": 6900,
+                "quads": 3450,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 2.241215127072825,
+                "diagonal": 3.1171073616453673
+              },
+              "candidate": {
+                "vertices": 3452,
+                "faces": 6900,
+                "triangles": 6900,
+                "quads": 0,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 2.2412378585526387,
+                "diagonal": 3.1171073616453673
+              },
+              "p95": 2.3419304241692967e-8,
+              "sampled_max": 4.5098629724076735e-8,
+              "samples": [
+                262,
+                262
+              ],
+              "failures": []
+            }
+          }
+        }
+      },
+      "limitations": "Static synthetic shape only. Surface sampling not exact Hausdorff; no collision/rig/animation/game test; unequal densities not proof of superiority. Linux package experimental.",
+      "error": "RuntimeError('Independent A/B failed')"
+    }
+  }
+}

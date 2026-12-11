@@ -1,0 +1,125 @@
+{
+  "scope": "Read-only capability inventory, no Windows native execution",
+  "runs": [
+    {
+      "run": 48848512580,
+      "job": 150207331733,
+      "conclusion": "success",
+      "result": {
+        "scope": "read-only capability inventory, not native test",
+        "os": {
+          "Caption": "Microsoft Windows Server 2025 Datacenter",
+          "Version": "10.0.26100",
+          "BuildNumber": "26100"
+        },
+        "cpu": {
+          "Name": "AMD EPYC 9V74 80-Core Processor                ",
+          "VirtualizationFirmwareEnabled": true,
+          "SecondLevelAddressTranslationExtensions": false,
+          "VMMonitorModeExtensions": false
+        },
+        "features": [
+          {
+            "FeatureName": "Microsoft-Hyper-V",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Offline",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Online",
+            "State": 2
+          },
+          {
+            "FeatureName": "RSAT-Hyper-V-Tools-Feature",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Management-PowerShell",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Management-Clients",
+            "State": 0
+          },
+          {
+            "FeatureName": "Containers",
+            "State": 2
+          },
+          {
+            "FeatureName": "Containers-HNS",
+            "State": 2
+          },
+          {
+            "FeatureName": "Containers-SDN",
+            "State": 2
+          }
+        ],
+        "docker_info": "windows 29.7.2",
+        "native_executed": false,
+        "sandbox_executable": false
+      }
+    },
+    {
+      "run": 48848846367,
+      "job": 150208500572,
+      "conclusion": "failure",
+      "result": {
+        "scope": "read-only capability inventory, not native test",
+        "os": {
+          "Caption": "Microsoft Windows Server 2025 Datacenter",
+          "Version": "10.0.26100",
+          "BuildNumber": "26100"
+        },
+        "cpu": {
+          "Name": "AMD EPYC 9V74 80-Core Processor                ",
+          "VirtualizationFirmwareEnabled": true,
+          "SecondLevelAddressTranslationExtensions": false,
+          "VMMonitorModeExtensions": false
+        },
+        "features": [
+          {
+            "FeatureName": "Microsoft-Hyper-V",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Offline",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Online",
+            "State": 2
+          },
+          {
+            "FeatureName": "RSAT-Hyper-V-Tools-Feature",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Management-PowerShell",
+            "State": 2
+          },
+          {
+            "FeatureName": "Microsoft-Hyper-V-Management-Clients",
+            "State": 0
+          },
+          {
+            "FeatureName": "Containers",
+            "State": 2
+          },
+          {
+            "FeatureName": "Containers-HNS",
+            "State": 2
+          },
+          {
+            "FeatureName": "Containers-SDN",
+            "State": 2
+          }
+        ],
+        "docker_info": "failed to connect to the docker API at npipe:////./pipe/docker_engine; check if the path is correct and if the daemon is running: open //./pipe/docker_engine: The system cannot find the file specified.",
+        "native_executed": false,
+        "sandbox_executable": false
+      }
+    }
+  ]
+}

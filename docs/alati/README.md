@@ -38,3 +38,7 @@ NODE_PATH=/tmp/sc-tools/node_modules node docs/alati/sc-func-01-registar.cjs ind
 Izlaz `0` = svi izvršni blokovi parsirani; `1` = greška parsiranja (ispisana na stderr); `2` = pogrešna upotreba. Provereno 25.11.2026 na `2d66e55`: izlaz 0, 5 blokova, 983 funkcijska čvora.
 
 Ostali alati (SC-CODE-01, SC-REND-01, SC-RAD-01) žive u `tihidon/snail-city-test`; komande za pokretanje nad ovim repoom su u [SC-CODE-01 §8](../tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md#8-alat-i-ratchet-provera).
+
+## 3D Asset QA — izvršni pilot
+
+[3D QA alati i komande](3d-qa/README.md) · [zajednička GAME-FIRST 3D vodilja §15.11](../tehnika/GAME-FIRST-3D-ISTRAZIVACKA-VODILJA.md#1511-izvršna-integracija-khronos-validator--opencv--3d-ci-11122026). Izvršni CI pilot na PR #23, nije novi standard, obavezni release gate ili game zavisnost. Status ZADRŽI ZA QA; ne zaključivati D7/D8 iz CI rezultata.

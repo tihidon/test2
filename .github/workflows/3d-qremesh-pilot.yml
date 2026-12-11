@@ -1,0 +1,30 @@
+name: 3D QRemeshify - isolated pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/alati/3d-qa/qremesh-pilot/**'
+      - '.github/workflows/3d-qremesh-pilot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-remesh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Execute isolated static remesh comparison
+        run: bash docs/alati/3d-qa/qremesh-pilot/run.sh
+      - name: Preserve synthetic results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sc3d-qremesh-isolated-evidence
+          path: ${{ runner.temp }}/sc3d-qremesh-evidence/
+          retention-days: 7
+          if-no-files-found: warn

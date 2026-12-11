@@ -1,0 +1,2 @@
+FROM ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libgl1 libegl1 libx11-6 libx11-xcb1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libice6 libxext6 libxrandr2 libxcursor1 libxkbcommon0 libwayland-client0 libdbus-1-3 libfontconfig1 libglib2.0-0t64 libgomp1 libvulkan1 libstdc++6 libgl1-mesa-dri && rm -rf /var/lib/apt/lists/*
