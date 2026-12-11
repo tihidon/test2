@@ -85,7 +85,7 @@ print(json.dumps({"stage_exits":exits,"verification":report},indent=2))
 sys.exit(0 if all(x==0 for x in exits.values()) and report.get("status")=="PASS_LIMITED_AB" else 1)
 PY
 
-if [[ "$fixture" == shell ]]; then
+if [[ "$fixture" == shell && "${SC3D_SYNTHETIC_TRANSPORT:-0}" == 1 ]]; then
   python3 - "$evidence" <<'PY'
 import pathlib,base64,gzip,sys
 p=pathlib.Path(sys.argv[1])

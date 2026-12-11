@@ -17,4 +17,4 @@ node docs/alati/3d-qa/validate-glb.cjs /path/to/model.glb
 /path/to/qa-python/bin/python docs/alati/3d-qa/frame-probe.py A.png B.png
 ```
 
-The CI job installs into ephemeral runner directories; it does not install anything on the owner's workstation. Local provision of these dependencies is a separate decision. Blender Bridge / built-in QuadriFlow remain the working authoring baseline. QRemeshify native execution remains pending isolated review; BlenderProc, alternative MCP and Fable not installed or activated by this change. Do not apply a geometric tolerance or change model scale here.
+The CI job installs into ephemeral runner directories; it does not install anything on the owner's workstation. Local provision of these dependencies is a separate decision. Blender Bridge / built-in QuadriFlow remain the working authoring baseline. [QRemeshify isolated Linux pilot and parameter evidence](qremesh-pilot/README.md) have actual native execution results; Windows native activation remains blocked. BlenderProc, alternative MCP and Fable are not installed or activated. Do not apply a geometric tolerance or change model scale here.

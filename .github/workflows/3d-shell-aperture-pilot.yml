@@ -1,9 +1,11 @@
-name: 3D shell aperture and Windows preflight - pilot
+name: 3D shell aperture - pilot
 on:
   pull_request:
     branches: [main]
     paths:
       - 'docs/alati/3d-qa/qremesh-pilot/**'
+      - 'docs/alati/3d-qa/validate-glb.cjs'
+      - 'docs/alati/3d-qa/package*.json'
       - '.github/workflows/3d-shell-aperture-pilot.yml'
 permissions:
   contents: read
@@ -17,6 +19,32 @@ jobs:
           persist-credentials: false
       - name: Execute isolated shell remesh comparison
         run: bash docs/alati/3d-qa/qremesh-pilot/run.sh shell
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Validate the three actual exported GLBs with pinned Khronos validator
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sc3d-node"
+          cp docs/alati/3d-qa/package*.json "$RUNNER_TEMP/sc3d-node/"
+          npm ci --prefix "$RUNNER_TEMP/sc3d-node" --ignore-scripts --no-audit --no-fund
+          export NODE_PATH="$RUNNER_TEMP/sc3d-node/node_modules"
+          evidence="$RUNNER_TEMP/sc3d-qremesh-evidence"
+          for label in A baseline qremeshify; do
+            node docs/alati/3d-qa/validate-glb.cjs "$evidence/verify-$label.glb" > "$evidence/validator-$label.json"
+          done
+          node - "$evidence" <<'JS'
+          const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+          const dir=process.argv[2],read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));
+          const v=read('verify-result.json'), expected={A:v.source_glb.sha256,baseline:v.results.baseline.glb.sha256,qremeshify:v.results.qremeshify.glb.sha256};
+          const summaries={};
+          for(const [key,digest] of Object.entries(expected)){
+            const r=read('validator-'+key+'.json');
+            assert(r.sha256===digest&&r.status==='PASS_GLTF_CONFORMANCE'&&!r.externalResourceRequested&&r.report.issues.numErrors===0&&!r.report.issues.truncated&&!r.report.truncated,'GLB validation evidence mismatch: '+key);
+            summaries[key]={sha256:r.sha256,bytes:r.bytes,version:r.report.validatorVersion,errors:r.report.issues.numErrors,warnings:r.report.issues.numWarnings,infos:r.report.issues.numInfos};
+          }
+          console.log('SC3D_ACTUAL_GLB_VALIDATION '+JSON.stringify({status:'PASS_THREE_EXPORTED_GLB',summaries}));
+          JS
       - name: Preserve synthetic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -25,19 +53,3 @@ jobs:
           path: ${{ runner.temp }}/sc3d-qremesh-evidence/
           retention-days: 7
           if-no-files-found: warn
-  windows-preflight:
-    runs-on: windows-2025
-    timeout-minutes: 8
-    steps:
-      - name: Read isolation capabilities (no native execution or installation)
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $features = Get-WindowsOptionalFeature -Online | Where-Object { $_.FeatureName -match 'Hyper-V|Containers|DisposableClientVM' } | Select-Object FeatureName,State
-          $cpu = Get-CimInstance Win32_Processor | Select-Object Name,VirtualizationFirmwareEnabled,SecondLevelAddressTranslationExtensions,VMMonitorModeExtensions
-          $os = Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber
-          $docker = Get-Command docker -ErrorAction SilentlyContinue
-          $dockerInfo = $null
-          if ($docker) { $dockerInfo = (docker info --format '{{.OSType}} {{.ServerVersion}}' 2>&1 | Out-String).Trim() }
-          $r = [ordered]@{scope='read-only capability inventory, not native test';os=$os;cpu=$cpu;features=$features;docker_info=$dockerInfo;native_executed=$false;sandbox_executable=(Test-Path "$env:WINDIR\System32\WindowsSandbox.exe")}
-          $r | ConvertTo-Json -Depth 6
