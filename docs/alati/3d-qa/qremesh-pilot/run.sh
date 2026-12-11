@@ -14,7 +14,11 @@ if [[ "$fixture" == shell ]]; then
 elif [[ -n "$fixture" && "$fixture" != closed ]]; then
   echo "Unknown fixture"; exit 2
 fi
-curl --fail --location --retry 2 --max-time 180 --output "$work/blender.tar.xz" https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
+# Preserve the contract and download diagnostic even when provisioning fails.
+cp "$scripts/contract.json" "$evidence/contract.json"
+url="https://mirrors.iu13.net/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz"
+printf '%s\n' "$url" > "$evidence/blender-download-url.txt"
+curl --fail --location --connect-timeout 20 --max-time 180 --output "$work/blender.tar.xz" "$url" 2> "$evidence/blender-download.log" || { tail -c 3000 "$evidence/blender-download.log" >&2; exit 22; }
 echo "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845  $work/blender.tar.xz" | sha256sum -c -
 tar -xJf "$work/blender.tar.xz" -C "$work/blender" --strip-components=1 --no-same-owner
 curl --fail --location --retry 2 --max-time 60 --output "$work/qremesh.zip" https://github.com/ksami/QRemeshify/releases/download/1.1.0/QRemeshify-1.1.0-linux.zip
