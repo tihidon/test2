@@ -24,7 +24,7 @@
     "symmetryX": false,
     "symmetryY": false,
     "symmetryZ": false,
-    "scaleFact": 1,
+    "scaleFact": 2.5,
     "timeLimit": 60
   },
   "samples_per_direction": 256,
