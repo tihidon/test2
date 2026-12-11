@@ -1,0 +1,578 @@
+{
+  "scope": "Synthetic thick shell only; parsed original CI result, not model approval",
+  "run": 48848512580,
+  "job": 150207332330,
+  "head": "1d5d40cd4ec8cf63dbe51ef91d7f338f2927f292",
+  "artifacts": [
+    {
+      "id": 16557338860,
+      "name": "sc3d-shell-aperture-evidence",
+      "digest": "sha256:444d357943fcd674c312eee9efee9b5ecc126f7815ea4336b28e877be0c1b4e4",
+      "size": 154635,
+      "expires": "2026-12-18T18:34:10Z"
+    }
+  ],
+  "contract": {
+    "scope": "Synthetic thick-walled shell with real cavity and rim, no Parko or game asset. Same static oracle plus aperture and rim rays. Test settings, not visual tolerances for game.",
+    "source_sha256": "c7655c698e086d52dc714373692be44aee5a7eba7faeb0131938704543a96626",
+    "blender_version": "4.5.3",
+    "blender_sha256": "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845",
+    "qremesh_sha256": "0dc21180a8f48c75a072d0bd1248a8648bb0419a434cbb73bd9d1c31fbe3c2de",
+    "qremesh_native_sha256": {
+      "QRemeshify/lib/liblib_quadpatches.so": "19f7f3639241eda27d22b0efcf270d0001e45450e7142ee02171e5c24191e2f1",
+      "QRemeshify/lib/liblib_quadwild.so": "1f38dd658dc3b0e65eb1ea4d6f183c5fc92bb03257b47e1518cbb2398a65687c"
+    },
+    "quadriFlow": {
+      "target_faces": 500,
+      "seed": 0,
+      "use_mesh_symmetry": false,
+      "use_preserve_sharp": true,
+      "use_preserve_boundary": false
+    },
+    "qremeshify": {
+      "useCache": false,
+      "debug": false,
+      "enableRemesh": true,
+      "enableSmoothing": true,
+      "enableSharp": true,
+      "symmetryX": false,
+      "symmetryY": false,
+      "symmetryZ": false,
+      "scaleFact": 2.5,
+      "timeLimit": 60
+    },
+    "samples_per_direction": 256,
+    "surface_p95_limit": 0.012,
+    "surface_max_limit": 0.03,
+    "roundtrip_limit": 0.00001,
+    "resource_cap": {
+      "cpus": 2,
+      "memory": "3g",
+      "pids": 256,
+      "native_wall_seconds": 180
+    },
+    "oracle": "Same locked source. Closed manifold, one component, positive signed volume, no near-zero/duplicate faces/winding errors, fewer triangles and at least one quad, sampled bidirectional BVH p95/max limits inherited from AB01, GLB reimport. Missing or invalid native output fails; controls: deleted face and flattened shape. Scale factor is not exact face target; no equal-density superiority claim. Aperture: 9 center rays reach inner back, 8 rim rays hit mouth plane band. Negative plugged mouth must fail. Preserve positive source and GLB roundtrip.",
+    "fixture": "shell",
+    "aperture": {
+      "clear_min_z": 0.4,
+      "rim_min_z": -0.5,
+      "rim_max_z": -0.2,
+      "clear_xy": [
+        -0.2,
+        0,
+        0.2
+      ],
+      "rim_rays": 8,
+      "rim_z": -0.38
+    }
+  },
+  "original_result": {
+    "stage_exits": {
+      "source": 0,
+      "baseline": 0,
+      "qremeshify": 0,
+      "verify": 47
+    },
+    "verification": {
+      "stage": "verify",
+      "blender": "4.5.3 LTS",
+      "scope": "Synthetic thick-walled shell with real cavity and rim, no Parko or game asset. Same static oracle plus aperture and rim rays. Test settings, not visual tolerances for game.",
+      "status": "FAIL_LIMITED_AB",
+      "isolation_observed": {
+        "uid": 1001,
+        "effective_capabilities": "0000000000000000",
+        "network_interfaces": [
+          "lo"
+        ]
+      },
+      "negative_controls": {
+        "hole": {
+          "source": {
+            "vertices": 1282,
+            "faces": 2560,
+            "triangles": 2560,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 0.9395648706036659,
+            "diagonal": 3.2567506335752676
+          },
+          "candidate": {
+            "vertices": 1282,
+            "faces": 2559,
+            "triangles": 2559,
+            "quads": 0,
+            "boundary_edges": 3,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 3,
+            "duplicate_faces": 0,
+            "signed_volume": 0.9387780137917405,
+            "diagonal": 3.2567506335752676
+          },
+          "p95": 2.5882760169029303e-8,
+          "sampled_max": 4.092423843425524e-8,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": [
+            "candidate_topology"
+          ]
+        },
+        "flat": {
+          "source": {
+            "vertices": 1282,
+            "faces": 2560,
+            "triangles": 2560,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 0.9395648706036659,
+            "diagonal": 3.2567506335752676
+          },
+          "candidate": {
+            "vertices": 1282,
+            "faces": 2560,
+            "triangles": 2560,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 0.5167606786733242,
+            "diagonal": 3.076303092943245
+          },
+          "p95": 0.10732058442547618,
+          "sampled_max": 0.12435708064865963,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": [
+            "surface_p95",
+            "surface_max"
+          ]
+        }
+      },
+      "aperture_source": {
+        "clear_hits_z": [
+          0.7382049560546875,
+          0.7648603916168213,
+          0.7382049560546875,
+          0.753889799118042,
+          0.7799999713897705,
+          0.753889799118042,
+          0.7382049560546875,
+          0.7648603916168213,
+          0.7382049560546875
+        ],
+        "rim_hits_z": [
+          -0.3799999952316284,
+          -0.37999987602233887,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.37999987602233887,
+          -0.3799999952316284,
+          -0.3799999952316284
+        ],
+        "clear_pass": true,
+        "rim_pass": true,
+        "pass": true
+      },
+      "aperture_plug_control": {
+        "clear_hits_z": [
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.37999987602233887,
+          -0.3799999952316284,
+          -0.3799999952316284
+        ],
+        "rim_hits_z": [
+          -0.3799999952316284,
+          -0.37999987602233887,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.3799999952316284,
+          -0.37999987602233887,
+          -0.3799999952316284,
+          -0.3799999952316284
+        ],
+        "clear_pass": false,
+        "rim_pass": true,
+        "pass": false
+      },
+      "source_glb": {
+        "bytes": 46988,
+        "sha256": "85ec69f65b0d5ef64f7da10275095b309616414c152b52fa6bdffa85eb271e38",
+        "comparison": {
+          "source": {
+            "vertices": 1282,
+            "faces": 2560,
+            "triangles": 2560,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 0.9395648706036659,
+            "diagonal": 3.2567506335752676
+          },
+          "candidate": {
+            "vertices": 1282,
+            "faces": 2560,
+            "triangles": 2560,
+            "quads": 0,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "near_zero_faces": 0,
+            "winding_errors": 0,
+            "components": 1,
+            "bad_vertex_links": 0,
+            "duplicate_faces": 0,
+            "signed_volume": 0.9395648706036659,
+            "diagonal": 3.2567506335752676
+          },
+          "p95": 2.5709378611867e-8,
+          "sampled_max": 4.092423843425524e-8,
+          "samples": [
+            262,
+            262
+          ],
+          "failures": []
+        },
+        "aperture": {
+          "clear_hits_z": [
+            0.7382049560546875,
+            0.7648603916168213,
+            0.7382049560546875,
+            0.753889799118042,
+            0.7799999713897705,
+            0.753889799118042,
+            0.7382049560546875,
+            0.7648603916168213,
+            0.7382049560546875
+          ],
+          "rim_hits_z": [
+            -0.3799999952316284,
+            -0.37999987602233887,
+            -0.3799999952316284,
+            -0.3799999952316284,
+            -0.3799999952316284,
+            -0.37999987602233887,
+            -0.3799999952316284,
+            -0.3799999952316284
+          ],
+          "clear_pass": true,
+          "rim_pass": true,
+          "pass": true
+        }
+      },
+      "results": {
+        "baseline": {
+          "status": "PASS_LIMITED_STATIC_AB",
+          "input_sha256": "f068892beca28ba15b7826be3e522666386f775a6ae375ca26756541f49fcf90",
+          "geometry": {
+            "source": {
+              "vertices": 1282,
+              "faces": 2560,
+              "triangles": 2560,
+              "quads": 0,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 0.9395648706036659,
+              "diagonal": 3.2567506335752676
+            },
+            "candidate": {
+              "vertices": 433,
+              "faces": 431,
+              "triangles": 862,
+              "quads": 431,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 0.9037349893529021,
+              "diagonal": 3.242591134189896
+            },
+            "p95": 0.005645285146407042,
+            "sampled_max": 0.013434854349400064,
+            "samples": [
+              262,
+              262
+            ],
+            "failures": []
+          },
+          "reduction_check": true,
+          "glb": {
+            "bytes": 16436,
+            "sha256": "cb215bc813ef737d5f903e0bc422de41c04aa7c6d826149da9519649419c6e7b",
+            "comparison": {
+              "source": {
+                "vertices": 433,
+                "faces": 431,
+                "triangles": 862,
+                "quads": 431,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 0.9037349893529021,
+                "diagonal": 3.242591134189896
+              },
+              "candidate": {
+                "vertices": 433,
+                "faces": 862,
+                "triangles": 862,
+                "quads": 0,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 0.904190076200137,
+                "diagonal": 3.242591134189896
+              },
+              "p95": 2.7572692165959026e-8,
+              "sampled_max": 4.1359038248938535e-8,
+              "samples": [
+                262,
+                262
+              ],
+              "failures": []
+            },
+            "aperture": {
+              "clear_hits_z": [
+                0.7311043739318848,
+                0.7613437175750732,
+                0.733109712600708,
+                0.7486958503723145,
+                0.7786016464233398,
+                0.7474677562713623,
+                0.7310223579406738,
+                0.7586839199066162,
+                0.7324442863464355
+              ],
+              "rim_hits_z": [
+                -0.38169384002685547,
+                -0.3746602535247803,
+                -0.3749368190765381,
+                -0.3779482841491699,
+                -0.37102341651916504,
+                -0.3807375431060791,
+                -0.3759356737136841,
+                -0.37920427322387695
+              ],
+              "clear_pass": true,
+              "rim_pass": true,
+              "pass": true
+            }
+          },
+          "aperture": {
+            "clear_hits_z": [
+              0.7311043739318848,
+              0.7613437175750732,
+              0.733109712600708,
+              0.7486958503723145,
+              0.7786016464233398,
+              0.7474677562713623,
+              0.7310223579406738,
+              0.7586839199066162,
+              0.7324442863464355
+            ],
+            "rim_hits_z": [
+              -0.38169384002685547,
+              -0.3746602535247803,
+              -0.3749368190765381,
+              -0.3779482841491699,
+              -0.37102341651916504,
+              -0.3807375431060791,
+              -0.3759356737136841,
+              -0.37920427322387695
+            ],
+            "clear_pass": true,
+            "rim_pass": true,
+            "pass": true
+          }
+        },
+        "qremeshify": {
+          "status": "FAIL_LIMITED_STATIC_AB",
+          "input_sha256": "40edf0f1a6159501a9256757c5d165bb5946cb12f588538bf5d17a58448905f4",
+          "geometry": {
+            "source": {
+              "vertices": 1282,
+              "faces": 2560,
+              "triangles": 2560,
+              "quads": 0,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 0.9395648706036659,
+              "diagonal": 3.2567506335752676
+            },
+            "candidate": {
+              "vertices": 1312,
+              "faces": 1310,
+              "triangles": 2620,
+              "quads": 1310,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "near_zero_faces": 0,
+              "winding_errors": 0,
+              "components": 1,
+              "bad_vertex_links": 0,
+              "duplicate_faces": 0,
+              "signed_volume": 0.9359242496998854,
+              "diagonal": 3.2513024397994847
+            },
+            "p95": 0.0017795287851040936,
+            "sampled_max": 0.002384518192552464,
+            "samples": [
+              262,
+              262
+            ],
+            "failures": []
+          },
+          "reduction_check": false,
+          "glb": {
+            "bytes": 48092,
+            "sha256": "7feaabe2f3d91fdf39ecffb62689cc14262f9e31e8b01f2abe60a6b4c90e1d6e",
+            "comparison": {
+              "source": {
+                "vertices": 1312,
+                "faces": 1310,
+                "triangles": 2620,
+                "quads": 1310,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 0.9359242496998854,
+                "diagonal": 3.2513024397994847
+              },
+              "candidate": {
+                "vertices": 1312,
+                "faces": 2620,
+                "triangles": 2620,
+                "quads": 0,
+                "boundary_edges": 0,
+                "nonmanifold_edges": 0,
+                "near_zero_faces": 0,
+                "winding_errors": 0,
+                "components": 1,
+                "bad_vertex_links": 0,
+                "duplicate_faces": 0,
+                "signed_volume": 0.9358586435636906,
+                "diagonal": 3.2513024397994847
+              },
+              "p95": 2.6328111660305733e-8,
+              "sampled_max": 4.12482238203899e-8,
+              "samples": [
+                262,
+                262
+              ],
+              "failures": []
+            },
+            "aperture": {
+              "clear_hits_z": [
+                0.7357385158538818,
+                0.7606725692749023,
+                0.7346763610839844,
+                0.7495486736297607,
+                0.7740936279296875,
+                0.7474503517150879,
+                0.7362802028656006,
+                0.7600607872009277,
+                0.732903003692627
+              ],
+              "rim_hits_z": [
+                -0.38000011444091797,
+                -0.37999987602233887,
+                -0.3799999952316284,
+                -0.38000011444091797,
+                -0.3799999952316284,
+                -0.37999987602233887,
+                -0.3799999952316284,
+                -0.3799999952316284
+              ],
+              "clear_pass": true,
+              "rim_pass": true,
+              "pass": true
+            }
+          },
+          "aperture": {
+            "clear_hits_z": [
+              0.7357385158538818,
+              0.7606725692749023,
+              0.7346763610839844,
+              0.7495486736297607,
+              0.7740936279296875,
+              0.7474503517150879,
+              0.7362802028656006,
+              0.7600607872009277,
+              0.732903003692627
+            ],
+            "rim_hits_z": [
+              -0.38000011444091797,
+              -0.37999987602233887,
+              -0.3799999952316284,
+              -0.38000011444091797,
+              -0.3799999952316284,
+              -0.37999987602233887,
+              -0.3799999952316284,
+              -0.3799999952316284
+            ],
+            "clear_pass": true,
+            "rim_pass": true,
+            "pass": true
+          }
+        }
+      },
+      "limitations": "Static synthetic shape only. Surface sampling not exact Hausdorff; no collision/rig/animation/game test; unequal densities not proof of superiority. Linux package experimental.",
+      "error": "RuntimeError('Independent A/B failed')"
+    }
+  }
+}
