@@ -71,6 +71,23 @@ Rasponi su početne eksperimentalne tačke, nisu uslovi prolaza. Za broj verteks
 
 Promeniti jednu ključnu promenljivu po testu; interakcije proveriti nakon izolovanih serija. Najmanje pet ponavljanja za stabilne ključne probe kao početni predlog; povećati ako varijansa zahteva. Upareni uređaj, scena, kamera, seed, stanje, browser/OS, rezolucija/DPR, baterija, temperatura, mreža i cache režim. Razdvojiti dijagnostičku instrumentaciju od PL-01 A/B/R merenja. Sačuvati sve pokušaje, uključujući neuspešne. Zabeležiti redosled ili randomizovati gde potrebno, sprečiti zagrevanje kao pristrasnost. Ako test zavisi od nepostojećeg uređaja ili originala, BLOCKED samo za tu tvrdnju.
 
+### Radionica za 3D assete
+
+**Status: predlog dokumentacionog pilota, nije aktiviran standard.** Ovaj postupak povezuje postojeće probe iz ovog odeljka, uloge iz §11 i predaju iz §12. Ne menja SC-A10.1, ovlašćenja ni odluke D7/D8.
+
+| Korak | Vlasnik | Izlaz koji otključava sledeći korak |
+|---|---|---|
+| 1. Jedna brza, izolovana proba | Koordinator dodeljuje; 3D/QA izvršava u odobrenom Sandbox-u. | Jedna hipoteza, identitet ulaza, jedna promenljiva, kontrola i originalni dokaz. Koristi mali sintetički model ili odobrenu radnu kopiju samo u opsegu dozvoljenog ulaza, revizije i radnje. Original ostaje netaknut; odvoji izlaze i proveri otisak ulaza pre i posle. Ako nema dostupnog izvršioca ili dozvoljene operacije, označi BLOCKED samo za tu probu. |
+| 2. Izrada u lokalnom Blenderu | 3D Master Creator, kada je rad na konkretnoj radnoj kopiji odobren. | Primeni tehniku koju dokaz podržava na kopiji odobrenog asseta uz njegov stvarni rig, proporcije i materijale. Sačuvaj osnovu i odvojen kandidat za izvoz. Ne prepisuj master i ne prenosi rezultat sa sintetičkog objekta kao dokaz za model. |
+| 3. Nezavisan pregled izvoza | Organic Asset QA i Rendering, odvojeni od autora kandidata; Defensive Auditor dobija samo redigovane statičke dokaze. | Ponovo uvezi tačan izvezeni GLB u čistom profilu, proveri identitet i format, pa zasebno ugovor pokreta na ciljanim međukadrovima i istim uglovima. Igra, uređaj i performanse su zasebne tvrdnje. Vlasnik odlučuje o prihvatanju po §12. |
+
+**Radno okruženje nije proces.** R3 je jedan mogući ograničeni red za odobrene probe, ne preduslov za radionicu niti dozvola za proizvoljno izvršavanje. Codex pomaže kad je potreban ponovljiv test ili tehnička smernica; nije obavezni posrednik za svaki posao. Lokalni Blender Bridge, ako je posebno odobren, služi za rad na hostu, ne kao zamena za Sandbox ili nezavisan QA. Ne dodavati instalacije, tunele, šira prava ili paralelne redove kroz ovaj pilot.
+
+**Predaja bez ponavljanja.** U istom SC-DEC-01 zapisu vodi ID, izvršioca i okruženje, zaključani ulaz, verzije alata i kriterijum, neuspeli pokušaj, izlaz sa otiskom i status: šta je dokazano i šta ostaje otvoreno. Koordinator uparuje predaju i rezultat po ID-u pre sledećeg zavisnog zadatka; nezavisna priprema sme da teče paralelno, ne i duplirana predaja. Bez sirovih tajni u predaji. Validator bez grešaka i nula uzorkovanih preseka nisu dokaz prirodnog pokreta ili kontakta po obodu.
+
+**Pilot i prenos znanja.** Za jedan odobren zadatak na radnoj kopiji zabeleži vreme do upotrebljivog nalaza, ručne intervencije i pokrivenost istog QA kriterijuma. Training izdvaja kratku proverenu lekciju i daje agentu nov slučaj bez rešenja; povratna informacija i naredni pokušaj ne brišu prvobitni odgovor. Uspešna priprema, stvarni izvršni dokaz i formalna kvalifikacija ostaju različiti. Dokumentovanje ne pokreće pilot, ne menja skillove i ne odobrava objavu.
+
+
 ## 8. Runtime i arhitektura: pitanja koja moraju biti otvorena
 
 - Ko stvarno poziva akciju? Ko drži stanje? Ko startuje/zaustavlja vizuelnu petlju? Mapirati domenski clock, src/app.mjs, src/game/*, src/ui/* i storage prema tačnom kodu. Animacija ne menja domensko vreme, isplate, save ili rezultate.
