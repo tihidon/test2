@@ -28,3 +28,7 @@ For visual-effect, Shop and GPU diagnostics, follow [rendering verification](ref
 ## Bezbednosni pregled i dokazi
 
 Primeni SC-BEH-01. U predaji izvršnih dokaza auditoru koristi odobrene, redigovane snimke i tragove vezane za tačan build. Verziju i ograničenja izvoza navedi u istom zapisu.
+
+## SC-A10.1 — 3D preflight i dokaz (QA)
+
+Za prikaz puža pročitaj [SC-A10.1](../../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md) na stvarnom target commitu, uključujući dopunu o proračunu prema statusu. Poredi izvezeni rezultat sa proračunom i ugovorenim merilima; LAB skener nije zamena za stvarni render ili runtime QA.
