@@ -2,6 +2,16 @@
 
 Aktuelne izvršne provere su [tests/structure.check.mjs](../../tests/structure.check.mjs), [Node regresije](../../tests/) i [tests/browser_smoke.py](../../tests/browser_smoke.py), pokrenute prema [postojećem CI](../../.github/workflows/prototype-checks.yml). Komande u [README](../../README.md). Nema potvrđene instalacije starih alata za monolit, watchdog, Python split/build ili ratchet. Ne prijavljivati njihov PASS. Za novu tehniku ili alat važi SC-KG-01.
 
+## Spoljni QA alat — Snail City Scanner V4.1 LAB
+
+[Originalni paket, uputstvo i QA zapisi](https://chatgpt.com/library/d/6b1f31b46a9c81918d0510fd2e4903f4) su centralni izvor. Ovaj registar samo upućuje na njih; ne kopirati paket u repo niti menjati pristup. Ako lokacija nije dostupna, prijaviti nedostatak pristupa vlasniku.
+
+**Namena i trenutak upotrebe:** lokalna dijagnostika GLB geometrije, unutrašnjih slojeva, rigova, skin weights, morph targeta i animacije. Koristiti pre modelovanja kao početni pregled, posle značajne korekcije za poređenje i pre GLB predaje. Sačuvati identitet ulaza (naziv i SHA-256) i vezati nalaz za isti fajl. Skener ne menja GLB; JSON izvoz je eksplicitan.
+
+**Brzi lokalni postupak:** raspakovati originalni paket samo u odobrenom lokalnom okruženju i pratiti njegov README za zavisnosti i punu listu opcija. Za desktop pokretanje koristiti `START_DESKTOP_WINDOWS.bat` na Windows-u, `sh START_DESKTOP_MAC_LINUX.sh` na macOS/Linux-u ili `python desktop_view.py [model.glb]`. Dostupne CLI početne komande su `python scanner.py scan`, `python scanner.py inspect <primitive>`, `python scanner.py slice --axis Z --depth <vrednost>` i `python scanner.py animate --clip <naziv> --time <sekunde>`. Ovo su dijagnostički prikazi/uzorci; proveriti tačne opcije u centralnom README-u. Ne instalirati zavisnosti programskim putem niti zaobilaziti browser/OS politiku. Browser prikaz je zaseban put i u paketu je prijavljen kao neproveren u Chromium-u.
+
+**Granice zaključka:** status paketa je LAB. README prijavljuje 81/81 kontrola kao uspešne; nezavisna D7 provera i Chromium verifikacija ostaju otvorene. Taj broj nije potvrda nezavisnog QA, punog skena, vizuelnog prihvatanja ili release-a. Ray/depth hitovi nisu dokaz anatomskog džepa; probe važi za izabranu zatvorenu primitivu i ne tretira druge primitive kao čvrste prepreke; mapa deformacije nije test samopreseka; uzorkovani playback nije FPS niti dokaz celog pokreta. Potrebni su zaseban vizuelni/geomterijski QA i provera tačnog izvezenog GLB-a prema važećim gate-ovima projekta.
+
 ## Aktuelni registar test2
 
 Postojeći `sc-func-01-registar.cjs` je proširen, ne uveden drugi alat. U CI-u radi u izolovanom dev prefix-u sa prethodno dokumentovanim verzijama Acorn 8.19.0 i acorn-walk 8.3.5; nisu runtime paketi igre. Iz korena repoa:
