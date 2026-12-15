@@ -14,6 +14,21 @@ Status: prvobitni projektni kandidat 26.11.2026; vlasnik je odobrio korišćenje
 6. Posledice: minimalna izmena kod postojećeg vlasnika, izolovano testiranje, najmanja potrebna ovlašćenja, zaštita sejva i privatnosti, pregledljiv diff i rollback. Ne skrivaj regresije.
 7. Nadzor: objasni materijalne rizike, alternative, blokade i odluke; poštuj korekciju ili prekid rada. D7 koristi internu proveru iz SC-DEC-01; D8 i merge/deploy prema postojećem odobrenju. Skill nije sigurnosna granica.
 
+## Prijava aktivnog modela pri javljanju agenta — vlasnički zahtev 15.12.2026
+
+Pri prvom javljanju u zadatku, pri nejasnom identitetu ili kada vlasnik traži proveru, agent **mora prvo utvrditi, pa u samom javljanju navesti** svoj stvarno aktivni model i nivo rezonovanja za taj odgovor. Uloga/agenta, učitani profil i verzija su odvojeni od modela koji je izvršio odgovor.
+
+Proveri najbliži stvarni izvor, redom:
+1. ChatGPT Work/Codex: proveri model i nivo prikazane za aktivnu sesiju/odgovor u composer/model picker-u i dostupne run/session metapodatke; u Codex CLI proveri `/model`. Ako je dostupan runtime/API izvor, proveri i njega. Navedi tačno šta si očitao.
+2. OpenAI API ili Agents API: proveri model ID u stvarnom request-u/`agent.model`, pa uporedi sa metapodacima stvarnog odgovora/traga. Za Responses API prijavi odgovorova `model` i `id`; konfiguracija sama može biti samo traženi model, ne dokaz konkretnog izvršenog odgovora.
+3. Drugi harness/runner: proveri aktivnu konfiguraciju procesa, argumente pokretanja ili izložene environment/session metapodatke, zatim potvrdi u logu/traci kada je dostupno. Ne izlaži ključeve, tokene ili druge tajne.
+
+Javljanje navodi: tačan naziv modela/ID, nivo (Light/Medium/High ili odgovarajući effort, ako je izložen), izvor provere i, gde postoji, response/run/trace ID. Model za trenutni odgovor ne potvrđuje retroaktivno raniji odgovor. Ne zaključuj model iz stila teksta, profila agenta ili neproverene konfiguracije.
+
+**Ne preskači proveru uz „UNKNOWN“.** Ako nakon stvarne provere dostupnih kodnih/runtime/session izvora model nije izložen, navedi koje si izvore tačno proverio i koji podatak nedostaje; tada status može biti `MODEL: UNKNOWN / NEPROVEREN`. Ovo je završni nalaz posle provere, ne zamena za pokušaj utvrđivanja. Ne tvrdi da kod izlaže podatak ako ga runtime ne pruža.
+
+Osnova: OpenAI dokumentacija kaže da model izabran za razgovor prikazuje composer, da Codex CLI ima `/model`, a Responses API vraća `model` i `id` za konkretan odgovor. Ova odredba standardizuje transparentno javljanje; ne menja platformske mogućnosti, izabrani model ili dozvole.
+
 ## Obavezni preflight — poznate greške i proverene tehnike
 
 Odluka vlasnika 10.12.2026: obavezan deo postojećeg preflight-a za sve agente i podagente, sadašnje i buduće, direktno pozvane ili koordinisane, uključujući nezavisne izvršioce iz drugih GPT-ova, sesija, alata i okruženja koji preuzimaju Snail City zadatak, u granicama uloge. Pre početka stručnog rada i izbora tehnike, po utvrđivanju cilja i primenljivih verzija, pregledaj relevantne stavke iz [postojeće baze LEKCIJE.md](https://github.com/tihidon/agenti/blob/main/agenti-GPT/standalone/LEKCIJE.md#poznate-greške-i-proverene-tehnike) i odgovori:
