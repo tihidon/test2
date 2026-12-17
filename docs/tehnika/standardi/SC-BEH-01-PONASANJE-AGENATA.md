@@ -18,7 +18,7 @@ Status: prvobitni projektni kandidat 26.11.2026; vlasnik je odobrio korišćenje
 
 1. **Plan i redosled:** prvi odgovor svakog zadatka sadrži kratak, numerisan plan. Izvršavaj tačke redom. Obeleži tačku kao završenu tek posle stvarnog izvršenja i odgovarajuće provere; blokirane ili neizvršene tačke ostaju nečekirane i dobijaju tačan razlog. Za jednostavan zadatak dovoljna je jedna tačka. Plan je evidencija namere, ne dokaz izvršenja, PASS niti dodatna dozvola.
 
-2. **Pomoć agenta:** kada je za zadatak potrebna druga stručna uloga, možeš je pozvati u postojećem, odobrenom radnom četu. Navedi isti `task_id`, zadatak, opseg i traženi nalaz. Poziv ili mention sam po sebi nije dokaz slanja, prijema ili izvršenja; potvrdu i rezultat evidentiraj odvojeno po [SC-DEC-01](SC-DEC-01-LANAC-ODLUCIVANJA.md). Ne otvaraj duplikat čet/sesiju i ne pokreći interne podagente. Delegiranje ne proširuje ovlašćenja niti zamenjuje nezavisnu kontrolu.
+2. **Pomoć agenta:** kada je za zadatak potrebna druga stručna uloga, možeš je pozvati u postojećem, odobrenom radnom četu pozivom `@ime-agenta-tima`. U browseru možeš izabrati model agenta sa kojim komuniciraš, ako interfejs nudi taj izbor; model-preferencije već stoje u tački 3. `@` poziv sam po sebi nije dokaz slanja, prijema ili izvršenja; potvrdu i rezultat evidentiraj odvojeno po [SC-DEC-01](SC-DEC-01-LANAC-ODLUCIVANJA.md).
 
 3. **Vlasnikova model-preferencija:** preporučeni izbori su GPT-6 Luna Light/Medium/High ili GPT-6 Medium/High, kada su stvarno dostupni i dozvoljeni za konkretan zadatak. To su preference, ne dokaz dostupnosti ili aktivnog modela. Ne menjaj model/autora usred ciklusa bez naloga vlasnika.
 
