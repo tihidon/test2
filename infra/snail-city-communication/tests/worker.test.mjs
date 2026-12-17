@@ -5,10 +5,10 @@ import {readFileSync,mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
-import worker from "../worker.mjs";
+import worker, {authorizedMcp} from "../worker.mjs";
 const A="a".repeat(48),B="b".repeat(48);
 function adapter(database){function q(sql,params=[]){return {bind(...p){return q(sql,p)},async first(){return database.prepare(sql).get(...params)||null},async all(){return {results:database.prepare(sql).all(...params)}},async run(){const r=database.prepare(sql).run(...params);return {meta:{changes:r.changes}}}}}return {prepare(sql){return q(sql)},async batch(stmts){database.exec("BEGIN");try{const out=[];for(const stmt of stmts)out.push(await stmt.run());database.exec("COMMIT");return out}catch(e){database.exec("ROLLBACK");throw e}}}}
-function setup(filename=":memory:"){const raw=new DatabaseSync(filename);raw.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0001_task_results.sql",import.meta.url),"utf8"));const sha=t=>createHash("sha256").update(t).digest("hex");for(const [id,token,enabled] of [["agent_A",A,1],["agent_B",B,1],["agent_C","c".repeat(48),0]])raw.prepare("INSERT INTO agents(agent_id,display_name,role,enabled,credential_hash) VALUES(?,?,?,?,?)").run(id,id,"qa",enabled,sha(token));const env={COMM_DB:adapter(raw)};async function call(path,{token,method="GET",body}={}){const headers={};if(token)headers.Authorization="Bearer "+token;if(body)headers["Content-Type"]="application/json";const r=await worker.fetch(new Request("https://test.invalid"+path,{method,headers,body:body?JSON.stringify(body):undefined}),env);return {status:r.status,data:await r.json()}}return {raw,call}}
+function setup(filename=":memory:"){const raw=new DatabaseSync(filename);raw.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0001_task_results.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0002_oauth_identity_links.sql",import.meta.url),"utf8"));const sha=t=>createHash("sha256").update(t).digest("hex");for(const [id,token,enabled] of [["agent_A",A,1],["agent_B",B,1],["agent_C","c".repeat(48),0]])raw.prepare("INSERT INTO agents(agent_id,display_name,role,enabled,credential_hash) VALUES(?,?,?,?,?)").run(id,id,"qa",enabled,sha(token));const env={COMM_DB:adapter(raw)};async function call(path,{token,method="GET",body}={}){const headers={};if(token)headers.Authorization="Bearer "+token;if(body)headers["Content-Type"]="application/json";const r=await worker.fetch(new Request("https://test.invalid"+path,{method,headers,body:body?JSON.stringify(body):undefined}),env);return {status:r.status,data:await r.json()}}return {raw,call}}
 const msg=(id="qa_key_unique")=>({recipient_id:"agent_B",body:"isolated QA test, not a real agent",message_type:"text",idempotency_key:id});
 test("health and missing auth",async()=>{const f=setup();assert.equal((await f.call("/health")).status,200);assert.equal((await f.call("/v1/agents")).status,401);assert.equal((await f.call("/v1/me",{token:"c".repeat(48)})).status,401);assert.equal((await f.call("/v1/me",{token:A})).data.agent_id,"agent_A");f.raw.close()});
 test("validation and recipient checks",async()=>{const f=setup();for(const bad of [{...msg("qa_self_01"),recipient_id:"agent_A"},{...msg("qa_blank_01"),body:""},{...msg("qa_badtype"),message_type:"script"}])assert.equal((await f.call("/v1/messages",{token:A,method:"POST",body:bad})).status,400);assert.equal((await f.call("/v1/messages",{token:A,method:"POST",body:{...msg("qa_unknown"),recipient_id:"agent_unknown"}})).status,404);f.raw.close()});
@@ -103,5 +103,28 @@ test("MCP tool calls enforce REST identity, ACK, resolution and replay",async()=
   assert.equal((await call(B,"snail_task_resolve",result)).result.created,false);
   assert.equal((await call(A,"snail_tasks")).result.tasks[0].status,"completed");
   assert.equal(f.raw.prepare("SELECT count(*) n FROM messages WHERE message_type='result'").get().n,1);
+  f.raw.close();
+});
+
+test("OAuth JS bridge takes trusted principal, not spoofed Authorization header",async()=>{
+  const f=setup();
+  const principal={agent_id:"agent_A",display_name:"QA A",role:"qa"};
+  const data={jsonrpc:"2.0",id:54,method:"tools/call",params:{name:"snail_send_message",arguments:{
+    recipient_id:"agent_B",body:"OAuth synthetic principal test",message_type:"text",idempotency_key:"oauth_bridge_001"
+  }}};
+  const req=new Request("https://test.invalid/mcp",{method:"POST",
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+B},
+    body:JSON.stringify(data)
+  });
+  const response=await authorizedMcp(req,{COMM_DB:adapter(f.raw)},principal);
+  assert.equal(response.status,200);
+  const body=await response.json();
+  const sent=JSON.parse(body.result.content[0].text);
+  assert.equal(sent.created,true);
+  const row=f.raw.prepare("SELECT sender_id,recipient_id FROM messages WHERE message_id=?").get(sent.message_id);
+  assert.equal(row.sender_id,"agent_A");
+  assert.equal(row.recipient_id,"agent_B");
+  const denied=await authorizedMcp(req,{COMM_DB:adapter(f.raw)},null);
+  assert.equal(denied.status,401);
   f.raw.close();
 });
