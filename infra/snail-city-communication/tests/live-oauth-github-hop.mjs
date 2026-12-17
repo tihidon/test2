@@ -73,4 +73,21 @@ console.log("GITHUB_INVALID_CLIENT_CONTROL",{
  status:bad.status,redirectPath:fakeNext?.pathname??null,
  sameInitialBehavior:bad.status===gh.status && fakeNext?.pathname===next?.pathname
 });
-console.log("NO LOGIN ATTEMPTED; GitHub code/token and agent identity remain NOT VERIFIED");
+// Synthetic denial probe: callback carries a deliberately INVALID code, never a
+// human GitHub credential. Tests cookie continuity and GitHub token rejection.
+const githubState=toGitHub.searchParams.get("state");
+assert.match(githubState||"",/^[0-9a-f]{48}$/);
+const callbackUrl=new URL(root+"/oauth/github/callback");
+callbackUrl.searchParams.set("state",githubState);
+callbackUrl.searchParams.set("code",randomBytes(24).toString("hex"));
+const callbackResponse=await fetch(callbackUrl,{redirect:"manual",headers:{"Cookie":sessCookie},signal:AbortSignal.timeout(16000)});
+const callbackText=await callbackResponse.text();
+let callbackJson;
+try{callbackJson=JSON.parse(callbackText)}catch{}
+console.log("SYNTHETIC_GITHUB_INVALID_CODE",{
+ status:callbackResponse.status,error:callbackJson?.error||null,
+ expectedDenial:true
+});
+assert.ok(callbackResponse.status>=400,"Invalid synthetic GitHub code must not authorize a session");
+assert.ok(!callbackResponse.headers.has("Location"),"Invalid code must not redirect back to ChatGPT");
+console.log("NO REAL LOGIN ATTEMPTED; no tokens or identity grants from QA");
