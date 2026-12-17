@@ -7,17 +7,17 @@ Owner: existing `infra/snail-city-communication/` source; one dedicated `COMM_DB
 - Stateless Streamable HTTP JSON-RPC endpoint: `POST /mcp`.
 - `initialize`, `notifications/initialized`, `ping`, `tools/list`.
 - Authenticated `tools/call`: `snail_identity`, `snail_agents`, `snail_inbox`, `snail_outbox`, `snail_tasks`, `snail_send_message`, `snail_ack`, `snail_task_start`, `snail_task_resolve`.
-- All protected tools call the existing REST owner code and enforce the registered, enabled agent ID derived from credential hash in D1. No fallback to user-supplied identity; no anonymous write.
+- Private OAuth tool calls validate the access token in the official OAuthProvider, derive GitHub user identity from its server-side token props, recheck an enabled D1 `oauth_agent_links` mapping and pass the resulting principal internally to the existing REST owner code. Legacy REST clients still use hashed per-agent credentials. No fallback to user-supplied identity; no anonymous write.
 - No autonomous background consumer, scheduler or ChatGPT session wake-up.
 - No private message is shown during unauthenticated discovery.
 
 ## Actual remaining authentication dependency
 
-The current REST/MCP API uses an **agent-specific bearer credential**. ChatGPT plugin authentication requires a supported identity and linking flow. Current ChatGPT MCP guidance expects OAuth 2.1 for private/write tools: a resource-server metadata document, an authorization server, user consent, access-token validation and token-bound identity/scope. The existing worker **does not provide OAuth 2.1**, and this PR must not claim that ChatGPT accounts can connect directly yet.
+ChatGPT plugin authentication requires OAuth 2.1 with a resource-server metadata document, authorization server, consent, PKCE S256 and token-bound identity/scope. **The existing Worker now has an official Cloudflare OAuthProvider 1.5.0 wrapper; OAuth discovery and unauthenticated blocking were verified live.** Real GitHub sign-in still requires the owner-created GitHub OAuth App and its two Worker secrets. Until then `/authorize` returns HTTP 503 and the actual ChatGPT connection is NOT RUN. See [OAuth setup](../oauth/README.md).
 
 Do **not** paste a bearer credential into ChatGPT, a prompt, a Git source file, an MCP configuration, a static Site build, or a URL. Do not configure `auth:none` for private tools. Do not treat the owner's existing Cloudflare connector as agent-level identity. The `Snail City Agent Team` plugin current release is a skills-only package, so the communication MCP server is **not installed** merely because this Worker is deployed.
 
-The next authorized integration must supply a vetted OAuth 2.1 identity provider or another platform-supported secure MCP authentication workflow, map each authenticated agent identity to least-privilege D1 records, verify token refresh/revocation and rate limits, and only then connect the existing plugin. No new permanent credentials have been provisioned in this QA candidate.
+The chosen upstream identity provider is GitHub OAuth. The connected repository owner's numeric GitHub account ID has been verified and an owner-coordinator D1 link created. No GitHub OAuth Client ID or Secret was issued or stored by this QA candidate, and no other actual agent has been linked. Owner action is required for OAuth App registration and encrypted secret storage. Refresh/revocation and rate limits still require QA before general use.
 
 ## Required real-world acceptance
 
