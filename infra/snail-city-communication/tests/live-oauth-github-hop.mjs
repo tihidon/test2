@@ -60,4 +60,17 @@ console.log("GITHUB_OAUTH_ENTRY",{
   bodyIndicatesLogin:loginLike,publicErrorHints:hints
 });
 assert.ok(gh.status>=200&&gh.status<500);
+// Negative control: GitHub may redirect even an invalid app to login first.
+const fake=new URL(location);
+fake.searchParams.set("client_id","Ov23_FAKE_8ebb53d46be27c00");
+const bad=await fetch(fake,{
+ redirect:"manual",signal:AbortSignal.timeout(17000),
+ headers:{"User-Agent":"Snail-City-MCP-OAuth-QA","Accept":"text/html"}
+});
+const fakeLoc=bad.headers.get("location");
+const fakeNext=fakeLoc?new URL(fakeLoc,"https://github.com"):null;
+console.log("GITHUB_INVALID_CLIENT_CONTROL",{
+ status:bad.status,redirectPath:fakeNext?.pathname??null,
+ sameInitialBehavior:bad.status===gh.status && fakeNext?.pathname===next?.pathname
+});
 console.log("NO LOGIN ATTEMPTED; GitHub code/token and agent identity remain NOT VERIFIED");
