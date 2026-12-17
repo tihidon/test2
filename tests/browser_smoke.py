@@ -918,6 +918,16 @@ def check_shared_structure(browser, origin):
         assert page.locator("body").evaluate("(node) => getComputedStyle(node).color") == "rgb(39, 48, 59)"
         assert page.locator("body").evaluate("(node) => getComputedStyle(node).fontSize") == "16px"
         assert page.evaluate("() => [...document.styleSheets].some(sheet => sheet.href?.endsWith('/src/ui/legal.css'))")
+        # Retired cloud/account copy stays in source comments, never in the rendered page.
+        visible = page.locator("body").inner_text()
+        assert "Cloud backup is optional" not in visible
+        assert "Settings → Cloud copy" not in visible
+        if filename == "privacy.html":
+            assert "sessionStorage" in visible
+            expect(page.get_by_role("link", name="data deletion instructions")).to_have_attribute("href", "./delete-account.html")
+        else:
+            assert "does not provide an in-game deletion control" in visible
+            expect(page.get_by_role("link", name="Privacy Policy")).to_have_attribute("href", "./privacy.html")
     page.close()
 
 
