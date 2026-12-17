@@ -922,6 +922,14 @@ def check_shared_structure(browser, origin):
         visible = page.locator("body").inner_text()
         assert "Cloud backup is optional" not in visible
         assert "Settings → Cloud copy" not in visible
+        # Preserve the suspended implementation text in HTML source only.
+        source_html = page.content()
+        assert "<!-- ARCHIVED FOR FUTURE IMPLEMENTATION (2026-12-17):" in source_html
+        if filename == "privacy.html":
+            assert "Cloud backup is optional" in source_html
+            assert "Updated: December 17, 2026." in visible
+        else:
+            assert "Settings → Cloud copy" in source_html
         if filename == "privacy.html":
             assert "sessionStorage" in visible
             expect(page.get_by_role("link", name="data deletion instructions")).to_have_attribute("href", "./delete-account.html")
