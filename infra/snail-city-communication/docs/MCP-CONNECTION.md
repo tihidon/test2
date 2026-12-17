@@ -13,11 +13,11 @@ Owner: existing `infra/snail-city-communication/` source; one dedicated `COMM_DB
 
 ## Actual remaining authentication dependency
 
-ChatGPT plugin authentication requires OAuth 2.1 with a resource-server metadata document, authorization server, consent, PKCE S256 and token-bound identity/scope. **The existing Worker now has an official Cloudflare OAuthProvider 1.5.0 wrapper; OAuth discovery and unauthenticated blocking were verified live.** Real GitHub sign-in still requires the owner-created GitHub OAuth App and its two Worker secrets. Until then `/authorize` returns HTTP 503 and the actual ChatGPT connection is NOT RUN. See [OAuth setup](../oauth/README.md).
+ChatGPT plugin authentication requires OAuth 2.1 with a resource-server metadata document, authorization server, consent, PKCE S256 and token-bound identity/scope. **The existing Worker now has an official Cloudflare OAuthProvider 1.5.0 wrapper; OAuth discovery and unauthenticated blocking were verified live.** The owner-created GitHub OAuth App now has two correctly named Cloudflare variable bindings, but no successful GitHub code exchange or issued ChatGPT OAuth access token has been demonstrated. In a real external CI preflight, `/authorize` accepted ChatGPT CIMD + PKCE and returned the consent page with HTTP 200; full authenticated MCP operation is NOT RUN. See [OAuth setup](../oauth/README.md).
 
 Do **not** paste a bearer credential into ChatGPT, a prompt, a Git source file, an MCP configuration, a static Site build, or a URL. Do not configure `auth:none` for private tools. Do not treat the owner's existing Cloudflare connector as agent-level identity. The `Snail City Agent Team` plugin current release is a skills-only package, so the communication MCP server is **not installed** merely because this Worker is deployed.
 
-The chosen upstream identity provider is GitHub OAuth. The connected repository owner's numeric GitHub account ID has been verified and an owner-coordinator D1 link created. No GitHub OAuth Client ID or Secret was issued or stored by this QA candidate, and no other actual agent has been linked. Owner action is required for OAuth App registration and encrypted secret storage. Refresh/revocation and rate limits still require QA before general use.
+The chosen upstream identity provider is GitHub OAuth. The connected repository owner's numeric GitHub account ID has been verified and an owner-coordinator D1 link created. The owner has now provisioned the Cloudflare bindings (`GITHUB_CLIENT_ID` plain text, `GITHUB_CLIENT_SECRET` Secret); values were deliberately not read. No other actual agent is linked. Refresh/revocation and rate limits still require QA before general use.
 
 ## Required real-world acceptance
 
@@ -30,3 +30,11 @@ The chosen upstream identity provider is GitHub OAuth. The connected repository 
 ## Test reproducibility
 
 `node --test tests/*.test.mjs` is a local isolated SQLite emulator test; CI on the exact PR HEAD is separate. The MCP tests verify initialize/list without credentials, `tools/call` 401 without an identity, and a synthetic authenticated task flow with ACK, correlated result and idempotent replay. `/health` checks D1 reachability but proves no agent action.
+
+## Checkpoint — 18.12.2026 (CET)
+
+Real, externally hosted GitHub Actions [live QA #3](https://github.com/tihidon/test2/actions/runs/50185678748) proves public transport (HTTP 200), protected MCP without a token (401), ChatGPT CIMD metadata reachability (200), and **real OAuth pre-login consent response with PKCE S256 (200)**. It does **not** prove GitHub callback, token exchange, tool invocation, or A→B agent communication. Read-only OAuth KV prefix counts at inspection: one cached ChatGPT CIMD document, zero issued grants and zero issued tokens; temporary CI consent state expires automatically.
+
+Do not recreate the same MCP server. According to [OpenAI's custom MCP connection guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), **Create as a plugin** must be followed by **Install the resulting plugin**; in a new ChatGPT conversation `@`mention it and call `snail_identity` to trigger/verify user GitHub OAuth sign-in. Current executor's tool catalog lacks all `snail_*` actions, and the Plugin Management view reports no installed `Snail City API Chat` app for this execution context. This is a genuine availability boundary, not proof about every UI/workspace view.
+
+**Independence blocker:** only one OAuth identity is linked to one D1 coordinator agent. A second real agent needs a separately approved, auditable authentication/session mapping; never claim a second authenticated agent merely by adding a row or changing `agent_id`. Thus A→B→ACK stays NOT RUN until real session/tool evidence exists. Preserve PR Draft; no auto merge.
