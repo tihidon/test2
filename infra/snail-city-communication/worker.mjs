@@ -28,9 +28,81 @@ async function readJson(request) {
 function stripMessage(m) {
   return { message_id:m.message_id, sender_id:m.sender_id, recipient_id:m.recipient_id, body:m.body, message_type:m.message_type, created_at:m.created_at, received_at:m.received_at };
 }
-export default {
+// MCP adapter reuses the same REST permission checks. It does not create identities.
+const MCP_PROTOCOL = "2025-06-18";
+const MCP_TOOLS = [
+  { name: "snail_identity", description: "Get the currently authenticated Snail City agent identity.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "snail_agents", description: "List active Snail City agent identities.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "snail_inbox", description: "Read messages addressed to the authenticated agent.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "snail_outbox", description: "Read messages sent by the authenticated agent.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "snail_tasks", description: "Read task statuses for the authenticated agent.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "snail_send_message", description: "Send one message to an enabled agent. Requires a fresh idempotency_key.", inputSchema: { type: "object", properties: { recipient_id: {type:"string"}, body: {type:"string"}, message_type: {type:"string", enum:["text","task","result"]}, idempotency_key: {type:"string"} }, required: ["recipient_id","body","message_type","idempotency_key"], additionalProperties: false } },
+  { name: "snail_ack", description: "Acknowledge a message addressed to the authenticated agent.", inputSchema: { type: "object", properties: {message_id:{type:"string"}},required:["message_id"],additionalProperties:false } },
+  { name: "snail_task_start", description: "Start an acknowledged task assigned to the authenticated agent.", inputSchema: { type: "object",properties:{task_id:{type:"string"}},required:["task_id"],additionalProperties:false } },
+  { name: "snail_task_resolve", description: "Complete or fail an assigned task, creating its linked result message.", inputSchema: {type:"object",properties:{task_id:{type:"string"},status:{type:"string",enum:["completed","failed"]},body:{type:"string"},idempotency_key:{type:"string"}},required:["task_id","status","body","idempotency_key"],additionalProperties:false} }
+];
+const MCP_ID = /^[0-9a-f-]{36}$/;
+const MCP_NO_ARGS = new Set(["snail_identity","snail_agents","snail_inbox","snail_outbox","snail_tasks"]);
+function mcpResponse(id, result, error) {
+  return response(error ? { jsonrpc: "2.0", id, error } : { jsonrpc: "2.0", id, result });
+}
+async function handleMcp(request, env) {
+  if (request.method !== "POST") return response({error:"method_not_allowed"},405);
+  const input = await readJson(request);
+  if (!input || input.jsonrpc !== "2.0" || typeof input.method !== "string")
+    return mcpResponse(input?.id ?? null,null,{code:-32600,message:"Invalid MCP request"});
+  if (input.method === "notifications/initialized") return new Response(null,{status:202});
+  if (input.id === undefined || (typeof input.id !== "number" && typeof input.id !== "string"))
+    return mcpResponse(null,null,{code:-32600,message:"Request id required"});
+  if (input.method === "initialize") return mcpResponse(input.id,{
+    protocolVersion:MCP_PROTOCOL,capabilities:{tools:{listChanged:false}},serverInfo:{name:"snail-city-communication",version:"0.2.0"}
+  });
+  if (input.method === "ping") return mcpResponse(input.id,{});
+  // Discovery is public; individual private tools always require a bound agent identity.
+  if (input.method === "tools/list") return mcpResponse(input.id,{tools:MCP_TOOLS});
+  if (input.method !== "tools/call") return mcpResponse(input.id,null,{code:-32601,message:"Method not found"});
+  const agent = await identify(request,env.COMM_DB);
+  if (!agent) return response({error:"unauthorized"},401,{"www-authenticate":'Bearer realm="snail-city-communication"'});
+  const p=input.params;
+  if (!p || typeof p.name !== "string" || !MCP_TOOLS.some(t=>t.name===p.name))
+    return mcpResponse(input.id,null,{code:-32602,message:"Unknown tool"});
+  const args=p.arguments ?? {};
+  if (!args || typeof args !== "object" || Array.isArray(args)) return mcpResponse(input.id,null,{code:-32602,message:"Invalid arguments"});
+  let method="GET",path="",payload;
+  if (MCP_NO_ARGS.has(p.name) && Object.keys(args).length) return mcpResponse(input.id,null,{code:-32602,message:"Unexpected arguments"});
+  switch(p.name) {
+    case "snail_identity":path="/v1/me";break;
+    case "snail_agents":path="/v1/agents";break;
+    case "snail_inbox":path="/v1/inbox";break;
+    case "snail_outbox":path="/v1/outbox";break;
+    case "snail_tasks":path="/v1/tasks/status";break;
+    case "snail_send_message":method="POST";path="/v1/messages";payload=args;break;
+    case "snail_ack":
+      if (!MCP_ID.test(args.message_id) || Object.keys(args).length !== 1) return mcpResponse(input.id,null,{code:-32602,message:"Invalid message ID"});
+      method="POST";path="/v1/messages/"+args.message_id+"/ack";break;
+    case "snail_task_start":
+      if (!MCP_ID.test(args.task_id) || Object.keys(args).length !== 1) return mcpResponse(input.id,null,{code:-32602,message:"Invalid task ID"});
+      method="POST";path="/v1/tasks/"+args.task_id+"/start";break;
+    case "snail_task_resolve":
+      if (!MCP_ID.test(args.task_id)) return mcpResponse(input.id,null,{code:-32602,message:"Invalid task ID"});
+      method="POST";path="/v1/tasks/"+args.task_id+"/resolve";
+      payload={status:args.status,body:args.body,idempotency_key:args.idempotency_key};break;
+  }
+  const internal = new Request(new URL(path,request.url),{
+    method,headers:{Authorization:request.headers.get("Authorization") || "",...(payload===undefined?{}:{"Content-Type":"application/json"})},
+    ...(payload===undefined?{}:{body:JSON.stringify(payload)})
+  });
+  const r = await worker.fetch(internal,env);
+  const data = await r.json();
+  return mcpResponse(input.id,{content:[{type:"text",text:JSON.stringify(data)}],isError:!r.ok});
+}
+const worker = {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === "/mcp") {
+      if (!env.COMM_DB) return response({error:"database_binding_missing"},503);
+      return handleMcp(request,env);
+    }
     const method = request.method;
     if (!env.COMM_DB) return response({ error:"database_binding_missing" }, 503);
     if (path === "/health" && method === "GET") {
@@ -160,3 +232,4 @@ export default {
     return response({error:"not_found"},404);
   }
 };
+export default worker;
