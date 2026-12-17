@@ -189,7 +189,7 @@ const defaultHandler = {
 const oauth=new OAuthProvider<Env>({
   apiRoute:"/mcp",apiHandler:MCPAgentHandler,defaultHandler,
   authorizeEndpoint:"/authorize",tokenEndpoint:"/oauth/token",
-  clientRegistrationEndpoint:"/oauth/register",
+  // CIMD only: avoid public dynamic registration writes and client proliferation.
   scopesSupported:["mcp:read","mcp:write","offline_access"],
   requiredScopes:["mcp:read"],clientIdMetadataDocumentEnabled:true,
   resourceMetadata:{
