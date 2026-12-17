@@ -20,7 +20,7 @@ GitHub must issue an OAuth **Client ID** and **Client Secret** for an app regist
 ## Login and authorization
 
 1. ChatGPT asks `/.well-known/oauth-protected-resource/mcp` for discovery.
-2. Cloudflare's OAuthProvider serves auth metadata and supports CIMD/DCR + PKCE S256.
+2. Cloudflare's OAuthProvider serves auth metadata and supports CIMD + PKCE S256 (DCR disabled to avoid public registration abuse).
 3. `GET /authorize` validates client + redirect through provider and shows explicit client/scopes consent.
 4. An opaque, 10-minute, browser-bound one-time state stored in KV links the user consent to upstream GitHub login and callback; all cookies Secure+HttpOnly+SameSite=Lax.
 5. GitHub exchanges a one-time code and returns a *verified numeric ID*. The GitHub token is not stored in the ChatGPT OAuth access token or in D1.
