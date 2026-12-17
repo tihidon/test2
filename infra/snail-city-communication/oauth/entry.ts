@@ -194,7 +194,7 @@ const oauth=new OAuthProvider<Env>({
   requiredScopes:["mcp:read"],clientIdMetadataDocumentEnabled:true,
   resourceMetadata:{
     resource:RESOURCE,authorization_servers:[ROOT],
-    scopes_supported:["mcp:read","mcp:write"],
+    // Required scopes are published by OAuthProvider; do not also set the deprecated resource metadata scopes.
     resource_name:"Snail City API Chat",bearer_methods_supported:["header"]
   }
 });
