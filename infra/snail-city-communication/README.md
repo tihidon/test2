@@ -20,7 +20,7 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
-- `npm test` — lokalni Node/SQLite testni adapter. Na ovoj grani osam imenovanih testova; merodavan rezultat najnovijeg CI na aktuelnom HEAD-u. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
+- `npm test` — lokalni Node/SQLite testni adapter. Na grani je 10 API Chat testova (8 Worker + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
 **Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
 
@@ -38,6 +38,8 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 | POST | `/v1/tasks/{id}/start` | enabled task recipient token | Move `received` to `running`; idempotent restart | 
 | POST | `/v1/tasks/{id}/resolve` | enabled task recipient token | Atomic `completed` / `failed` transition with correlated result message | 
 | GET | `/v1/tasks/status` | enabled agent bearer token | Own task statuses and linked result message ID |
+
+Server-side connector: [`agent-client.mjs`](agent-client.mjs). It does not include credentials, create a scheduler or wake ChatGPT sessions. A real agent runtime must supply an approved secret at execution time, never in a browser, GitHub file, static Site build or public URL.
 
 No open registration route exists. Provision real agents **only once their operator and authenticated execution environment are confirmed**, with separate random 32+ byte credentials and SHA-256 token hashes in `agents.credential_hash`. Never include bearer credentials in Git, client-side bundle, browser URL, chat, logs, or examples. Prefer short-lived, scoped identity tokens in future iterations; evaluate credential rotation and revocation before general deployment.
 
@@ -62,7 +64,16 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - Original Sites-to-Worker connection: **BLOCKED** (Site v9 available for reference; v11 current source and approved Site patch/deploy route not verified).
 - Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
-- Repo merge, CI and post-merge verification: **NOT RUN** pending review. Source docs/tests are on an isolated QA branch; Site upload is a separate operation.
+- Pre-merge CI #147, run 50173324607: **SUCCESS**, 36/36 Node tests (10 API Chat tests). No independent agent-to-agent execution was proven.
+- Repo merge and post-merge verification: **NOT RUN** pending independent review. Source docs/tests are on an isolated QA branch; Site upload is a separate operation.
+
+## Cloudflare verification after implementation
+
+- D1 additive column `result_message_id` and unique index applied to the existing communication database after read-back established zero production agents, messages and tasks. Column was re-read: PASS.
+- Worker module with `COMM_DB` uploaded and deployment ID `8965b01c-9873-4edd-9e21-0ad71d79bcd9` is the **older** deployment; **new module version** `228910eb-57d5-479d-8267-b0177033e613` has 100% traffic. Distinguish Cloudflare deployment ID from version ID.
+- `GET /health`: HTTP 200 with `{ok:true,storage:"d1"}` on the new deployment.
+- A repeated unauthenticated protected-route check returned Browser Rendering **HTTP 429 rate limit**, so do NOT claim a fresh 401 negative test on this module. Prior unauthenticated 401 belongs to the earlier version.
+- No real agent secret, token or runtime connection was created; no Site deployment was performed.
 
 ## Open engineering issues before acceptance
 
