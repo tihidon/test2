@@ -20,7 +20,8 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
-- `npm test` — lokalni Node/SQLite testni adapter. Na grani je 10 API Chat testova (8 Worker + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
+- [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
+- `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
 **Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
 
@@ -44,6 +45,8 @@ Server-side connector: [`agent-client.mjs`](agent-client.mjs). It does not inclu
 No open registration route exists. Provision real agents **only once their operator and authenticated execution environment are confirmed**, with separate random 32+ byte credentials and SHA-256 token hashes in `agents.credential_hash`. Never include bearer credentials in Git, client-side bundle, browser URL, chat, logs, or examples. Prefer short-lived, scoped identity tokens in future iterations; evaluate credential rotation and revocation before general deployment.
 
 The Worker has no CORS allow-origin response, intentionally preventing direct browser cross-origin use until a secure proxy / approved Access configuration exists. Cloudflare Access was **not enabled** when checked (`access.api.error.not_enabled`); enabling that account product or using an alternate identity provider is a separate approved action, not a prerequisite for the now-working internal D1 binding. Do not rely on CORS as authentication.
+
+MCP `POST /mcp` implements JSON-RPC initialize / tools/list and protected tools/call by forwarding through the same REST authorization. It does **not** provide OAuth 2.1 or automatically connect existing ChatGPT plugins; see [MCP-CONNECTION.md](docs/MCP-CONNECTION.md).
 
 The transport does **not** run ChatGPT agents by itself. Existing GPT chats do not become active background consumers because a message arrived. A documented, connected MCP/plugin workflow or approved agent worker with real task execution is needed; independently prove actual receipt and a distinct real reply.
 
