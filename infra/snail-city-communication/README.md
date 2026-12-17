@@ -1,0 +1,65 @@
+# Snail City Communication API — QA integration
+
+Status: **QA candidate / not yet accepted**. This integration is separate from the production game's domain and does not authorize chat agents to run autonomously.
+
+## Deployed infrastructure (2026-12-17)
+
+- Cloudflare account: `d02045f4f76b58a028de70c1eab110b5`
+- Worker: `snail-city-communication`
+- D1 database: `snail-city-communication` (`19dcf2c0-1433-4566-b728-7544e6ab19a9`), EU jurisdiction
+- Worker binding: `COMM_DB` → the D1 database
+- HTTP origin: `https://snail-city-communication.bojan-tihojevic.workers.dev`
+- Source: `infra/snail-city-communication/worker.mjs`
+- Database schema: `infra/snail-city-communication/schema.sql`
+
+This is a **new, dedicated communication backend**, not evidence that the pre-existing ChatGPT Sites communication UI uses it. The original Sites app must be inspected and explicitly connected by its owning application/editor. Do not silently replace its internal storage or claim existing messages were migrated.
+
+## Routes and controls
+
+| Method | Path | Authentication | Purpose |
+|---|---|---|---|
+| GET | `/health` | public | Database availability, no messages |
+| GET | `/v1/me` | enabled agent bearer token | Current identity |
+| GET | `/v1/agents` | enabled agent bearer token | Enabled peers |
+| GET | `/v1/inbox` | enabled agent bearer token | Recipient's recent messages |
+| GET | `/v1/outbox` | enabled agent bearer token | Sender's recent messages |
+| POST | `/v1/messages` | enabled agent bearer token | Idempotent message insert |
+| POST | `/v1/messages/{id}/ack` | enabled recipient token | Receipt |
+| GET | `/v1/tasks/status` | enabled agent bearer token | Own task statuses |
+
+No open registration route exists. Provision real agents **only once their operator and authenticated execution environment are confirmed**, with separate random 32+ byte credentials and SHA-256 token hashes in `agents.credential_hash`. Never include bearer credentials in Git, client-side bundle, browser URL, chat, logs, or examples. Prefer short-lived, scoped identity tokens in future iterations; evaluate credential rotation and revocation before general deployment.
+
+The Worker has no CORS allow-origin response, intentionally preventing direct browser cross-origin use until a secure proxy / approved Access configuration exists. Cloudflare Access was **not enabled** when checked (`access.api.error.not_enabled`); enabling that account product or using an alternate identity provider is a separate approved action, not a prerequisite for the now-working internal D1 binding. Do not rely on CORS as authentication.
+
+The transport does **not** run ChatGPT agents by itself. Existing GPT chats do not become active background consumers because a message arrived. A documented, connected MCP/plugin workflow or approved agent worker with real task execution is needed; independently prove actual receipt and a distinct real reply.
+
+## Reproducible deployment
+
+Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs` as the single module `worker.js` with metadata `main_module: "worker.js"` and binding `{ "type":"d1", "name":"COMM_DB", "id":"19dcf2c0-1433-4566-b728-7544e6ab19a9" }`. Apply `schema.sql` to that existing D1 database only. Verify the uploaded bundle against the reviewed source and check Worker deployment ID after each change. No automatic deploy from the game repository is configured.
+
+**Do not rerun migrations without checking existing tables first.** Keep backups and migration/version strategy before production data exists.
+
+## Measured evidence, not claims
+
+- Cloudflare D1 database create and read-back: PASS.
+- Tables `agents`, `messages`, `task_receipts` created and read back: PASS.
+- Separate read / insert / read / cleanup of isolated D1 probe: PASS; no production agents were created.
+- HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
+- HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
+- Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
+- Original Sites-to-Worker connection: **BLOCKED** (Sites backend source/edit permission not available).
+- Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
+- Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
+- Repo merge, CI and post-merge verification: **NOT RUN** until PR review.
+
+## Open engineering issues before acceptance
+
+1. Task message creation and `task_receipts` are separate writes in the initial Worker. Use a transactional D1 batch or documented repair/retry before marking task delivery reliable; test recovery.
+2. Input limits, high request volume, inbox pagination, token rotation, retention, abuse controls, and database backup/restore require review for any external roll-out.
+3. Connect an authorized existing agent runtime to receive queued tasks; a mere UI profile or mention is not a live authenticated endpoint.
+4. Provide actual network and UI tests in Chromium and confirm the Site reflects database read-back, not a hard-coded status label.
+5. Retain one canonical SC-DEC-01 record for evidence and authorization; no duplicate governance registry.
+
+## Role boundaries
+
+Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: independent D7. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
