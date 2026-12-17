@@ -14,6 +14,16 @@ Status: **QA candidate / not yet accepted**. This integration is separate from t
 
 This is a **new, dedicated communication backend**, not evidence that the pre-existing ChatGPT Sites communication UI uses it. The original Sites app must be inspected and explicitly connected by its owning application/editor. Do not silently replace its internal storage or claim existing messages were migrated.
 
+## Source-first dokumentacija
+
+- [PLAN-I-ARHITEKTURA.md](docs/PLAN-I-ARHITEKTURA.md) — izvori istine, granice i redosled.
+- [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
+- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
+- [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
+- `node --test tests/worker.test.mjs` — šest lokalnih izolovanih SQLite testova (PASS 17.12.2026). Testira Worker source, nije dokaz pravih agenata ili Sites deploymenta.
+
+**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
+
 ## Routes and controls
 
 | Method | Path | Authentication | Purpose |
@@ -47,14 +57,14 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
 - Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
-- Original Sites-to-Worker connection: **BLOCKED** (Sites backend source/edit permission not available).
+- Original Sites-to-Worker connection: **BLOCKED** (Site v9 available for reference; v11 current source and approved Site patch/deploy route not verified).
 - Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
-- Repo merge, CI and post-merge verification: **NOT RUN** until PR review.
+- Repo merge, CI and post-merge verification: **NOT RUN** pending review. Source docs/tests are on an isolated QA branch; Site upload is a separate operation.
 
 ## Open engineering issues before acceptance
 
-1. Task message creation and `task_receipts` are separate writes in the initial Worker. Use a transactional D1 batch or documented repair/retry before marking task delivery reliable; test recovery.
+1. Current source uses a D1 `batch()` for task message/receipt insertion and acknowledgment; local SQLite adapter test passes. Failure injection and deployed D1 transaction semantics remain unverified, so live delivery reliability is NOT RUN.
 2. Input limits, high request volume, inbox pagination, token rotation, retention, abuse controls, and database backup/restore require review for any external roll-out.
 3. Connect an authorized existing agent runtime to receive queued tasks; a mere UI profile or mention is not a live authenticated endpoint.
 4. Provide actual network and UI tests in Chromium and confirm the Site reflects database read-back, not a hard-coded status label.
