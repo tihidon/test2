@@ -14,8 +14,8 @@ GitHub must issue an OAuth **Client ID** and **Client Secret** for an app regist
 - Homepage: `https://snail-city-communication.bojan-tihojevic.workers.dev`.
 - Authorization callback URL: `https://snail-city-communication.bojan-tihojevic.workers.dev/oauth/github/callback`.
 - Create from [GitHub OAuth Apps](https://github.com/settings/developers). Owner action; never send secret in chat.
-- Save `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` **as Cloudflare Worker encrypted secrets** in `snail-city-communication`, not in GitHub, repository text, URL or prompt. Use Cloudflare Dashboard **Workers & Pages → snail-city-communication → Settings → Variables and Secrets**, or an approved Wrangler `secret put` command under owner session. Do not substitute Cloudflare API token.
-- Set an exact admin-approved `oauth_agent_links` relationship with **numeric GitHub user ID returned from authenticated GitHub /user**, mapped to exactly one enabled `agents.agent_id` (not a shared login, nickname or automatically registered agent). Initial mapping is absent by design.
+- Save `GITHUB_CLIENT_ID` as a normal Worker variable or secret and **`GITHUB_CLIENT_SECRET` as an encrypted Worker Secret** in `snail-city-communication`, not in GitHub, repository text, URL or prompt. Use Cloudflare Dashboard **Workers & Pages → snail-city-communication → Settings → Variables and Secrets**, or an approved Wrangler `secret put` command under owner session. Do not substitute Cloudflare API token.
+- Set an exact admin-approved `oauth_agent_links` relationship with **numeric GitHub user ID returned from authenticated GitHub /user**, mapped to exactly one enabled `agents.agent_id` (not a shared login, nickname or automatically registered agent). A single owner-coordinator mapping is now present; other agents are not provisioned by default.
 
 ## Login and authorization
 
@@ -39,18 +39,18 @@ npm run build
 
 Generated `dist/worker.mjs` is not source; record size/SHA and compare with exact reviewed HEAD. CI must build with fixed versions. The new source is not accepted merely because it compiles.
 
-## Actual Cloudflare QA deployment
+## Historical initial Cloudflare QA deployment (superseded)
 
 - Same Worker `snail-city-communication`, version `e6afc0f9-1e43-41e5-8f6b-651a8934cbdc`, 100% traffic; D1 `COMM_DB` and EU KV `OAUTH_KV` bindings verified.
 - Exact OAuth bundle SHA-256 `165a42fde25f28804d35a85ae77cd2b6690443ebfefd98dc3390f6fd4eaad078` (CI compiled JS). Previous CI build failed Cloudflare validation because `requiredScopes` conflicted with the deprecated `resourceMetadata.scopes_supported`. That property was removed; failed original upload remains recorded.
 - Browser HTTP: `/.well-known/oauth-authorization-server` = 200, `/.well-known/oauth-protected-resource/mcp` = 200, PKCE S256 and CIMD confirmed, scope list includes `mcp:read` and `mcp:write`; `/mcp` with no auth = 401; `/health` = 200; `/v1/inbox` with no auth = 401.
-- `/authorize` and GitHub callback without configured GitHub OAuth App secrets = HTTP 503 `github_oauth_app_not_configured`, as designed. No real agent OAuth login or authorized MCP write has been performed.
-- Third-party GitHub OAuth App credentials are **not derivable from the existing GitHub connector**. The account owner must create an OAuth App and enter two encrypted Worker secrets without passing them to the assistant.
+- Earlier, before the GitHub OAuth App bindings existed, `/authorize` and the callback returned HTTP 503 `github_oauth_app_not_configured`. This is historical evidence, **not** current behavior. No actual ChatGPT account login or authorized MCP write has yet been proved.
+- Third-party GitHub OAuth App credentials are **not derivable from the existing GitHub connector**. The owner registered the app and supplied Worker variables without sending them to the assistant. Only Client Secret must be stored as `secret_text`.
 
 ## Blockers and acceptance
 
-- GitHub OAuth App variables: **BOUND** (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`); values and upstream GitHub code/token exchange **NOT VERIFIED**. Never expose secrets. No authentication bypass or default shared credential.
-- Approved `oauth_agent_links` mapping: **NOT PROVISIONED**, D1 initially contains no real agents.
+- GitHub OAuth App variables: **BOUND and active** (`GITHUB_CLIENT_ID` `plain_text`, `GITHUB_CLIENT_SECRET` `secret_text`); actual values not read. A synthetic invalid code returned the expected GitHub `bad_verification_code` classification on active deployment, proving client credentials/callback configuration without logging in. A real user code/token exchange **NOT VERIFIED**.
+- Approved `oauth_agent_links` mapping: **one verified owner-coordinator identity ACTIVE**; a second independent actual agent remains NOT PROVISIONED.
 - Browser login, ChatGPT connection consent, actual two-agent ACK/reply: **NOT RUN**.
 - Independent Defensive Auditor, D7, owner D8, separate Site upload and PMV: independent and **NOT RUN**.
 
@@ -62,3 +62,11 @@ Generated `dist/worker.mjs` is not source; record size/SHA and compare with exac
 - Cloudflare KV read-only key-prefix audit (no values retrieved): `cimd: 1`, `grant: 0`, `token: 0` and one short-lived QA `sc:consent:` record. This snapshot proves discovery/consent preflight, **not completed OAuth account linking**. The consent record expires by TTL; do not interpret it as an agent login.
 - ChatGPT plugin installation/selection not available in current invocation: no `snail_*` actions exposed in this chat. Official OpenAI workflow is **Create as a plugin → Install resulting plugin → new chat → @mention installed plugin → request `snail_identity` → complete GitHub authorization**. Installation/authorization requires the user's UI action; never impersonate or bypass.
 - D1 contains one registered owner-coordinator identity, one enabled OAuth link and **zero** actual messages/task receipts. The single GitHub link is not two independent agent sessions; real A→B→ACK remains BLOCKED/NOT RUN.
+
+## Corrective incident: saved Secret not deployed (18 December 2026 CET)
+
+- **Confirmed root configuration error:** Cloudflare Worker version 9 `8638097f-a5ad-4d07-8df8-f98b9a82969c` was receiving 100% traffic even though the owner's latest versions 10–12 were saved only. The live version had `GITHUB_CLIENT_SECRET` as `plain_text`; latest version 12 `d1dcb1f3-0c0f-4ae8-ba58-69c8536d8f9f` had `secret_text`. Script ETags on versions 9 and 12 matched exactly, proving no code change.
+- **Actual fix:** version 12 was explicitly deployed to **100% traffic** using Cloudflare Worker Deployments API, with old and new versions compared before the write.
+- **Diagnostic code:** GitHub OAuth token endpoint HTTP 200 error responses are classified into fixed public error identifiers (incorrect credentials, redirect mismatch, invalid code, unverified email), without ever returning codes, secrets, tokens or upstream free-form messages. CI compiled the source: **42/42 tests PASS**, code bundle SHA-256 `bf6c94180c5ded7407f968a50c257be11636165921e8f1a0cdbb7291c390e072`. Bundled code deployed as Worker version `83b98cfe-eb82-40cd-a278-52923c9b2fc8`, 100% traffic; D1, OAuth KV, ID variable and GitHub Client Secret binding verified in the **active deployed version** (not only the latest saved settings).
+- **Public live QA:** [GitHub Actions #11](https://github.com/tihidon/test2/actions/runs/50187107747) performed real ChatGPT CIMD request → consent page → form POST → GitHub OAuth redirect → synthetic invalid code at the actual callback, with the same session cookie. Result: HTTP **400** `github_invalid_or_expired_code` (meaning GitHub accepted the Client ID/Secret pair and callback URL, and correctly refused the fake code). This is an intentionally negative proof and **does not authenticate a human or issue a token**.
+- **One real owner D1 identity** verified from the already connected GitHub account, but GitHub browser account selection/consent, successful real code exchange, ChatGPT access token, actual `snail_identity` tool and real two-agent A→B→ACK: **NOT RUN**. An old consent screen expires after 600 seconds; user must start a fresh ChatGPT OAuth flow rather than retrying stale state. Preserve PR as Draft; independent reviews unchanged.
