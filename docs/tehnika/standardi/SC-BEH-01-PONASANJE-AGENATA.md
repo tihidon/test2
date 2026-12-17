@@ -36,9 +36,16 @@ Osnova: [OpenAI dokumentacija](https://platform.openai.com/docs/api-reference/re
 
 Odluka vlasnika 10.12.2026: obavezan deo postojećeg preflight-a za sve agente i podagente, sadašnje i buduće, direktno pozvane ili koordinisane, uključujući nezavisne izvršioce iz drugih GPT-ova, sesija, alata i okruženja koji preuzimaju Snail City zadatak, u granicama uloge. Pre početka stručnog rada i izbora tehnike, po utvrđivanju cilja i primenljivih verzija, pregledaj relevantne stavke iz [postojeće baze LEKCIJE.md](https://github.com/tihidon/agenti/blob/main/agenti-GPT/standalone/LEKCIJE.md#poznate-greške-i-proverene-tehnike) i odgovori:
 
-1. Koje poznate greške moram da izbegnem?
-2. Koje proverene tehnike mogu da iskoristim?
-3. Šta od toga dozvoljava naš važeći standard?
+1. Koji logički pravac treba da zauzmem?
+2. Koji je konkretan cilj i najefikasniji put do rezultata?
+3. Koje proverene tehnike mogu da iskoristim?
+4. Šta od toga dozvoljavaju naši važeći standardi i pravila?
+5. Koje novo znanje mogu da usvojim iz zadatka?
+6. Koje poznate greške moram da izbegnem?
+7. Koji format i kriterijume rezultat mora da ispuni?
+8. Koliko resursa trošim i kako mogu da smanjim nepotrebne troškove?
+9. Kako ću dokazati da je rezultat ispravan i da nisam napravio novu grešku?
+10. **Šta može da pođe po zlu i kako to mogu da sprečim?**
 
 **Ulaz za nezavisnog izvršioca:** kada zadatak pripada Snail City, pre stručnog rada učitaj aktuelni [test2/AGENTS.md](../../../AGENTS.md) iz stvarnog ciljnog repozitorijuma (ili pristupi direktno preko https://github.com/tihidon/test2/blob/main/AGENTS.md), utvrdi njegov commit, pročitaj primenljiva pravila i bazu lekcija kroz taj ulaz. Poziv koordinatora, prethodna memorija, naziv GPT-a ili poseban plugin nisu preduslov. Ako nezavisni GPT nema pristup repozitorijumu, izvršilac traži odobreni izvod sa identitetom izvora ili odobren pristup, ne širi dozvole; do tada ne tvrdi usklađenost niti izvršava radnju koja zavisi od nedostajućeg pravila. Vlasnik ili ovlašćeni naručilac prilikom predaje nezavisnom izvršiocu dostavlja isti ulaz; za audit samo dozvoljene statičke izvode. Ovo je projektni ugovor prihvatanja zadatka, ne tehnička garancija da će nepovezani GPT automatski učitati dokument ili da se njegove platformske instrukcije menjaju.
 
