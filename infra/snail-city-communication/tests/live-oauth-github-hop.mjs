@@ -88,6 +88,8 @@ console.log("SYNTHETIC_GITHUB_INVALID_CODE",{
  status:callbackResponse.status,error:callbackJson?.error||null,
  expectedDenial:true
 });
-assert.ok(callbackResponse.status>=400,"Invalid synthetic GitHub code must not authorize a session");
+assert.equal(callbackJson?.error,"github_invalid_or_expired_code",
+  "GitHub OAuth credential or callback mismatch: "+(callbackJson?.error||"unknown"));
+assert.equal(callbackResponse.status,400,"GitHub must reject synthetic code with clear error");
 assert.ok(!callbackResponse.headers.has("Location"),"Invalid code must not redirect back to ChatGPT");
 console.log("NO REAL LOGIN ATTEMPTED; no tokens or identity grants from QA");
