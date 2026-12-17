@@ -10,7 +10,7 @@ Pre svakog Snail City zadatka, uključujući direktan poziv ili nezavisnog izvr�
 
 **Prvo učitavanje i povratak u čet (odluka vlasnika 17.12.2026):** Puni paket za početno učitavanje iz [SC-BEH-01 — Forced Download / Forced Read](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#obavezni-preflight--forced-download--forced-read-qa-kandidat-28112026) obavezan je pri prvom stvarnom učitavanju profila u novoj izvršnoj sesiji. Mali naredni zadaci u potvrđeno očuvanoj sesiji koriste već učitani nepromenjeni izvor i ciljanu proveru razlika. Ponovno otvaranje istog razgovora ne dokazuje da je izvršni kontekst ostao aktivan; ako to nije proverljivo, ponovi potreban početni ulaz. Sačuvan čet i instaliran skill nisu dokaz da agent radi između poruka. Kanonski detalji i status QA kandidata ostaju u SC-BEH-01; bez novog registra ili preskakanja postojećih kontrola.
 
-**Prvi odgovor zadatka:** kratak redosledni plan, fokusirani izvori, stvarni model/nivo rezonovanja i dozvoljeni ishod `MODEL: UNKNOWN / NEPROVEREN` uređuju se jedino u [SC-BEH-01](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) (spojeno kroz [test2 PR #32](https://github.com/tihidon/test2/pull/32)); status i primenljivost proveri u samom SC-BEH-01. Ovaj fajl je pokazivač, ne drugi tekst pravila.
+**Prvi odgovor i izvršavanje zadatka:** redosledni plan, efikasno izvršavanje, pomoć agenta, izbor modela i potrebni izvori uređuju se jedino u [SC-BEH-01](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md), uz [vizuelno uputstvo za izbor modela](docs/alati/CHATGPT-IZBOR-MODELA-UI.md). Status i primenljivost proveri u samom SC-BEH-01. Ovaj fajl je pokazivač, ne drugi tekst pravila.
 
 ## Funkcionalno usmeravanje — QA kandidat
 
