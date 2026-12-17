@@ -97,8 +97,64 @@ export default {
       }
       return response({acknowledged:true,message_id:ack[1]});
     }
+    // Task state changes are recipient-only. An ACK must precede work or resolution.
+    const taskAction = /^\/v1\/tasks\/([0-9a-f-]{36})\/(start|resolve)$/.exec(path);
+    if (taskAction && method === "POST") {
+      const [, taskId, action] = taskAction;
+      const task = await env.COMM_DB.prepare(
+        "SELECT t.task_id,t.status,t.result_message_id,m.sender_id,m.recipient_id FROM task_receipts t JOIN messages m ON m.message_id=t.message_id WHERE t.task_id=? AND m.recipient_id=?"
+      ).bind(taskId,agent.agent_id).first();
+      if (!task) return response({ error:"task_not_found" },404);
+      if (action === "start") {
+        if (task.status === "running") return response({ task_id:taskId, status:"running", changed:false });
+        if (task.status !== "received") return response({ error:"invalid_task_state", current:task.status },409);
+        const changed = await env.COMM_DB.prepare(
+          "UPDATE task_receipts SET status='running',updated_at=CURRENT_TIMESTAMP WHERE task_id=? AND status='received'"
+        ).bind(taskId).run();
+        if (changed.meta?.changes === 1) return response({ task_id:taskId, status:"running", changed:true });
+        const current = await env.COMM_DB.prepare("SELECT status FROM task_receipts WHERE task_id=?").bind(taskId).first();
+        return current?.status === "running" ? response({ task_id:taskId,status:"running",changed:false }) : response({error:"invalid_task_state",current:current?.status},409);
+      }
+      const d = await readJson(request);
+      if (!d || !["completed","failed"].includes(d.status) || typeof d.body !== "string" ||
+          d.body.length < 1 || d.body.length > 20000 || typeof d.idempotency_key !== "string" ||
+          !/^[A-Za-z0-9_-]{8,128}$/.test(d.idempotency_key)) return response({ error:"invalid_payload" },400);
+      const previousResult = async () => {
+        const current = await env.COMM_DB.prepare("SELECT status,result_message_id FROM task_receipts WHERE task_id=?").bind(taskId).first();
+        if (!current || current.status !== d.status || !current.result_message_id) return null;
+        const saved = await env.COMM_DB.prepare(
+          "SELECT message_id,body,idempotency_key FROM messages WHERE message_id=? AND sender_id=? AND recipient_id=? AND message_type='result'"
+        ).bind(current.result_message_id,agent.agent_id,task.sender_id).first();
+        return saved?.body === d.body && saved.idempotency_key === d.idempotency_key ? saved.message_id : null;
+      };
+      const replay = await previousResult();
+      if (replay) return response({ task_id:taskId,status:d.status,result_message_id:replay,created:false });
+      if (!["received","running"].includes(task.status)) return response({ error:"invalid_task_state",current:task.status },409);
+      const resultId = crypto.randomUUID();
+      try {
+        const [insert,update] = await env.COMM_DB.batch([
+          env.COMM_DB.prepare(
+            "INSERT INTO messages(message_id,sender_id,recipient_id,body,message_type,idempotency_key) " +
+            "SELECT ?,m.recipient_id,m.sender_id,?,'result',? FROM task_receipts t JOIN messages m ON m.message_id=t.message_id " +
+            "WHERE t.task_id=? AND m.recipient_id=? AND t.status IN ('received','running') AND t.result_message_id IS NULL"
+          ).bind(resultId,d.body,d.idempotency_key,taskId,agent.agent_id),
+          env.COMM_DB.prepare(
+            "UPDATE task_receipts SET status=?,result_message_id=?,updated_at=CURRENT_TIMESTAMP " +
+            "WHERE task_id=? AND status IN ('received','running') AND result_message_id IS NULL " +
+            "AND EXISTS (SELECT 1 FROM messages WHERE message_id=?)"
+          ).bind(d.status,resultId,taskId,resultId)
+        ]);
+        if (insert.meta?.changes === 1 && update.meta?.changes === 1)
+          return response({ task_id:taskId,status:d.status,result_message_id:resultId,created:true },201);
+      } catch {
+        // A concurrent resolution or duplicate key may have won the transaction.
+      }
+      const existingResult = await previousResult();
+      if (existingResult) return response({ task_id:taskId,status:d.status,result_message_id:existingResult,created:false });
+      return response({ error:"task_resolution_conflict" },409);
+    }
     if (path === "/v1/tasks/status" && method === "GET") {
-      const rows = await env.COMM_DB.prepare("SELECT t.task_id,t.status,t.updated_at FROM task_receipts t JOIN messages m ON m.message_id=t.message_id WHERE m.sender_id=? OR m.recipient_id=? ORDER BY t.updated_at DESC LIMIT 100").bind(agent.agent_id,agent.agent_id).all();
+      const rows = await env.COMM_DB.prepare("SELECT t.task_id,t.status,t.result_message_id,t.updated_at FROM task_receipts t JOIN messages m ON m.message_id=t.message_id WHERE m.sender_id=? OR m.recipient_id=? ORDER BY t.updated_at DESC LIMIT 100").bind(agent.agent_id,agent.agent_id).all();
       return response({tasks:rows.results});
     }
     return response({error:"not_found"},404);
