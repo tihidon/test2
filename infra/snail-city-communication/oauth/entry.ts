@@ -160,7 +160,7 @@ async function githubCallback(request: Request, env: Env): Promise<Response> {
 class MCPAgentHandler extends WorkerEntrypoint<Env,AuthProps> {
   async fetch(request: Request):Promise<Response> {
     const props=this.ctx.props;
-    const scopes=this.ctx.auth?.scopes || [];
+    const scopes=this.ctx.auth?.scope || [];
     if (!props || !scopes.includes("mcp:read")) return jsonError(403,"insufficient_scope");
     const payload=await request.clone().json().catch(()=>null) as any;
     if (payload?.method==="tools/call" && WRITE_TOOLS.has(payload.params?.name) && !scopes.includes("mcp:write"))
@@ -191,7 +191,7 @@ const oauth=new OAuthProvider<Env>({
   authorizeEndpoint:"/authorize",tokenEndpoint:"/oauth/token",
   // CIMD only: avoid public dynamic registration writes and client proliferation.
   scopesSupported:["mcp:read","mcp:write","offline_access"],
-  requiredScopes:["mcp:read"],clientIdMetadataDocumentEnabled:true,
+  requiredScopes:["mcp:read","mcp:write"],clientIdMetadataDocumentEnabled:true,
   resourceMetadata:{
     resource:RESOURCE,authorization_servers:[ROOT],
     // Required scopes are published by OAuthProvider; do not also set the deprecated resource metadata scopes.
