@@ -69,15 +69,18 @@ export default {
       }
       const messageId = crypto.randomUUID();
       try {
-        await env.COMM_DB.prepare("INSERT INTO messages(message_id,sender_id,recipient_id,body,message_type,idempotency_key) VALUES(?,?,?,?,?,?)")
-          .bind(messageId,agent.agent_id,d.recipient_id,d.body,d.message_type,d.idempotency_key).run();
+        const insert = env.COMM_DB.prepare("INSERT INTO messages(message_id,sender_id,recipient_id,body,message_type,idempotency_key) VALUES(?,?,?,?,?,?)")
+          .bind(messageId,agent.agent_id,d.recipient_id,d.body,d.message_type,d.idempotency_key);
+        if (d.message_type === "task") {
+          const receipt = env.COMM_DB.prepare("INSERT INTO task_receipts(task_id,message_id,status) VALUES(?,?,'queued')").bind(messageId,messageId);
+          await env.COMM_DB.batch([insert,receipt]);
+        } else {
+          await insert.run();
+        }
       } catch (e) {
         const retry = await env.COMM_DB.prepare("SELECT message_id,sender_id,recipient_id,body,message_type FROM messages WHERE idempotency_key=?").bind(d.idempotency_key).first();
         if (retry && retry.sender_id === agent.agent_id && retry.recipient_id === d.recipient_id && retry.body === d.body && retry.message_type === d.message_type) return response({message_id:retry.message_id,created:false},200);
         return response({error:"write_failed"},409);
-      }
-      if (d.message_type === "task") {
-        await env.COMM_DB.prepare("INSERT INTO task_receipts(task_id,message_id,status) VALUES(?,?,'queued')").bind(messageId,messageId).run();
       }
       return response({message_id:messageId,created:true},201);
     }
@@ -85,8 +88,13 @@ export default {
     if (ack && method === "POST") {
       const msg = await env.COMM_DB.prepare("SELECT message_id,message_type FROM messages WHERE message_id=? AND recipient_id=?").bind(ack[1],agent.agent_id).first();
       if (!msg) return response({error:"message_not_found"},404);
-      await env.COMM_DB.prepare("UPDATE messages SET received_at=COALESCE(received_at,CURRENT_TIMESTAMP) WHERE message_id=? AND recipient_id=?").bind(ack[1],agent.agent_id).run();
-      if (msg.message_type==="task") await env.COMM_DB.prepare("UPDATE task_receipts SET status=CASE WHEN status='queued' THEN 'received' ELSE status END,updated_at=CURRENT_TIMESTAMP WHERE message_id=?").bind(ack[1]).run();
+      const stamp = env.COMM_DB.prepare("UPDATE messages SET received_at=COALESCE(received_at,CURRENT_TIMESTAMP) WHERE message_id=? AND recipient_id=?").bind(ack[1],agent.agent_id);
+      if (msg.message_type === "task") {
+        const receipt = env.COMM_DB.prepare("UPDATE task_receipts SET status=CASE WHEN status='queued' THEN 'received' ELSE status END,updated_at=CURRENT_TIMESTAMP WHERE message_id=?").bind(ack[1]);
+        await env.COMM_DB.batch([stamp,receipt]);
+      } else {
+        await stamp.run();
+      }
       return response({acknowledged:true,message_id:ack[1]});
     }
     if (path === "/v1/tasks/status" && method === "GET") {
