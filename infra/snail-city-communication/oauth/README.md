@@ -4,7 +4,7 @@
 
 This extends the **same** Cloudflare Worker and `COMM_DB` used by Snail City API Chat. A separate KV namespace `snail-city-oauth-state` (EU) stores only temporary OAuth grants/client data; it does not duplicate messages or the Site-managed `DB`.
 
-Source: `oauth/entry.ts`. Library: `@cloudflare/workers-oauth-provider@1.5.0` (MIT), pinned, npm build through esbuild. Config: `wrangler.oauth.jsonc`. The OAuth wrapper was deployed as a **fail-closed QA candidate**, not an accepted agent connection. No GitHub OAuth client credentials are present; `/authorize` returns HTTP 503 and private `/mcp` returns HTTP 401. Do not mark real agent login PASS.
+Source: `oauth/entry.ts`. Library: `@cloudflare/workers-oauth-provider@1.5.0` (MIT), pinned, npm build through esbuild. Config: `wrangler.oauth.jsonc`. The OAuth wrapper is deployed as a **fail-closed QA candidate**, not yet an accepted agent connection. `GITHUB_CLIENT_ID` (`plain_text`) and `GITHUB_CLIENT_SECRET` (`secret_text`) bindings are now present; their actual values were not read. The ChatGPT CIMD authorization pre-login URL returned HTTP **200** with a protected consent page. Private `/mcp` without a token still returns HTTP **401**. Neither a real user token nor an authenticated MCP tool call has been verified.
 
 ## External identity provider — necessary GitHub OAuth App
 
@@ -49,9 +49,16 @@ Generated `dist/worker.mjs` is not source; record size/SHA and compare with exac
 
 ## Blockers and acceptance
 
-- OAuth GitHub App and secrets: **NOT PROVISIONED** until actual owner/admin action; no authentication bypass, no default shared credential.
+- GitHub OAuth App variables: **BOUND** (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`); values and upstream GitHub code/token exchange **NOT VERIFIED**. Never expose secrets. No authentication bypass or default shared credential.
 - Approved `oauth_agent_links` mapping: **NOT PROVISIONED**, D1 initially contains no real agents.
 - Browser login, ChatGPT connection consent, actual two-agent ACK/reply: **NOT RUN**.
 - Independent Defensive Auditor, D7, owner D8, separate Site upload and PMV: independent and **NOT RUN**.
 
 **No default allow-all GitHub user, no automatic agent creation and no anonymous write mode.**
+
+## Runtime diagnosis — 18 December 2026 (CET)
+
+- CI [live OAuth QA #3](https://github.com/tihidon/test2/actions/runs/50185678748): real public HTTPS metadata/health PASS, negative anonymous MCP/REST PASS, real ChatGPT CIMD retrieved HTTP 200, **real OAuth authorization request accepted HTTP 200** with consent-cookie and CSP checks. No GitHub login, no token and no real-agent traffic was performed by CI.
+- Cloudflare KV read-only key-prefix audit (no values retrieved): `cimd: 1`, `grant: 0`, `token: 0` and one short-lived QA `sc:consent:` record. This snapshot proves discovery/consent preflight, **not completed OAuth account linking**. The consent record expires by TTL; do not interpret it as an agent login.
+- ChatGPT plugin installation/selection not available in current invocation: no `snail_*` actions exposed in this chat. Official OpenAI workflow is **Create as a plugin → Install resulting plugin → new chat → @mention installed plugin → request `snail_identity` → complete GitHub authorization**. Installation/authorization requires the user's UI action; never impersonate or bypass.
+- D1 contains one registered owner-coordinator identity, one enabled OAuth link and **zero** actual messages/task receipts. The single GitHub link is not two independent agent sessions; real A→B→ACK remains BLOCKED/NOT RUN.
