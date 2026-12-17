@@ -128,8 +128,23 @@ async function githubCallback(request: Request, env: Env): Promise<Response> {
     }),signal:AbortSignal.timeout(10000)
   });
   if (!tokenReply.ok) return jsonError(502,"github_token_exchange_failed");
-  const tokenData=await tokenReply.json() as {access_token?:string};
-  if (!tokenData.access_token) return jsonError(401,"github_token_unavailable");
+  // GitHub returns HTTP 200 for several OAuth failures. Return ONLY a fixed,
+  // non-sensitive reason: never log GitHub's message, code, token or secret.
+  const tokenData=await tokenReply.json() as {access_token?:string;error?:string};
+  if (!tokenData.access_token) {
+    switch (tokenData.error) {
+      case "incorrect_client_credentials":
+        return jsonError(502,"github_client_credentials_rejected");
+      case "redirect_uri_mismatch":
+        return jsonError(400,"github_callback_url_mismatch");
+      case "bad_verification_code":
+        return jsonError(400,"github_invalid_or_expired_code");
+      case "unverified_user_email":
+        return jsonError(403,"github_unverified_user_email");
+      default:
+        return jsonError(401,"github_token_unavailable");
+    }
+  }
   const profileReply=await fetch("https://api.github.com/user",{
     headers:{"Authorization":"Bearer "+tokenData.access_token,
       "Accept":"application/vnd.github+json","User-Agent":"SnailCity-OAuth-MCP"},
