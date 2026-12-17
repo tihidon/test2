@@ -46,7 +46,7 @@ const MCP_NO_ARGS = new Set(["snail_identity","snail_agents","snail_inbox","snai
 function mcpResponse(id, result, error) {
   return response(error ? { jsonrpc: "2.0", id, error } : { jsonrpc: "2.0", id, result });
 }
-async function handleMcp(request, env) {
+async function handleMcp(request, env, authenticatedPrincipal = null) {
   if (request.method !== "POST") return response({error:"method_not_allowed"},405);
   const input = await readJson(request);
   if (!input || input.jsonrpc !== "2.0" || typeof input.method !== "string")
@@ -61,7 +61,7 @@ async function handleMcp(request, env) {
   // Discovery is public; individual private tools always require a bound agent identity.
   if (input.method === "tools/list") return mcpResponse(input.id,{tools:MCP_TOOLS});
   if (input.method !== "tools/call") return mcpResponse(input.id,null,{code:-32601,message:"Method not found"});
-  const agent = await identify(request,env.COMM_DB);
+  const agent = authenticatedPrincipal || await identify(request,env.COMM_DB);
   if (!agent) return response({error:"unauthorized"},401,{"www-authenticate":'Bearer realm="snail-city-communication"'});
   const p=input.params;
   if (!p || typeof p.name !== "string" || !MCP_TOOLS.some(t=>t.name===p.name))
@@ -92,12 +92,11 @@ async function handleMcp(request, env) {
     method,headers:{Authorization:request.headers.get("Authorization") || "",...(payload===undefined?{}:{"Content-Type":"application/json"})},
     ...(payload===undefined?{}:{body:JSON.stringify(payload)})
   });
-  const r = await worker.fetch(internal,env);
+  const r = await handleRequest(internal,env,authenticatedPrincipal);
   const data = await r.json();
   return mcpResponse(input.id,{content:[{type:"text",text:JSON.stringify(data)}],isError:!r.ok});
 }
-const worker = {
-  async fetch(request, env) {
+async function handleRequest(request, env, authenticatedPrincipal = null) {
     const path = new URL(request.url).pathname;
     if (path === "/mcp") {
       if (!env.COMM_DB) return response({error:"database_binding_missing"},503);
@@ -111,7 +110,7 @@ const worker = {
     }
     if (path === "/health") return response({ error:"method_not_allowed" }, 405);
     if (!path.startsWith("/v1/")) return response({ error:"not_found" }, 404);
-    const agent = await identify(request, env.COMM_DB);
+    const agent = authenticatedPrincipal || await identify(request, env.COMM_DB);
     if (!agent) return response({ error:"unauthorized" }, 401, { "www-authenticate": 'Bearer realm="snail-city-communication"' });
     if (path === "/v1/me" && method === "GET") return response({ agent_id:agent.agent_id, display_name:agent.display_name, role:agent.role });
     if (path === "/v1/agents" && method === "GET") {
@@ -230,6 +229,16 @@ const worker = {
       return response({tasks:rows.results});
     }
     return response({error:"not_found"},404);
-  }
-};
+}
+
+// Internal-only entrypoint used AFTER the upstream OAuthProvider has validated
+// the bearer token, consent and audience. No HTTP parameter may override identity.
+export async function authorizedMcp(request, env, authenticatedPrincipal) {
+  if (!authenticatedPrincipal?.agent_id || !authenticatedPrincipal?.role)
+    return response({error:"unauthorized"},401);
+  if (!env.COMM_DB) return response({error:"database_binding_missing"},503);
+  return handleMcp(request,env,authenticatedPrincipal);
+}
+
+const worker = { fetch(request, env) { return handleRequest(request,env); } };
 export default worker;
