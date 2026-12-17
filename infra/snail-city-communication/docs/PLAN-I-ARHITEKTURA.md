@@ -21,3 +21,6 @@ Stvarna sesija A → odobreni konektor → Worker → D1 inbox → stvarni konek
 7. PR/CI, odobrenje, **odvojeni Site upload**, identitet builda i PMV (NOT RUN).
 
 Ne proglašavati završeno bez stvarnog nezavisnog agent-sesijskog odgovora i proverljivog Site prikaza.
+
+## Dopuna transporta na QA grani
+`ACK (queued → received)` → `start (received → running)` → `resolve (received/running → completed ili failed)`, pri čemu `resolve` u jednoj D1 seriji transakcija upisuje `result` poruku sa identitetom izvornog zadatka i ažurira status; slanje iste završne poruke ponovo vraća postojeći identitet. Ovo je tok stanja u komunikacionom transportu, nije dokaz realnog izvršenja agenta. Veza do Site API-ja i stvarna agent sesija ostaju otvorene.
