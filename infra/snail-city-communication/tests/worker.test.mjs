@@ -67,3 +67,41 @@ test("invalid or reused resolution key cannot create partial result",async()=>{
   assert.equal(f.raw.prepare("SELECT count(*) AS n FROM messages WHERE message_type='result'").get().n,0);
   f.raw.close();
 });
+
+test("MCP discovery is stateless while private calls require agent identity",async()=>{
+  const f=setup();
+  const rpc=(method,id=1,params)=>({jsonrpc:"2.0",id,method,...(params===undefined?{}:{params})});
+  const init=await f.call("/mcp",{method:"POST",body:rpc("initialize")});
+  assert.equal(init.status,200);
+  assert.equal(init.data.result.protocolVersion,"2025-06-18");
+  const list=await f.call("/mcp",{method:"POST",body:rpc("tools/list")});
+  assert.equal(list.status,200);
+  assert.ok(list.data.result.tools.some(t=>t.name==="snail_task_resolve"));
+  const unauth=await f.call("/mcp",{method:"POST",body:rpc("tools/call",2,{name:"snail_inbox",arguments:{}})});
+  assert.equal(unauth.status,401);
+  const identity=await f.call("/mcp",{token:A,method:"POST",body:rpc("tools/call",3,{name:"snail_identity",arguments:{}})});
+  assert.equal(identity.status,200);
+  assert.equal(JSON.parse(identity.data.result.content[0].text).agent_id,"agent_A");
+  assert.equal((await f.call("/mcp",{token:A,method:"POST",body:rpc("tools/call",4,{name:"snail_inbox",arguments:{recipient_id:"agent_B"}})})).data.error.code,-32602);
+  f.raw.close();
+});
+test("MCP tool calls enforce REST identity, ACK, resolution and replay",async()=>{
+  const f=setup();let id=10;
+  const call=async(token,name,args={})=>{
+    const r=await f.call("/mcp",{token,method:"POST",body:{jsonrpc:"2.0",id:++id,method:"tools/call",params:{name,arguments:args}}});
+    return {status:r.status,result:r.data.result&&JSON.parse(r.data.result.content[0].text),isError:r.data.result?.isError};
+  };
+  const sent=await call(A,"snail_send_message",{recipient_id:"agent_B",body:"MCP synthetic test",message_type:"task",idempotency_key:"mcp_local_001"});
+  assert.equal(sent.status,200);assert.equal(sent.result.created,true);
+  const mid=sent.result.message_id;
+  const inbox=await call(B,"snail_inbox");assert.equal(inbox.result.messages[0].message_id,mid);
+  const denied=await call(A,"snail_ack",{message_id:mid});assert.equal(denied.result.error,"message_not_found");assert.equal(denied.isError,true);
+  assert.equal((await call(B,"snail_ack",{message_id:mid})).result.acknowledged,true);
+  assert.equal((await call(B,"snail_task_start",{task_id:mid})).result.status,"running");
+  const result={task_id:mid,status:"completed",body:"synthetic MCP result",idempotency_key:"mcp_result_001"};
+  assert.equal((await call(B,"snail_task_resolve",result)).result.status,"completed");
+  assert.equal((await call(B,"snail_task_resolve",result)).result.created,false);
+  assert.equal((await call(A,"snail_tasks")).result.tasks[0].status,"completed");
+  assert.equal(f.raw.prepare("SELECT count(*) n FROM messages WHERE message_type='result'").get().n,1);
+  f.raw.close();
+});
