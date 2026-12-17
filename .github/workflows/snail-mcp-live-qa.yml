@@ -1,4 +1,4 @@
-name: Snail City MCP live read-only QA
+name: Snail City MCP live OAuth QA
 
 on:
   pull_request:
@@ -22,3 +22,5 @@ jobs:
           node-version: '24'
       - name: Verify real public OAuth discovery and anonymous-deny controls
         run: node infra/snail-city-communication/tests/live-mcp-readonly.mjs
+      - name: Test ChatGPT CIMD consent preflight (short-lived KV state only)
+        run: node infra/snail-city-communication/tests/live-oauth-consent-preflight.mjs
