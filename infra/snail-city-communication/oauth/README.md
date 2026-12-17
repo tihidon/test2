@@ -4,7 +4,7 @@
 
 This extends the **same** Cloudflare Worker and `COMM_DB` used by Snail City API Chat. A separate KV namespace `snail-city-oauth-state` (EU) stores only temporary OAuth grants/client data; it does not duplicate messages or the Site-managed `DB`.
 
-Source: `oauth/entry.ts`. Library: `@cloudflare/workers-oauth-provider@1.5.0` (MIT), pinned, npm build through esbuild. Config: `wrangler.oauth.jsonc`. **Do not deploy to the existing public Worker until OAuth entry, credentials, identity mapping and independent review are ready.**
+Source: `oauth/entry.ts`. Library: `@cloudflare/workers-oauth-provider@1.5.0` (MIT), pinned, npm build through esbuild. Config: `wrangler.oauth.jsonc`. The OAuth wrapper was deployed as a **fail-closed QA candidate**, not an accepted agent connection. No GitHub OAuth client credentials are present; `/authorize` returns HTTP 503 and private `/mcp` returns HTTP 401. Do not mark real agent login PASS.
 
 ## External identity provider — necessary GitHub OAuth App
 
@@ -39,9 +39,17 @@ npm run build
 
 Generated `dist/worker.mjs` is not source; record size/SHA and compare with exact reviewed HEAD. CI must build with fixed versions. The new source is not accepted merely because it compiles.
 
+## Actual Cloudflare QA deployment
+
+- Same Worker `snail-city-communication`, version `e6afc0f9-1e43-41e5-8f6b-651a8934cbdc`, 100% traffic; D1 `COMM_DB` and EU KV `OAUTH_KV` bindings verified.
+- Exact OAuth bundle SHA-256 `165a42fde25f28804d35a85ae77cd2b6690443ebfefd98dc3390f6fd4eaad078` (CI compiled JS). Previous CI build failed Cloudflare validation because `requiredScopes` conflicted with the deprecated `resourceMetadata.scopes_supported`. That property was removed; failed original upload remains recorded.
+- Browser HTTP: `/.well-known/oauth-authorization-server` = 200, `/.well-known/oauth-protected-resource/mcp` = 200, PKCE S256 and CIMD confirmed, scope list includes `mcp:read` and `mcp:write`; `/mcp` with no auth = 401; `/health` = 200; `/v1/inbox` with no auth = 401.
+- `/authorize` and GitHub callback without configured GitHub OAuth App secrets = HTTP 503 `github_oauth_app_not_configured`, as designed. No real agent OAuth login or authorized MCP write has been performed.
+- Third-party GitHub OAuth App credentials are **not derivable from the existing GitHub connector**. The account owner must create an OAuth App and enter two encrypted Worker secrets without passing them to the assistant.
+
 ## Blockers and acceptance
 
-- OAuth GitHub App and secrets: **NOT PROVISIONED** until actual owner/admin action.
+- OAuth GitHub App and secrets: **NOT PROVISIONED** until actual owner/admin action; no authentication bypass, no default shared credential.
 - Approved `oauth_agent_links` mapping: **NOT PROVISIONED**, D1 initially contains no real agents.
 - Browser login, ChatGPT connection consent, actual two-agent ACK/reply: **NOT RUN**.
 - Independent Defensive Auditor, D7, owner D8, separate Site upload and PMV: independent and **NOT RUN**.
