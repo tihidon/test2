@@ -18,3 +18,10 @@ Autorizovan pravi agent A→B→A i stvarni ACK (NOT RUN); duplikat, transakcion
 Architecture/Engineering — stvarni kod i mreža. Coordinator — identitet i handoff. SSOT — jedan vlasnik i linkovi. Defensive Auditor — statički, redigovano, bez mreže, shell-a ili upisa. Reliability — odvojeni D7. Vlasnik — D8 i odobrenje objave.
 
 Ne predstavljati lokalne sintetičke testove kao komunikaciju stvarnih agenata.
+
+## Izmena na PR #38 — nova transportna implementacija (QA kandidat)
+- Dodata migracija `migrations/0001_task_results.sql`, koja povezuje završnu poruku sa izvornim zadatkom preko `result_message_id`.
+- Dodate rute `POST /v1/tasks/{id}/start` i `POST /v1/tasks/{id}/resolve`, dostupne samo potvrđenom primaocu izvornog zadatka.
+- Terminalni rezultat i izmena statusa upisuju se u isti D1 `batch()`, uz idempotentnu ponovljenu predaju. Izvorni zadatak ostaje u `queued` dok primalac ne pošalje ACK.
+- Lokalno je izvršeno 10/10 kontrola u odvojenoj razvojnoj radnoj kopiji; GitHub fajl na QA grani trenutno sadrži 8 imenovanih testova. Stvarni CI rezultat se evidentira zasebno, na konačnom HEAD-u. Nema dokaza o realnoj komunikaciji agenata niti Site integraciji.
+- Pre live D1 migracije proveriti ciljnu bazu, kolone, backup i odobreni opseg; bez spajanja i aktivacije sajta po samom uspehu lokalnih testova.
