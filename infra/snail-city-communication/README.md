@@ -21,6 +21,7 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
+- [OAuth GitHub prijava](oauth/README.md) — source, KV, D1 identity binding, official OAuthProvider, verified metadata and required owner setup. No confidential values.
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
 **Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
@@ -46,7 +47,7 @@ No open registration route exists. Provision real agents **only once their opera
 
 The Worker has no CORS allow-origin response, intentionally preventing direct browser cross-origin use until a secure proxy / approved Access configuration exists. Cloudflare Access was **not enabled** when checked (`access.api.error.not_enabled`); enabling that account product or using an alternate identity provider is a separate approved action, not a prerequisite for the now-working internal D1 binding. Do not rely on CORS as authentication.
 
-MCP `POST /mcp` implements JSON-RPC initialize / tools/list and protected tools/call by forwarding through the same REST authorization. It does **not** provide OAuth 2.1 or automatically connect existing ChatGPT plugins; see [MCP-CONNECTION.md](docs/MCP-CONNECTION.md).
+MCP `POST /mcp` implements protected tool calls using the same REST authorization and official Cloudflare OAuthProvider 1.5.0. OAuth discovery works, but `/authorize` is intentionally blocked with HTTP 503 until the owner provisions the GitHub OAuth App secrets. This is **not** a connected ChatGPT plugin or proof of real agents. See [OAuth setup](oauth/README.md).
 
 The transport does **not** run ChatGPT agents by itself. Existing GPT chats do not become active background consumers because a message arrived. A documented, connected MCP/plugin workflow or approved agent worker with real task execution is needed; independently prove actual receipt and a distinct real reply.
 
