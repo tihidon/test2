@@ -24,3 +24,5 @@ jobs:
         run: node infra/snail-city-communication/tests/live-mcp-readonly.mjs
       - name: Test ChatGPT CIMD consent preflight (short-lived KV state only)
         run: node infra/snail-city-communication/tests/live-oauth-consent-preflight.mjs
+      - name: Test consent click to public GitHub OAuth entry (no human login)
+        run: node infra/snail-city-communication/tests/live-oauth-github-hop.mjs
