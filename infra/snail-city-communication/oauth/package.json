@@ -1,0 +1,15 @@
+{
+  "name": "snail-city-communication-oauth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.ts --bundle --format=esm --platform=browser --target=es2022 --external:cloudflare:* --outfile=dist/worker.mjs",
+    "check": "npm run build"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
