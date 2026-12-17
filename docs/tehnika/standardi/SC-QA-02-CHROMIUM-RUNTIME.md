@@ -5,6 +5,21 @@
 
 Status: predloženi operativni standard, dodatak SC-AGENT-01, SC-LOOP-01, PL-01, PW-01. Baseline 325ff6a9965a4081bda55f55eb7a35a1881b2e10. Ne zamenjuje postojeće vlasnike ni gate-ove. Zaseban skill chromium-runtime-qa; postojeći snail-city-engineering ostaje centralni coding skill.
 
+## Test2 — izbor browser okruženja: remote-first (odluka vlasnika, 17.12.2026)
+
+> „Lokalna instalacija je bitna samo ako je cilj da dokažemo da agent može sam da pokrene Chromium u svom kontejneru. To je odvojena provera. Ja bih prvo testirao u udaljenom browseru, bez čekanja na lokalni Chromium.“
+
+Ovo je dopuna redosleda provere, ne nova tehnologija, dozvola ili QA gate. Do prihvatanja PR-a status dopune je **dokumentacioni QA kandidat**. Postojeći R1–R8, SC-DEC-01, PMV, D7/D8 i zahtevi za stvarne dokaze ostaju nepromenjeni.
+
+1. **Prvo proveri udaljeni browser.** Ako je u stvarnoj sesiji dostupan već odobren remote/cloud browser, upotrebi ga za prvu funkcionalnu i vizuelnu proveru identifikovanog `test2` builda preko normalnog testnog HTTP(S) ulaza. Proveri da remote browser zaista vidi taj build i da postoji dozvoljen testni profil; pristup lokalnom fajlu ili privatnom serveru ne podrazumeva se. Ne čekaj instalaciju lokalnog Chromiuma samo radi ovog testa.
+2. **Izvrši i sačuvaj dokaz.** Unapred zamrzni radnju, očekivanje i negativnu kontrolu. U udaljenom browseru zabeleži stvarnu navigaciju, odgovor aplikacije, korake, greške, screenshot ili stvarne frejmove i raspoložive logove/trace. Navedi izvršioca, alat, udaljeno okruženje, browser/verziju kada su dostupni, URL/origin, commit/build, viewport, testni profil i identitet učitanih bajtova kada se može dokazati. Primenjuj R1–R8 u obimu koji okruženje stvarno omogućava; bez pravih naloga i podataka igrača.
+3. **Lokalni Chromium proveravaj odvojeno.** Da li agent ume sam da pokrene Chromium u *svom* kontejneru jeste zaseban test sposobnosti okruženja. Samo za tu tvrdnju proveri lokalni executable, biblioteke, sandbox/display i realno pokretanje. Nedostatak `/usr/lib/chromium`, Playwright izvršnog fajla ili `xvfb` ne ruši već izveden udaljeni test; lokalni test označi **BLOCKED** ako je potreban, odnosno **NOT RUN** ako nije ni bio zadat. Udaljeni PASS nikada ne dokazuje lokalno pokretanje.
+4. **Ako udaljeni browser nije dostupan**, koristi postojeći odobreni browser/CI runner kada stvarno može da otvori odgovarajući build. Ne instaliraj zavisnosti niti otvaraj nove servise/dozvole samo da bi test izgledao izvršen. Ako nema nijednog odgovarajućeg browsera, runtime provera je **NOT RUN/BLOCKED** uz tačnu prepreku, a ne PASS.
+
+**Granice dokaza:** Udaljena UI provera, lokalno podizanje agenta, CI provera, trajnost sejva posle hladnog otvaranja, stvarni offline rad, performanse lokalnog GPU-a i fizički telefon jesu različite tvrdnje. Svaku ocenjuj samo na okruženju i dokazima koji je pokrivaju; ne prenosi PASS između njih. Razlikuj nedostupnu funkciju alata od greške igre.
+
+**Kontrolni primer za obuku:** Agent nema instaliran Chromium u svom kontejneru, ali odobreni udaljeni browser uspešno otvara identifikovani testni build i izvršava zadati UI scenario. Rezultat može biti **PASS za taj udaljeni UI scenario**, dok je „agent sam pokreće lokalni Chromium“ **NOT RUN** ili **BLOCKED**. Obrnut slučaj (lokalni Chromium radi, udaljeni build nije dostupan) ne daje udaljeni PASS.
+
 ## R1–R8: dokaz
 R1: commit, dirty status, SHA-256 HTML/SW, stvarni response hash, startup build, title, diagnostic version, active controller, cache name and scope, browser/version/viewport/DPR, network, profile. Version family nije isto što i puna verzija. Za Netlify dokazati stvarne HTTP bytes zasebno.
 R2: pre izvršavanja zabeleži očekivanje, testne podatke i razlog eventualnog FAIL; nezavisni oracle. Ne prilagođavati assertion rezultatu kandidata.
