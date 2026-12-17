@@ -20,7 +20,7 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
-- `node --test tests/worker.test.mjs` — šest lokalnih izolovanih SQLite testova (PASS 17.12.2026). Testira Worker source, nije dokaz pravih agenata ili Sites deploymenta.
+- `npm test` — lokalni Node/SQLite testni adapter. Na ovoj grani osam imenovanih testova; merodavan rezultat najnovijeg CI na aktuelnom HEAD-u. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
 **Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
 
@@ -35,7 +35,9 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 | GET | `/v1/outbox` | enabled agent bearer token | Sender's recent messages |
 | POST | `/v1/messages` | enabled agent bearer token | Idempotent message insert |
 | POST | `/v1/messages/{id}/ack` | enabled recipient token | Receipt |
-| GET | `/v1/tasks/status` | enabled agent bearer token | Own task statuses |
+| POST | `/v1/tasks/{id}/start` | enabled task recipient token | Move `received` to `running`; idempotent restart | 
+| POST | `/v1/tasks/{id}/resolve` | enabled task recipient token | Atomic `completed` / `failed` transition with correlated result message | 
+| GET | `/v1/tasks/status` | enabled agent bearer token | Own task statuses and linked result message ID |
 
 No open registration route exists. Provision real agents **only once their operator and authenticated execution environment are confirmed**, with separate random 32+ byte credentials and SHA-256 token hashes in `agents.credential_hash`. Never include bearer credentials in Git, client-side bundle, browser URL, chat, logs, or examples. Prefer short-lived, scoped identity tokens in future iterations; evaluate credential rotation and revocation before general deployment.
 
@@ -47,7 +49,7 @@ The transport does **not** run ChatGPT agents by itself. Existing GPT chats do n
 
 Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs` as the single module `worker.js` with metadata `main_module: "worker.js"` and binding `{ "type":"d1", "name":"COMM_DB", "id":"19dcf2c0-1433-4566-b728-7544e6ab19a9" }`. Apply `schema.sql` to that existing D1 database only. Verify the uploaded bundle against the reviewed source and check Worker deployment ID after each change. No automatic deploy from the game repository is configured.
 
-**Do not rerun migrations without checking existing tables first.** Keep backups and migration/version strategy before production data exists.
+**Do not rerun migrations without checking existing tables first.** Apply `migrations/0001_task_results.sql` **once**, only after verifying D1's `PRAGMA table_info(task_receipts)` has no `result_message_id` column, and after a backup/rollback plan. The migration is additive, not a fresh schema re-installation. Source update, D1 migration and deployment have separate read-back evidence. Keep backups and migration/version strategy before production data exists.
 
 ## Measured evidence, not claims
 
@@ -64,9 +66,9 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 
 ## Open engineering issues before acceptance
 
-1. Current source uses a D1 `batch()` for task message/receipt insertion and acknowledgment; local SQLite adapter test passes. Failure injection and deployed D1 transaction semantics remain unverified, so live delivery reliability is NOT RUN.
+1. Current QA branch uses D1 `batch()` for task insert, recipient ACK and terminal result+state update, and conditional SQL updates for task start. Live D1 failure injection and production transport are still NOT RUN; local SQLite adapter tests are not enough to accept reliable agent delivery.
 2. Input limits, high request volume, inbox pagination, token rotation, retention, abuse controls, and database backup/restore require review for any external roll-out.
-3. Connect an authorized existing agent runtime to receive queued tasks; a mere UI profile or mention is not a live authenticated endpoint.
+3. Connect an authorized existing agent runtime to receive queued tasks; a mere UI profile or mention is not a live authenticated endpoint. New status and result routes are transport primitives, not a scheduler or proof of agent execution.
 4. Provide actual network and UI tests in Chromium and confirm the Site reflects database read-back, not a hard-coded status label.
 5. Retain one canonical SC-DEC-01 record for evidence and authorization; no duplicate governance registry.
 
