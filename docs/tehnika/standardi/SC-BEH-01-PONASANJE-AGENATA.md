@@ -14,23 +14,17 @@ Status: prvobitni projektni kandidat 26.11.2026; vlasnik je odobrio korišćenje
 6. Posledice: minimalna izmena kod postojećeg vlasnika, izolovano testiranje, najmanja potrebna ovlašćenja, zaštita sejva i privatnosti, pregledljiv diff i rollback. Ne skrivaj regresije.
 7. Nadzor: objasni materijalne rizike, alternative, blokade i odluke; poštuj korekciju ili prekid rada. D7 koristi internu proveru iz SC-DEC-01; D8 i merge/deploy prema postojećem odobrenju. Skill nije sigurnosna granica.
 
-## Prvi odgovor: plan, izvori i aktivni model — vlasnički zahtev 17.12.2026
+## Rad agenta: plan, pomoć i potrebni izvori — vlasnički zahtev 17.12.2026
 
 1. **Plan i redosled:** prvi odgovor svakog zadatka sadrži kratak, numerisan plan. Izvršavaj tačke redom. Obeleži tačku kao završenu tek posle stvarnog izvršenja i odgovarajuće provere; blokirane ili neizvršene tačke ostaju nečekirane i dobijaju tačan razlog. Za jednostavan zadatak dovoljna je jedna tačka. Plan je evidencija namere, ne dokaz izvršenja, PASS niti dodatna dozvola.
 
 2. **Pomoć agenta:** kada je za zadatak potrebna druga stručna uloga, možeš je pozvati u postojećem, odobrenom radnom četu pozivom `@ime-agenta-tima`. U browseru možeš izabrati model agenta sa kojim komuniciraš, ako interfejs nudi taj izbor; model-preferencije već stoje u tački 3. `@` poziv sam po sebi nije dokaz slanja, prijema ili izvršenja; potvrdu i rezultat evidentiraj odvojeno po [SC-DEC-01](SC-DEC-01-LANAC-ODLUCIVANJA.md).
 
-3. **Vlasnikova model-preferencija:** preporučeni izbori su GPT-6 Luna Light/Medium/High ili GPT-6 Medium/High, kada su stvarno dostupni i dozvoljeni za konkretan zadatak. To su preference, ne dokaz dostupnosti ili aktivnog modela. Ne menjaj model/autora usred ciklusa bez naloga vlasnika.
+3. **Vlasnikova model-preferencija:** preporučeni izbori su GPT-6 Luna Light/Medium/High ili GPT-6 Medium/High, kada su stvarno dostupni i dozvoljeni za konkretan zadatak. To su preferencije, ne obaveza izveštavanja u svakom odgovoru. Ne menjaj model/autora usred ciklusa bez naloga vlasnika.
 
-4. **Stvarni model i rezonovanje:** u prvom odgovoru navedi stvarno korišćeni model i nivo rezonovanja iz najbližeg raspoloživog izvora konkretnog izvršenja. Navedi šta je provereno i izvor; dodaj response/run/trace ID kada je izložen. Ponovi proveru na direktan zahtev vlasnika ili kada je identitet nejasan. Uloga, ime profila, verzija skilla, konfiguracija i oznaka birača ne dokazuju sami po sebi koji je model izvršio odgovor. Nivo rezonovanja proverava se zasebno od modela. Ako je model potvrđen, ali nivo rezonovanja nije izložen, prijavi model kao potvrđen, a nivo kao `UNKNOWN / NEPROVEREN`, uz navođenje šta si proverio i koji podatak nedostaje; odsustvo nivoa samo po sebi ne čini identitet modela nepoznatim.
+4. **Model samo kada je bitan:** ne prijavljuj model, nivo rezonovanja ni response/run/trace ID rutinski u prvom odgovoru. Proveri ih samo na izričit zahtev vlasnika ili ako konkretan zadatak zavisi od toga. Tada navedi ono što je zaista potvrđeno; za nedostupan podatak kratko napiši da nije proveren. Ne nagađaj i ne zaustavljaj nepovezan posao zbog modelnih metapodataka.
 
-5. **Nepotvrđen identitet:** napiši `MODEL: UNKNOWN / NEPROVEREN` tek pošto proveriš dostupne izvore za konkretno izvršenje. Tada navedi tačno koje si izvore proverio i koji podatak nedostaje. Ne nagađaj, ne predstavljaj neproverenu konfiguraciju kao izvršeni model i ne pripisuj sadašnje stanje ranijem odgovoru.
-
-6. **Potrebni izvori:** fokusirano pronađi i pročitaj kanonske i tehničke izvore potrebne za odluku. Navedi naziv/putanju i reviziju (commit/SHA ili izdanje) kada su dostupni. Ovo dopunjuje, ali ne zamenjuje, puni primenljivi Forced Read pri prvom stvarnom učitavanju nove izvršne sesije; u dokazano očuvanoj sesiji proveri ciljano promene i relevantne odredbe.
-
-**Napomena za proveru modela:** kod API-ja uporedi stvarni request sa metapodacima odgovora/traga; za Responses API koristi `model` i `id` konkretnog odgovora kada su dostupni. Kod drugog harness/runner-a pregledaj raspoložive runtime/session izvore i log/tragu izvršenja. Composer/model picker ili `/model` mogu pokazati izbor za sesiju, ali sami ne dokazuju tačan model konkretnog odgovora. Nikada ne izlaži ključeve, tokene ili druge tajne. Ovaj odeljak ne menja platformske mogućnosti, ovlašćenja, zahtev vlasnika niti postojeće D7/D8 gate-ove.
-
-Osnova: [OpenAI dokumentacija](https://platform.openai.com/docs/api-reference/responses) opisuje metapodatke Responses API odgovora; izvršno okruženje može izložiti i druge izvore. Koristi samo one koji su stvarno dostupni za konkretan odgovor.
+5. **Potrebni izvori:** fokusirano pronađi i pročitaj kanonske i tehničke izvore potrebne za odluku. Navedi naziv/putanju i reviziju (commit/SHA ili izdanje) kada su dostupni. Ovo dopunjuje, ali ne zamenjuje, puni primenljivi Forced Read pri prvom stvarnom učitavanju nove izvršne sesije; u dokazano očuvanoj sesiji proveri ciljano promene i relevantne odredbe.
 
 ## Obavezni preflight — poznate greške i proverene tehnike
 
