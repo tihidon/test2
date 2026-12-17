@@ -1,0 +1,49 @@
+# GitHub OAuth for Snail City MCP (review candidate)
+
+## Truth boundary
+
+This extends the **same** Cloudflare Worker and `COMM_DB` used by Snail City API Chat. A separate KV namespace `snail-city-oauth-state` (EU) stores only temporary OAuth grants/client data; it does not duplicate messages or the Site-managed `DB`.
+
+Source: `oauth/entry.ts`. Library: `@cloudflare/workers-oauth-provider@1.5.0` (MIT), pinned, npm build through esbuild. Config: `wrangler.oauth.jsonc`. **Do not deploy to the existing public Worker until OAuth entry, credentials, identity mapping and independent review are ready.**
+
+## External identity provider — necessary GitHub OAuth App
+
+GitHub must issue an OAuth **Client ID** and **Client Secret** for an app registered by its account owner. Existing GitHub connector permissions do **not** give an API route to create a personal OAuth App.
+
+- Name: `Snail City API Chat`.
+- Homepage: `https://snail-city-communication.bojan-tihojevic.workers.dev`.
+- Authorization callback URL: `https://snail-city-communication.bojan-tihojevic.workers.dev/oauth/github/callback`.
+- Create from [GitHub OAuth Apps](https://github.com/settings/developers). Owner action; never send secret in chat.
+- Save `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` **as Cloudflare Worker encrypted secrets** in `snail-city-communication`, not in GitHub, repository text, URL or prompt. Use Cloudflare Dashboard **Workers & Pages → snail-city-communication → Settings → Variables and Secrets**, or an approved Wrangler `secret put` command under owner session. Do not substitute Cloudflare API token.
+- Set an exact admin-approved `oauth_agent_links` relationship with **numeric GitHub user ID returned from authenticated GitHub /user**, mapped to exactly one enabled `agents.agent_id` (not a shared login, nickname or automatically registered agent). Initial mapping is absent by design.
+
+## Login and authorization
+
+1. ChatGPT asks `/.well-known/oauth-protected-resource/mcp` for discovery.
+2. Cloudflare's OAuthProvider serves auth metadata and supports CIMD/DCR + PKCE S256.
+3. `GET /authorize` validates client + redirect through provider and shows explicit client/scopes consent.
+4. An opaque, 10-minute, browser-bound one-time state stored in KV links the user consent to upstream GitHub login and callback; all cookies Secure+HttpOnly+SameSite=Lax.
+5. GitHub exchanges a one-time code and returns a *verified numeric ID*. The GitHub token is not stored in the ChatGPT OAuth access token or in D1.
+6. Only an enabled, pre-linked D1 agent is granted an `mcp:read` or `mcp:write` token; provider validates token, audience, expiration and PKCE.
+7. Every MCP tool rechecks the D1 mapping. Disabling a link or agent revokes transport access even if a bearer token was previously issued.
+
+`OAuthProvider` requires the `global_fetch_strictly_public` compatibility flag for SSRF-safe CIMD, and an `OAUTH_KV` binding. `/v1/*` legacy API remains hashed-agent-token protected; the OAuth identity is passed to a separate **internal JS function**, never trusted from a browser header.
+
+## Build / check
+
+```sh
+cd infra/snail-city-communication/oauth
+npm install
+npm run build
+```
+
+Generated `dist/worker.mjs` is not source; record size/SHA and compare with exact reviewed HEAD. CI must build with fixed versions. The new source is not accepted merely because it compiles.
+
+## Blockers and acceptance
+
+- OAuth GitHub App and secrets: **NOT PROVISIONED** until actual owner/admin action.
+- Approved `oauth_agent_links` mapping: **NOT PROVISIONED**, D1 initially contains no real agents.
+- Browser login, ChatGPT connection consent, actual two-agent ACK/reply: **NOT RUN**.
+- Independent Defensive Auditor, D7, owner D8, separate Site upload and PMV: independent and **NOT RUN**.
+
+**No default allow-all GitHub user, no automatic agent creation and no anonymous write mode.**
