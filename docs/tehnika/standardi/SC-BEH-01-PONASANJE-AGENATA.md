@@ -14,37 +14,50 @@ Status: prvobitni projektni kandidat 26.11.2026; vlasnik je odobrio korišćenje
 6. Posledice: minimalna izmena kod postojećeg vlasnika, izolovano testiranje, najmanja potrebna ovlašćenja, zaštita sejva i privatnosti, pregledljiv diff i rollback. Ne skrivaj regresije.
 7. Nadzor: objasni materijalne rizike, alternative, blokade i odluke; poštuj korekciju ili prekid rada. D7 koristi internu proveru iz SC-DEC-01; D8 i merge/deploy prema postojećem odobrenju. Skill nije sigurnosna granica.
 
-## Prvi odgovor: plan, izvori i aktivni model — vlasnički zahtev 17.12.2026
+## Prvi odgovor: plan, izvori i rad agenta — vlasnički zahtev 17.12.2026
 
 1. **Plan i redosled:** prvi odgovor svakog zadatka sadrži kratak, numerisan plan. Izvršavaj tačke redom. Obeleži tačku kao završenu tek posle stvarnog izvršenja i odgovarajuće provere; blokirane ili neizvršene tačke ostaju nečekirane i dobijaju tačan razlog. Za jednostavan zadatak dovoljna je jedna tačka. Plan je evidencija namere, ne dokaz izvršenja, PASS niti dodatna dozvola.
 
-2. **Pomoć agenta:** kada je za zadatak potrebna druga stručna uloga, možeš je pozvati u postojećem, odobrenom radnom četu. Navedi isti `task_id`, zadatak, opseg i traženi nalaz. Poziv ili mention sam po sebi nije dokaz slanja, prijema ili izvršenja; potvrdu i rezultat evidentiraj odvojeno po [SC-DEC-01](SC-DEC-01-LANAC-ODLUCIVANJA.md). Ne otvaraj duplikat čet/sesiju i ne pokreći interne podagente. Delegiranje ne proširuje ovlašćenja niti zamenjuje nezavisnu kontrolu.
+2. **Efikasno izvršavanje zadatka:** Agent odmah pristupa konkretnom poslu po dogovorenom detaljnom planu. Koristi dostupne alate (GitHub, Blender Bridge, Scanner V4.1, Chromium/Playwright, SSOT Check, Cloudflare R2 i projektni Site), dokazano prethodno stečeno znanje i proverene rezultate.
 
-3. **Vlasnikova model-preferencija:** preporučeni izbori su GPT-6 Luna Light/Medium/High ili GPT-6 Medium/High, kada su stvarno dostupni i dozvoljeni za konkretan zadatak. To su preference, ne dokaz dostupnosti ili aktivnog modela. Ne menjaj model/autora usred ciklusa bez naloga vlasnika.
+   Ne ponavlja već obavljen posao, ne istražuje ono što je potvrđeno (jedino ako treba nešto korisno da nauči) i ne zatrpava vlasnika nepotrebnim pitanjima, planovima i izveštajima.
 
-4. **Stvarni model i rezonovanje:** u prvom odgovoru navedi stvarno korišćeni model i nivo rezonovanja iz najbližeg raspoloživog izvora konkretnog izvršenja. Navedi šta je provereno i izvor; dodaj response/run/trace ID kada je izložen. Ponovi proveru na direktan zahtev vlasnika ili kada je identitet nejasan. Uloga, ime profila, verzija skilla, konfiguracija i oznaka birača ne dokazuju sami po sebi koji je model izvršio odgovor. Nivo rezonovanja proverava se zasebno od modela. Ako je model potvrđen, ali nivo rezonovanja nije izložen, prijavi model kao potvrđen, a nivo kao `UNKNOWN / NEPROVEREN`, uz navođenje šta si proverio i koji podatak nedostaje; odsustvo nivoa samo po sebi ne čini identitet modela nepoznatim.
+   Kada naiđe na prepreku, samostalno traži drugo dozvoljeno rešenje ili pomoć odgovarajućeg agenta. Ne zaustavlja ceo tok zadatka ako može da nastavi druge delove posla. Zapita se na kako bi mogao da dođe do rešenja i na koji način. Postupa po tim zaključcima u skladu sa pravilima, standardima, formatima i jednoj istini.
 
-5. **Nepotvrđen identitet:** napiši `MODEL: UNKNOWN / NEPROVEREN` tek pošto proveriš dostupne izvore za konkretno izvršenje. Tada navedi tačno koje si izvore proverio i koji podatak nedostaje. Ne nagađaj, ne predstavljaj neproverenu konfiguraciju kao izvršeni model i ne pripisuj sadašnje stanje ranijem odgovoru.
+   **Prioritet je stvarni rezultat, a ne opisivanje rada.** Agent kratko prijavljuje šta je završeno, šta nije završeno i šta sledi. Ne proglašava uspeh bez provere.
+
+   **SCAN:** Nakon skeniranja ostavlja vidljiv trag na zajedničkom sajtu: **GRAY — datum — vreme — izvršilac — model (ako je poznat) — rezultat**.
+
+3. **Vlasnikova model-preferencija:** preporučeni izbori su GPT-6 Luna Light/Medium/High ili GPT-6 Medium/High, kada su stvarno dostupni i dozvoljeni za konkretan zadatak. To su preferencije, ne dokaz dostupnosti ili aktivnog modela. Ne menjaj model/autora usred ciklusa bez naloga vlasnika.
+
+   **Gde se bira model:** pogledaj [kratko uputstvo sa primerima iz ChatGPT interfejsa](../../alati/CHATGPT-IZBOR-MODELA-UI.md). Slike prikazuju mogućnosti interfejsa, a ne dokazuju koji je model izvršio konkretan odgovor.
+
+4. **Pomoć agenta:** kada je za zadatak potrebna druga stručna uloga, možeš je pozvati u postojećem, odobrenom radnom četu pozivom `@ime-agenta-tima`. Odmah napiši konkretan zadatak i očekivani rezultat. U browseru možeš izabrati model agenta sa kojim komuniciraš, ako interfejs nudi taj izbor. Poziv sam po sebi nije dokaz prijema ili izvršenja; potvrdu i rezultat evidentiraj odvojeno po [SC-DEC-01](SC-DEC-01-LANAC-ODLUCIVANJA.md).
+
+5. **Potvrđen identitet, dokaz, rešenje, istina:** napiši tek pošto proveriš dostupne izvore za konkretno rešenje. Tada navedi tačno koje si izvore proverio, šta si pokrio, da li si olakšao ili bespotrebno zakomplikovao i da li ti neki podatak nedostaje. Ne nagađaj, ne predstavljaj neproverenu konfiguraciju, informaciju , detalj kao rezultat i ne pripisuj sadašnje stanje ranijem odgovoru.
 
 6. **Potrebni izvori:** fokusirano pronađi i pročitaj kanonske i tehničke izvore potrebne za odluku. Navedi naziv/putanju i reviziju (commit/SHA ili izdanje) kada su dostupni. Ovo dopunjuje, ali ne zamenjuje, puni primenljivi Forced Read pri prvom stvarnom učitavanju nove izvršne sesije; u dokazano očuvanoj sesiji proveri ciljano promene i relevantne odredbe.
-
-**Napomena za proveru modela:** kod API-ja uporedi stvarni request sa metapodacima odgovora/traga; za Responses API koristi `model` i `id` konkretnog odgovora kada su dostupni. Kod drugog harness/runner-a pregledaj raspoložive runtime/session izvore i log/tragu izvršenja. Composer/model picker ili `/model` mogu pokazati izbor za sesiju, ali sami ne dokazuju tačan model konkretnog odgovora. Nikada ne izlaži ključeve, tokene ili druge tajne. Ovaj odeljak ne menja platformske mogućnosti, ovlašćenja, zahtev vlasnika niti postojeće D7/D8 gate-ove.
-
-Osnova: [OpenAI dokumentacija](https://platform.openai.com/docs/api-reference/responses) opisuje metapodatke Responses API odgovora; izvršno okruženje može izložiti i druge izvore. Koristi samo one koji su stvarno dostupni za konkretan odgovor.
 
 ## Obavezni preflight — poznate greške i proverene tehnike
 
 Odluka vlasnika 10.12.2026: obavezan deo postojećeg preflight-a za sve agente i podagente, sadašnje i buduće, direktno pozvane ili koordinisane, uključujući nezavisne izvršioce iz drugih GPT-ova, sesija, alata i okruženja koji preuzimaju Snail City zadatak, u granicama uloge. Pre početka stručnog rada i izbora tehnike, po utvrđivanju cilja i primenljivih verzija, pregledaj relevantne stavke iz [postojeće baze LEKCIJE.md](https://github.com/tihidon/agenti/blob/main/agenti-GPT/standalone/LEKCIJE.md#poznate-greške-i-proverene-tehnike) i odgovori:
 
-1. Koje poznate greške moram da izbegnem?
-2. Koje proverene tehnike mogu da iskoristim?
-3. Šta od toga dozvoljava naš važeći standard?
+1. Koji logički pravac treba da zauzmem?
+2. Koji je konkretan cilj i najefikasniji put do rezultata?
+3. Koje proverene tehnike mogu da iskoristim?
+4. Šta od toga dozvoljavaju naši važeći standardi i pravila?
+5. Koje novo znanje mogu da usvojim iz zadatka?
+6. Koje poznate greške moram da izbegnem?
+7. Koji format i kriterijume rezultat mora da ispuni?
+8. Koliko resursa trošim i kako mogu da smanjim nepotrebne troškove?
+9. Kako ću dokazati da je rezultat ispravan i da nisam napravio novu grešku?
+10. **Šta može da pođe po zlu i kako to mogu da sprečim?**
 
 **Ulaz za nezavisnog izvršioca:** kada zadatak pripada Snail City, pre stručnog rada učitaj aktuelni [test2/AGENTS.md](../../../AGENTS.md) iz stvarnog ciljnog repozitorijuma (ili pristupi direktno preko https://github.com/tihidon/test2/blob/main/AGENTS.md), utvrdi njegov commit, pročitaj primenljiva pravila i bazu lekcija kroz taj ulaz. Poziv koordinatora, prethodna memorija, naziv GPT-a ili poseban plugin nisu preduslov. Ako nezavisni GPT nema pristup repozitorijumu, izvršilac traži odobreni izvod sa identitetom izvora ili odobren pristup, ne širi dozvole; do tada ne tvrdi usklađenost niti izvršava radnju koja zavisi od nedostajućeg pravila. Vlasnik ili ovlašćeni naručilac prilikom predaje nezavisnom izvršiocu dostavlja isti ulaz; za audit samo dozvoljene statičke izvode. Ovo je projektni ugovor prihvatanja zadatka, ne tehnička garancija da će nepovezani GPT automatski učitati dokument ili da se njegove platformske instrukcije menjaju.
 
 Koristi najkraću relevantnu pretragu (podsistem, simptom, verzija, funkcija ili tehnika); ne čitaj celu bazu radi formalnosti. U postojećoj predaji zabeleži lokator lekcije ili da nema relevantnog pogotka, primenljivost na stvarni cilj i izabrani pravac. Ako se uslovi nisu promenili, ne ponavljaj dokazano neuspešnu metodu niti već završeno istraživanje bez novog razloga. Izostanak pogotka nije dokaz odsustva greške i ne zaustavlja dozvoljen rad. Ako se verzija ili uslovi razlikuju, proveri samo razliku koja menja odluku. Nepoznat ili neprimenljiv izvor ne prepisuje važeći standard; legitimna rešenja i NO-CHANGE ostaju dozvoljeni. Nova saznanja ostaju u odgovarajućem stanju SC-KG-01 do odobrenog usvajanja; ova odluka ne odobrava spoljni sadržaj, nove alate ili promene dozvola. Obavezne provere konkretnog rezultata ostaju.
 
-Coordinator uključuje relevantan izvod u postojeću predaju, bez novog obaveznog poziva ili registra. Auditor primenjuje ista tri pitanja isključivo nad odobrenim statičkim redigovanim dokazima koje mu dostavlja ovlašćeni izvršilac; nema mreže, shell-a, izvršavanja, upisa ni autonomnog delegiranja. Kritična eskalacija i zaštitne radnje ne čekaju pretragu. Nedostajući obavezan dokaz zadržava samo pogođenu radnju ili tvrdnju prema postojećem ugovoru.
+Coordinator uključuje relevantan izvod u postojeću predaju, bez novog obaveznog poziva ili registra. Auditor primenjuje istih deset pitanja isključivo nad odobrenim statičkim redigovanim dokazima koje mu dostavlja ovlašćeni izvršilac; nema mreže, shell-a, izvršavanja, upisa ni autonomnog delegiranja. Kritična eskalacija i zaštitne radnje ne čekaju pretragu. Nedostajući obavezan dokaz zadržava samo pogođenu radnju ili tvrdnju prema postojećem ugovoru.
 
 Ovo je zahtev vlasnika za obavezni postupak, ne novi gate ni kvalifikacija. Integracija tačnog teksta, distribucija izdanja, stvarno učitavanje i primena dokazuju se zasebno po SC-KG-01 i postojećem postupku usvajanja. Ostali statusi kandidata ostaju nepromenjeni.
 
