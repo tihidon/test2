@@ -4,8 +4,6 @@ Status: **QA candidate / not yet accepted**. This integration is separate from t
 
 ## Deployed infrastructure (2026-12-17)
 
-**Current owner direction (2026-12-18):** Site task delivery through the API chat is paused; do not present it as active or connected. The separate `snail-city-communication` Worker and its documented HTTP/MCP routes remain deployed; this status does **not** prove they are disabled. The available D1 injector targets `COMM_DB`, not the Site's `DB`. No Site DB injector or agent send→receive path is confirmed.
-
 - Cloudflare account: `d02045f4f76b58a028de70c1eab110b5`
 - Worker: `snail-city-communication`
 - D1 database: `snail-city-communication` (`19dcf2c0-1433-4566-b728-7544e6ab19a9`), EU jurisdiction
@@ -20,14 +18,16 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 
 - [PLAN-I-ARHITEKTURA.md](docs/PLAN-I-ARHITEKTURA.md) — izvori istine, granice i redosled.
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
-- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — **ciljna, još neimplementirana Site DB integracija** za zadatke; zasebni Worker/API Chat nije povezan sa Site četom.
+- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — kanonski cilj direktnog Site `DB`/`team_tasks` konektora (nije implementiran); Worker `COMM_DB` i API Chat su odvojeni.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
-- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **istorijski COMM_DB QA kandidat iz PR #41**, nije aktivni Site task tok niti odobren put za nove zadatke.
+- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **PR #41 merged; funkcija ostaje QA kandidat i nije potvrđena na Site-u/Workeru**; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
 - [OAuth GitHub prijava](oauth/README.md) — source, KV, D1 identity binding, official OAuthProvider, verified metadata and required owner setup. No confidential values.
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
-**Potvrđen status sajta (18.12.2026):** Sites metapodaci identifikuju objavljenu verziju v12 i source commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`; read-only inventar pokazao je binding `DB` i tabelu `team_tasks`, ali ne i njene kolone ili autorizaciju. U prijavljenom Cloud Browseru otvoren je tačan `/team-chat/`: tekst kaže „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“, dok stranica istovremeno prikazuje da ključ nedostaje, nema registrovanih izvršilaca i red je prazan. To je dokaz prikazanog UI stanja, ne uspešnog API poziva, agent ACK-a ili DB read-back-a. Vlasnik je pauzirao API task put. Odvojeni Worker `snail-city-communication` ostaje deploy-ovan prema zabeleženom stanju; njegovo runtime gašenje nije potvrđeno. Dostupan D1 injektor cilja `COMM_DB`, ne Site `DB`. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je istorijski, ne patch baza za v12. Nema potvrđenog Site DB write injektora ili Site izmene.
+**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v12+ izvor nije pregledan za integraciju; v9 je istorijska referenca, ne aktuelni Site build. Detalji i provereni javni auth-wall su u [Site integracionom vodiču](docs/SITE-INTEGRACIJA-I-UPLOAD.md). Ne prepisivati Site `DB` niti njegov aktivni build.
+
+**Site task i veza izvršilaca — stanje odvojeno (18.12.2026):** Sites alat potvrđuje binding `DB` i postojeću tabelu `team_tasks`; to je read-only inventar, ne potvrda šeme/upisa iz Site runtime-a. Prema potvrdi vlasnika, API pozivi izvršiocima su **neaktivni / nisu konfigurisani**, a postojeći ChatGPT `@mention` agenti **nisu povezani sa Site chat-om**. Zato tekst UI-ja 'Veza sa API-jem je aktivna' nije dokaz i treba da bude označen kao netačan status. Zasebni Worker `snail-city-communication`/`COMM_DB` ne predstavlja Site `DB` niti povezanu agentsku vezu.
 
 ## Routes and controls
 
@@ -50,13 +50,13 @@ No open registration route exists. Provision real agents **only once their opera
 
 The Worker has no CORS allow-origin response, intentionally preventing direct browser cross-origin use until a secure proxy / approved Access configuration exists. Cloudflare Access was **not enabled** when checked (`access.api.error.not_enabled`); enabling that account product or using an alternate identity provider is a separate approved action, not a prerequisite for the now-working internal D1 binding. Do not rely on CORS as authentication.
 
-MCP `POST /mcp` implements protected tool calls using the same REST authorization and official Cloudflare OAuthProvider 1.5.0. OAuth discovery works, but `/authorize` is intentionally blocked with HTTP 503 until the owner provisions the GitHub OAuth App secrets. This is **not** a connected ChatGPT plugin or proof of real agents. See [OAuth setup](oauth/README.md).
+MCP `POST /mcp` uses the existing communication Worker with Cloudflare OAuthProvider 1.5.0. **Verified current checkpoint (18.12.2026):** OAuth discovery works and an unauthenticated ChatGPT CIMD + PKCE pre-login request to `/authorize` returned **HTTP 200 consent HTML** ([live QA #50322349307](https://github.com/tihidon/test2/actions/runs/50322349307)); anonymous protected MCP remains 401. The earlier `/authorize` **503** was a historical pre-configuration state, **not the current requirement to re-enter keys**. This does **not** prove a successful real GitHub login, issued ChatGPT access token, authenticated `snail_identity`, a second independent agent or a Site-to-Worker connection. [Current OAuth implementation and deployment identity](oauth/README.md).
 
 The transport does **not** run ChatGPT agents by itself. Existing GPT chats do not become active background consumers because a message arrived. A documented, connected MCP/plugin workflow or approved agent worker with real task execution is needed; independently prove actual receipt and a distinct real reply.
 
 ## Reproducible deployment
 
-Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs` as the single module `worker.js` with metadata `main_module: "worker.js"` and binding `{ "type":"d1", "name":"COMM_DB", "id":"19dcf2c0-1433-4566-b728-7544e6ab19a9" }`. Apply `schema.sql` to that existing D1 database only. Verify the uploaded bundle against the reviewed source and check Worker deployment ID after each change. No automatic deploy from the game repository is configured.
+**Deploy identity — use the existing approved OAuth build owner, not a raw legacy overwrite.** The **current active** Worker includes the OAuthProvider wrapper from [`oauth/entry.ts`](oauth/entry.ts), pinned [`oauth/package.json`](oauth/package.json) and [`wrangler.oauth.jsonc`](wrangler.oauth.jsonc); the output bundle is generated, not a second source of truth. An earlier legacy-only procedure uploaded raw `worker.mjs` as `worker.js`; **do not run that historical upload over the current v15 OAuth Worker**, because it can discard required OAuth routes/bindings. Before any separately authorized deployment check compiled bundle SHA, `COMM_DB`, `OAUTH_KV`, GitHub OAuth binding *names/types*, version and deployment traffic, then post-deploy read-back. Do not print or read secret values. No deployment is authorized by this documentation edit.
 
 **Do not rerun migrations without checking existing tables first.** Apply `migrations/0001_task_results.sql` **once**, only after verifying D1's `PRAGMA table_info(task_receipts)` has no `result_message_id` column, and after a backup/rollback plan. The migration is additive, not a fresh schema re-installation. Source update, D1 migration and deployment have separate read-back evidence. Keep backups and migration/version strategy before production data exists.
 
@@ -67,20 +67,20 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - Separate read / insert / read / cleanup of isolated D1 probe: PASS; no production agents were created.
 - HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
-- Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
-- Site DB task integration: **BLOCKED** (v12 deployment and DB table name verified; source bytes, table schema, authorized write connector and safe read-back are not available). The observed Worker/COMM_DB path is separate.
-- Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
+- Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no evidence of two independent authenticated runtime sessions and real A→B→ACK). **Novo read-only D1 očitavanje:** `COMM_DB` ima `agents=1`, `oauth_agent_links=1`, `messages=0`, `task_receipts=0`; tabele `tasks` i `task_events` nisu prisutne (migracija `0003` nije potvrđena, `rows_written=0`). The historical zero-agent D1 snapshot was superseded by a later **one owner-coordinator link** snapshot in [OAuth README](oauth/README.md); that **COMM_DB** identity does not create or register ChatGPT `@mention` executors in the separate Site `DB`. Current message/agent row counts must be read anew; do not infer them from this dated history.
+- Original Sites-to-Worker connection: **BLOCKED** (Site v9 only historical; current v12+ source, authenticated patch and approved Site upload unverified).
+- **Defensive Auditor, zasebna read-only predaja:** NOT RUN (nema zasebnog ACK-a). **Interna D7 provera:** dokumentacioni pregled na PR #43 je evidentiran u [Site vodiču](docs/SITE-INTEGRACIJA-I-UPLOAD.md); originalni Site runtime, stvarna A→B komunikacija i D8 prihvatanje nisu prošli D7.
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
 - Pre-merge CI #147, run 50173324607: **SUCCESS**, 36/36 Node tests (10 API Chat tests). No independent agent-to-agent execution was proven.
-- Repo merge and post-merge verification: **NOT RUN** pending independent review. Source docs/tests are on an isolated QA branch; Site upload is a separate operation.
+- Repo merge: [PR #38](https://github.com/tihidon/test2/pull/38) i [PR #41](https://github.com/tihidon/test2/pull/41) jesu spojeni; to **nije** deploy postojećeg Site-a. Ovaj zapis ne potvrđuje kompletan post-merge PMV/D7, realnu sesiju agenta ili Site upload; njih proveriti zasebno.
 
 ## Cloudflare verification after implementation
 
 - D1 additive column `result_message_id` and unique index applied to the existing communication database after read-back established zero production agents, messages and tasks. Column was re-read: PASS.
-- Worker module with `COMM_DB` uploaded and deployment ID `8965b01c-9873-4edd-9e21-0ad71d79bcd9` is the **older** deployment; **new module version** `228910eb-57d5-479d-8267-b0177033e613` has 100% traffic. Distinguish Cloudflare deployment ID from version ID.
+- **Historical pre-OAuth deployment:** `8965b01c-9873-4edd-9e21-0ad71d79bcd9`, later candidate version `228910eb-57d5-479d-8267-b0177033e613` was reported at 100% at that earlier checkpoint. **Current verified Worker deployment (read-only Cloudflare deployment API, 18.12.2026):** deployment `85f8b8b6-a941-4872-b5cb-ad6faf9ab016`, OAuth version `d8086c79-5faf-4ade-ab6b-92d5e684036e` **100%** and v13 rollback `83b98cfe-eb82-40cd-a278-52923c9b2fc8` **0%**. This is **not** the ChatGPT Site deployment or proof of real agents.
 - `GET /health`: HTTP 200 with `{ok:true,storage:"d1"}` on the new deployment.
 - A repeated unauthenticated protected-route check returned Browser Rendering **HTTP 429 rate limit**, so do NOT claim a fresh 401 negative test on this module. Prior unauthenticated 401 belongs to the earlier version.
-- No real agent secret, token or runtime connection was created; no Site deployment was performed.
+- **Historical checkpoint only:** at the earlier transport probe no real agent token or active runtime connection was created; subsequent OAuth config included one coordinator link (see dated OAuth source), but an authenticated two-agent session and Site integration remain **NOT VERIFIED**. No Site deployment was performed by that probe.
 
 ## Open engineering issues before acceptance
 
@@ -92,4 +92,4 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 
 ## Role boundaries
 
-Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: independent D7. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
+Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: **internal D7 original-evidence review** under SC-DEC-01, without mandating a separate evaluator. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
