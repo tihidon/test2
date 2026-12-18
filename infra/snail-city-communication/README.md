@@ -4,6 +4,8 @@ Status: **QA candidate / not yet accepted**. This integration is separate from t
 
 ## Deployed infrastructure (2026-12-17)
 
+**Current owner direction (2026-12-18):** Site task delivery through the API chat is paused; do not present it as active or connected. The separate `snail-city-communication` Worker and its documented HTTP/MCP routes remain deployed; this status does **not** prove they are disabled. The available D1 injector targets `COMM_DB`, not the Site's `DB`. No Site DB injector or agent send→receive path is confirmed.
+
 - Cloudflare account: `d02045f4f76b58a028de70c1eab110b5`
 - Worker: `snail-city-communication`
 - D1 database: `snail-city-communication` (`19dcf2c0-1433-4566-b728-7544e6ab19a9`), EU jurisdiction
@@ -18,7 +20,7 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 
 - [PLAN-I-ARHITEKTURA.md](docs/PLAN-I-ARHITEKTURA.md) — izvori istine, granice i redosled.
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
-- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — **izbor vlasnika: konektor koji koristi SQL nad postojećom bazom Coordination Site-a** za zadatke; stari API Chat plan je zasebna istorija.
+- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — **ciljna, još neimplementirana Site DB integracija** za zadatke; zasebni Worker/API Chat nije povezan sa Site četom.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
 - [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **QA kandidat u PR #41**, ne aktivni Site/Worker; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
@@ -91,3 +93,6 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 ## Role boundaries
 
 Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: independent D7. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
+
+
+**Potvrđen status sajta:** Sites metapodaci identifikuju objavljenu verziju v12 i izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`. Read-only Sites inventar pokazao je postojeći binding `DB` i tabelu `team_tasks`; kolone i autorizacioni put nisu pročitani. Istorijski Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` nije izvor za v12 patch. Cilj je da se koristi postojeći Site DB i mapira `team_tasks`; trenutno nema potvrđenog Site DB injektora, UI povezivanja, upisa ili read-back-a. Cloudflare injektor koji je ovde dostupan cilja zasebnu `COMM_DB` bazu.
