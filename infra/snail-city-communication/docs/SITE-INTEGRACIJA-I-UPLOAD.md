@@ -15,15 +15,15 @@ Vlasnički cilj je koristiti postojeći Site binding `DB` i tabelu `team_tasks`,
 
 Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i postojanje tajne za obavijanje ključa ne dokazuju prisustvo ili ispravnost OpenAI API ključa. Vrednosti tajni nisu čitane.
 
-- **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
+- **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru, bez čitanja kolona/redova. Sam inventar ne dokazuje write path; v13 chat UI je zasebno prikazao dva postojeća zadatka kao sačuvana.
 - **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
 - **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
-- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ označava aktivnu Site/D1 vezu i čuvanje stanja u D1; sam banner nije dokaz uspešnog upisa ili read-after-write. Izraz „Veza sa API-jem je aktivna“ ne označava OpenAI API pozive, izvršioce, agent ACK ili task izvršenje. Vlasnička Chromium provera potvrđuje da API pozivi izvršiocima nisu aktivni/nije konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. UI treba da prikaže odvojene Site/D1, API izvršilac i ChatGPT agent statuse; D1 veza ne sme uključiti status izvršilaca.
+- **Raniji Site UI checkpoint:** v12 ekran je imao banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“. Taj tekst je ukazivao na Site/D1 stanje, ne na OpenAI API pozive, izvršioce, agent ACK ili task izvršenje; sam po sebi nije bio read-after-write dokaz. **Aktuelni v13 UI checkpoint je izmenjen** i prikazuje Site DB vezu aktivnom, AI izvršioce pauziranim, a postojeće ChatGPT `@mention` agente nepovezanim (detalji ispod).
 - **Worker D1 transport:** vlasnik je uklonio komunikacionu D1 bazu i `COMM_DB` binding 18.12.2026. Raniji Worker status/health ne potvrđuje Site konekciju ili izvršioce; rute posle uklanjanja nisu proverene.
 
 ## Izvorni dokaz i QA granice
 
-Aktuelni Site v12+ source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker kod i COMM_DB evidencija opisuju samo istorijski, uklonjeni Worker D1 transport; rute posle uklanjanja nisu proverene. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
+Aktuelni Site v13 source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji; Sites metadata identifikuje source commit `664cc8362efd67f567f87a1a627aa5320a475489`. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker kod i COMM_DB evidencija opisuju samo istorijski, uklonjeni Worker D1 transport; rute posle uklanjanja nisu proverene. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 
