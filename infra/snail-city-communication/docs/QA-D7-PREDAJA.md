@@ -69,3 +69,8 @@ Ne predstavljati lokalne sintetičke testove kao komunikaciju stvarnih agenata.
 **Defanzivni nalaz:** javno izlaganje tajni nije dokazano; nijedan ključ nije čitan/menjan. Zabranjeno je zaključivati da je autentifikacija kompletna samo zato što pre-login HTTP 200 ili anonimni 401 prolazi. Pozitivna autentifikovana sesija, ispravna autorizacija, stvarna server-side Site→Worker veza i odgovor drugog agenta ostaju **NOT RUN / BLOCKED** prema prvom neproverenom koraku.
 
 **Stanje pravila i kontrola:** ovaj statički pregled ne menja originalnih D7-S01–S11 ni njihov istorijski, ograničeni broj; dodaje C12–C16 kao **nove nalaze** sa zasebnim statusima. Uslov za prihvatanje ostaje u `SC-DEC-01`, interna Reliability provera sa originalnim dokazima i vlasnikov D8. `PR #43` je dokumentaciona kandidatska grana, ne produkcioni Site kod.
+
+
+## Read-only Site v13 dopuna — 18.12.2026
+
+Sites verzija 13, source commit `664cc8362efd67f567f87a1a627aa5320a475489`, deployment `appgdep_6b258ccc20088191be7528b384f14646`. Prijavljeni Chromium `/team-chat/` prikaz sada kaže da je Site DB aktivna, a AI izvršioci pauzirani; nema registrovanih izvršilaca, polling je odbijen i postojeći ChatGPT `@mention` agenti nisu povezani. Read-only osvežavanje prikazalo je dva postojeća sačuvana zapisa; ništa nije kreirano ili izmenjeno. Kontrolna tabla pokazuje 0 otvorenih zadataka; statusni opseg ostaje nepoznat. D1 inventar potvrđuje binding `DB` i tabelu `team_tasks`, bez čitanja redova ili kolona. Source i rute nisu pregledani zbog standardnog TLS greške `self-signed certificate in certificate chain`; formalni D7, D8 i upis ostaju NOT RUN. Ovaj UI read-back ne menja raniju istorijsku tabelu kontrola niti sam po sebi predstavlja nezavisnu D7 proveru.
