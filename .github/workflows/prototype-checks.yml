@@ -28,6 +28,20 @@ jobs:
         run: node --experimental-vm-modules --test tests/structure.check.mjs
       - name: Run game regressions
         run: node --test
+      - name: Bundle OAuth Provider candidate (no secrets or deployment)
+        run: |
+          cd infra/snail-city-communication/oauth
+          npm install --no-audit --no-fund
+          npm run build
+          test -s dist/worker.mjs
+          sha256sum dist/worker.mjs
+      - name: Preserve reviewed OAuth build (no secrets)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: snail-city-oauth-worker-${{ github.sha }}
+          path: infra/snail-city-communication/oauth/dist/worker.mjs
+          if-no-files-found: error
+          retention-days: 2
       - name: Install Chromium for smoke tests
         run: |
           python3 -m venv "$RUNNER_TEMP/snail-test"

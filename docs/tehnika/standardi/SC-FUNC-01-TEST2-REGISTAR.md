@@ -15,9 +15,9 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 
 | File | Hash |
 |---|---|
-| delete-account.html | 87cd48c3214292cb635fac164ec6ff1ab9c645971be109da6a09d4db86eba1eb |
+| delete-account.html | d0ab82d81ccfe0e49298721f98197a25fa25d81db2b7d8b373fc31989b1849ad |
 | index.html | 88040088178ea7e6af3c35c3bbd4fb70ac6cd21467bd0a9ad1a048380bf4e63e |
-| privacy.html | 92e1af683c5ed711f3b7a16ae08abac3790530868ed9f86cff170776667dae48 |
+| privacy.html | 0f5d8dd2ffaff1612b94e6419ff2fd1e46b9e9251221254f9a838d762df268f1 |
 | src/app.mjs | 3c141f00636d89e707e805a406d8046360a498365870aae2d3c08c27a30f7c4e |
 | src/game/arena.mjs | a11461e31ec233f32c1edf89d0dea0e5d776df83072324d12258d45eed218c7c |
 | src/game/clock.mjs | 16fe469cbb27d4dd5b524e61eb7c1bfec4d3ea50f8803d26ec942b8f65726ecf |
