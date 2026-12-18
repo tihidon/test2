@@ -1,4 +1,4 @@
-# Site DB konektor za zadatke — cilj, nije implementirano
+# Site task integracija — postojeće funkcije, SQL cilj i granice
 
 > **Ažuriranje vlasnika — 18.12.2026:** Vlasnik je uklonio komunikacionu D1 bazu i Worker binding `COMM_DB`. Read-only Cloudflare provera u trenutno povezanom nalogu vratila je praznu listu D1 baza; podešavanja Workera `snail-city-communication` nemaju D1/`COMM_DB` binding. Poseban Sites read-only inventar i dalje prikazuje Site binding `DB` i tabelu `team_tasks`; Site baza nije isto što i uklonjeni Worker DB. Ovaj zapis ne tvrdi da je ponašanje celog Worker-a ili Site runtime-a testirano posle uklanjanja. Ne vraćati bazu/binding, migracije ili agentski transport bez nove vlasničke odluke. Raniji deployment, binding i test podaci ispod su istorijski dokaz na datum koji navode.
 
@@ -7,9 +7,9 @@
 
 ## Izabrani cilj
 
-Vlasnički cilj je evidencija i dodela zadataka preko **postojećeg Site binding-a `DB` i postojeće tabele `team_tasks`**. Sites alat može da pročita DB inventar i potvrđuje postojanje tabele; tačna kolona-šema i autorizovani Site write path nisu provereni.
+Vlasnički cilj je koristiti postojeći Site binding `DB` i tabelu `team_tasks`, bez paralelnog registra. Sites alat potvrđuje binding i ime tabele, ali ne otkriva kolone niti izvršava upis. Live Site v13 UI sada prikazuje postojeće zadatke kao sačuvane nakon osvežavanja; to potvrđuje funkcionalnost prikaza i učitavanja kroz UI, ali ova provera nije kreirala zadatak niti čitala direktno D1 redove.
 
-Jedini izabrani Site task put je serverski, parametrizovani SQL konektor nad tom postojećom tabelom, nakon provere šeme, autentifikacije i ovlašćenja. To je **cilj, ne postojeća funkcionalnost**: konektor nije implementiran, Site source nije izmenjen ili objavljen i produkcioni upis nije obavljen. Ne praviti paralelnu tabelu/bazu, REST rutu ili Worker/API Chat posrednik za ovaj Site task tok.
+**SQL konektor ostaje u ovom vodiču kao uslovni, neimplementirani predlog.** Izvor v13 nije pročitan, pa nije dokazano da li postojeći Site već ima odgovarajući serverski parametrizovani SQL poziv. Prvo pronaći vlasnika postojeće funkcije i proveriti šemu, autentifikaciju i dozvole. Samo ako ta provera dokaže nedostatak, predložiti najmanju korekciju koja koristi istu `DB`/`team_tasks` tabelu. Ne praviti paralelnu tabelu/bazu, REST rutu ili Worker/API Chat posrednik; ne tretirati Site `DB` čitanje kao dokaz API izvršilaca.
 
 ## Potvrđeno stanje veza
 
@@ -114,3 +114,16 @@ Dok ne postoje potvrđena registracija, dozvole, konfiguracija i stvarni poziv, 
 - **Organic Asset QA:** **N/A** za ovaj isključivo Site UI/API slučaj; nema GLB/rig/animacije za proveru, i ranije učitan profil nije dokaz stručnog izvršenja.
 
 **Definicija URAĐENO:** (a) stvarni aktuelni Site source je identifikovan, (b) statusni prikaz iz S3 je izmenjen na izvornom buildu i objavljen **samo po D8**, (c) svi S5 slučajevi i prava autentifikovanog korisnika su dokazani screenshotom/logom, (d) nema dupliranog DB/status vlasnika i nije aktiviran neodobren API, (e) CI, nezavisan pregled i post-deploy read-back su prošli. **Dok nedostaje bilo koji dokaz, ukupni zahtev je DELIMIČNO ili NIJE URAĐENO — nikada GOTOVO.**
+
+
+## Live read-only checkpoint — Site v13 (18.12.2026)
+
+- Sites verzija **13**, source commit `664cc8362efd67f567f87a1a627aa5320a475489`, deployment `appgdep_6b258ccc20088191be7528b384f14646`. Ovo identifikuje objavljeni checkpoint, ali ne znači da je njegov source checkout pregledan.
+- Sites alat potvrđuje binding `DB` i tabele `coordination_audit`, `coordination_state`, `site_role_assignments`, `team_agents`, `team_messages`, `team_private_settings`, `team_tasks`. **Nijedna tabela/kolona/red nije čitana** ovom proverom.
+- U prijavljenom Chromium Site UI, `/team-chat/` prikazuje: **„Site DB veza je aktivna · zadaci i poruke se čuvaju. AI izvršioci su pauzirani.“** Dodatno navodi da obična poruka/zadatak ne poziva AI, `@` se čuva kao obična poruka, izvršioci nisu registrovani, njihovo polling pozivanje je odbijeno, a postojeći ChatGPT `@mention` agenti nisu povezani. OpenAI ključ nije potreban za obično čuvanje poruka i zadataka.
+- Posle read-only osvežavanja, chat je prikazao **dva postojeća zapisa** označena „Sačuvano · slanje pauzirano“, sa 0 pokušaja. Ovaj izvršilac nije kreirao, slao, menjao ni brisao zapise.
+- Kontrolna tabla istovremeno prikazuje **0 otvorenih zadataka**. Pošto se chat zapisi prikazuju kao sačuvani, a ne kao otvoreni, razlika može zavisiti od statusnog opsega; ta semantika nije potvrđena iz source-a. Zabeležiti kao **neobjašnjenu razliku obima prikaza**, ne kao dokaz gubitka podataka.
+- Ovo je korisnički vidljiv statusni napredak u v13: prethodna tvrdnja da Team Chat još pokazuje staru formulaciju „API veza aktivna“ važi za raniji checkpoint, ne za zatečeni v13 ekran. Promenu nije napravio ovaj dokumentacioni rad. Navigacioni naziv „Agent chat · API“ ostaje prisutan i može zahtevati terminološku proveru.
+- Aktuelni source nije pročitan: raniji standardni TLS fetch prijavio je `SSL certificate problem: self-signed certificate in certificate chain`. TLS provera nije isključena. Nije izvršen test ruta, direktan read-after-write, test API izvršioca, write, deploy ili formalna D7/D8 kontrola.
+
+**Zaključak:** v13 UI trenutno razdvaja aktivnu Site/D1 vezu od pauziranih AI izvršilaca i nepovezanih ChatGPT agenata. SQL procedura ostaje uslovna dok source/schema/auth pregled ne utvrdi da li već postoji odgovarajuća implementacija.
