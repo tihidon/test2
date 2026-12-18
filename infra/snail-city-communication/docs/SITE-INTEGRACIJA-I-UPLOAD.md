@@ -1,39 +1,110 @@
-# Site DB task integration — cilj, nije implementirano
+# Site DB konektor za zadatke — cilj, nije implementirano
 
-## Važeći cilj vlasnika — 18.12.2026 (nije implementiran)
+**Istorijski izvor:** Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site v11/v12+ imaju odvojen status; v9 je istorijska referenca i nije patch baza za aktuelni build.
 
-Za **distribuciju i evidenciju zadataka** vlasnik je izabrao **postojeću bazu Snail City 3D Coordination Site-a**. Objavljeni Site v12 ima D1 binding `DB`; read-only inventar je pokazao postojeću tabelu `team_tasks`. Tačna šema i autorizacija nisu proverene. Cloudflare D1 injektor u ovom okruženju cilja zasebni Worker `snail-city-communication` / `COMM_DB`, ne Site `DB`. Ne praviti paralelnu bazu ili tabelu.
+## Izabrani cilj
 
-**Ciljni ugovor konektora (nije implementiran niti dostupan):** operacije `list_tasks`, `get_task`, `record_task`, `assign_task`, `change_task_status`, `get_task_history`, mapirane na postojeću tabelu `team_tasks` nakon provere šeme. To su zahtevi, ne opis funkcionalnosti koja je trenutno dostupna. Pre pristupa treba potvrditi server-side identitet, dozvole, bezbedne parametrizovane upite i read-back. U ovom izvršnom okruženju nema potvrđenog Site DB write injektora.
+Vlasnički cilj je evidencija i dodela zadataka preko **postojećeg Site binding-a `DB` i postojeće tabele `team_tasks`**. Sites alat može da pročita DB inventar i potvrđuje postojanje tabele; tačna kolona-šema i autorizovani Site write path nisu provereni.
 
-Svaki budući zadatak treba da ima isti kanonski ID bez obzira da li je došao iz četa, od vlasnika, Koordinatora ili sa sajta: datum i vreme kreiranja/prijema/početka/promene/završetka, izvor, zadavaoca, izvršioca, opis, status `predato/primljeno/u_radu/rešeno/nije_rešeno/propalo`, rezultat/razlog, dokaz i neizbrisivu istoriju događaja. Vreme se čuva sa jasnom vremenskom zonom (preporuka UTC), a prikazuje lokalno. Ponovljen upis istog ID-ja ne stvara novi zadatak. Upis se potvrđuje tek posle SQL transakcije i ponovnog čitanja.
+Jedini izabrani Site task put je serverski, parametrizovani SQL konektor nad tom postojećom tabelom, nakon provere šeme, autentifikacije i ovlašćenja. To je **cilj, ne postojeća funkcionalnost**: konektor nije implementiran, Site source nije izmenjen ili objavljen i produkcioni upis nije obavljen. Ne praviti paralelnu tabelu/bazu, REST rutu ili Worker/API Chat posrednik za ovaj Site task tok.
 
-**Pre implementacije:** pribaviti tačne bajtove aktuelnog Site v12 izvora, pročitati šemu postojeće `team_tasks` tabele i potvrditi server-side pravo pristupa. Ne praviti novu bazu/tabelu, ne menjati istorijske podatke i ne koristiti stari Site v9 kao patch bazu. Implementacija, konektor, upis dva stvarna agenta i sajtov prikaz **još nisu potvrđeni**.
+## Potvrđeno stanje veza
 
----
+- **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
+- **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
+- **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
+- **Site UI:** tekst 'Veza sa API-jem je aktivna' protivreči navedenom stanju i ne sme se tretirati kao dokaz API poziva, agent ACK-a ili upisa.
+- **Odvojeni Worker:** `snail-city-communication` koristi `COMM_DB`; to nije Site `DB`. Worker status/health ne potvrđuje Site konekciju ili izvršioce, a ovaj vodič ne menja ni gasi Worker.
 
-## Odvojeni komunikacioni Worker — nije Site task konektor
+## Izvorni dokaz i QA granice
 
-
-**Site izvor:** objavljeni v12 deployment identifikovan je kroz Sites metapodatke, ali njegove bajtove još nemamo. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je samo istorijski izvor i ne sme biti patch baza za v12.
-
-## Istorijska API Chat referenca (nije uslov za Site DB-only cilj)
-1. Uzmi poslednji stvarno odobren Site source, proveri hash, postojeći chat i API. Proširi **njega**.
-2. Site ima binding `DB`, a komunikacioni Worker zasebni `COMM_DB`. Ovo je samo dokumentovana razlika skladišta; cilj Site DB konektora iznad nije implementiran niti dostupan. Ne koristiti API Chat/Worker put za Site zadatke dok je pauziran.
-3. Site verifikuje korisničku prijavu i server-side prava. Samo server ima kredencijal za komunikacioni backend. Nikada direktno token u web HTML/JS, javni ZIP, Git ili logs. Ne verovati spolja prosleđenom `oai-authenticated-user-id` bez garancije hosta.
-4. UI odvojeno pokazuje: API dostupnost, upis u DB, ACK primaoca, stvarni odgovor i read-back. `/health` ne znači da agenti razgovaraju.
-5. Izgradi artefakt postojećim `scripts/build_worker.py`, uporedi baseline i build SHA; testiraj auth, poruke, idempotentnost, restart, UI u Chromium-u i regressiju Asset Inspector-a.
-6. Posle odobrenog izvora, QA, D7 i D8: **poseban Site upload** na isti projekat `appgprj_6b201cbc026881918834d81c30b1779b`, ne u Cloudflare Pages `test2`. Proveri objavljeni artefakt; tek potom PMV.
-
-**Trenutno: BLOCKED za Site integraciju.** v12 source bajtovi i izvršni DB injektor nisu dostupni; nema tvrđenja o objavljenom SQL konektoru ili aktivnom API chatu. Vlasnik je zaustavio API task put; Worker API je zaseban sistem i u ovoj proveri nije potvrđeno da je runtime deaktiviran.
+Aktuelni Site v12+ source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker rute i COMM_DB evidencija ostaju zaseban komunikacioni sistem, ne Site task implementacija.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 
 - Target je **postojeći** ChatGPT Site projekat `appgprj_6b201cbc026881918834d81c30b1779b`, URL `https://snail-city-3d-coordination.bojan-tihoje-7892.chatgpt.site/`. Ne mešati ga sa Cloudflare MCP Workerom.
-- **Neuspeh lokalnog pristupa nije dokaz pada Site-a:** izolovani sandbox nema spoljašnji DNS (ni za `github.com`), a Cloudflare Browser Rendering servis za testove je odgovorio 429 `rate limit exceeded`. Ne otvarati nove browser probe dok taj limit traje.
+- **Neuspeh lokalnog pristupa nije dokaz pada Site-a:** izolovani sandbox nema spoljašnji DNS (ni za `github.com`), a Cloudflare Browser Rendering servis za testove je odgovorio 429 `rate limit exceeded`. Ovo je istorijski rezultat posebnog Cloudflare Browser Rendering servisa, ne pravilo koje zabranjuje ili dokazuje dostupnost ChatGPT Work Cloud Browsera.
 - Nezavisni [GitHub Actions eksterni Site probe #1](https://github.com/tihidon/test2/actions/runs/50207173112) proverio je DNS kontrole `github.com` i `chatgpt.com` (obe se razrešavaju) i stvarni Site domen (IPv4 + IPv6 razrešavanje). Stvarni HTTP GET odgovori bez prijave: `/` = **401**, `/team-chat/` = **401**, `/api/state` = **401**, HTML. To dokazuje **dostupan mrežni transport i privatni auth-wall**, ne uspešnu prijavu ili vidljiv UI iza zida.
 - QA proba je bez kolačića, OpenAI ključa ili login pokušaja; loguju se samo HTTP status, redigovana destinacija preusmeravanja i bezbedna mrežna klasifikacija. Sadašnji automatizovani oracle odbija 404/5xx i neautorizovano javno izlaganje API-ja, ali privatni pristup smatra očekivanim.
-- **Postojeći otvoreni zadatak se ne menja:** objavljena verzija Site v12 identifikovana je kroz Sites metapodatke, ali njene source bajtove nismo učitali kroz dostupni Sites editor/API. Tačna logika Team Chat-a i formulara za API ključ zato nije pregledana iz izvora. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je autentičan istorijski izvor, ali **ne** dokazuje bezbednost novog formulara. Site API key ne unositi pre provere server-side vlasništva, enkriptovanog skladištenja i server-only Responses API poziva.
-- Dostupan ChatGPT Site treba pregledati u **autorizovanom/ulogovanom interfejsu** ili uz izvoz **tačnih bajtova aktuelnog Site v12 izvora**, zatim lokalni Chromium na tim bajtovima, sigurnosni QA i odobreni publish kroz postojeći Sites projekat. Ne objavljivati kopiju u `test2` niti praviti paralelan DB.
+- **Postojeći otvoreni zadatak se ne menja:** prijavljena novija Site v12+ funkcionalnost (Team Chat i vlasnički formular za OpenAI ključ) nije pregledana u prijavljenom Sites interfejsu niti je njen aktuelni source pročitan u ovoj sesiji. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je autentičan istorijski izvor, ali **ne** dokazuje bezbednost novog formulara. Site API key ne unositi pre provere server-side vlasništva, enkriptovanog skladištenja i server-only Responses API poziva.
+- Dostupan ChatGPT Site treba pregledati u **autorizovanom/ulogovanom interfejsu** ili uz izvoz **tačnih bajtova aktuelnog Site v12+ izvora**, zatim lokalni Chromium na tim bajtovima, sigurnosni QA i odobreni publish kroz postojeći Sites projekat. Ne objavljivati kopiju u `test2` niti praviti paralelan DB.
 
-**Status:** javni DNS i privatni HTTP auth **PASS**; prijavljeni `/team-chat/` je read-only pregledan i prikazuje međusobno neusaglašene statuse; aktuelni v12 source i siguran Site write path **BLOCKED**; runtime izvršioca, stvarna API poruka i DB read-back **NOT RUN**. Ovo nije D7 provereno i nije odobrenje za unos tajne.
+**Status:** javni DNS/HTTP transport **POTVRĐEN**; anonimni zahtevi su vraćeni kao **401 HTML (OPAŽENO)**. Uspešna prijava, autorizovani sadržaj i ispravnost Site API-ja **NISU PROVERENI**; vlasnički formular/agent-runner **NIJE PREGLEDAN** (aktuelni source nije dostupan ovom izvršiocu), Site → Worker **NIJE POTVRĐENO**, stvarni odgovor agenta **NOT RUN**. Ništa od ovoga nije nezavisan D7 dokaz niti odobrenje za unos tajne.
+
+## Jasan UI statusni ugovor — Site `/api/state` (dokumentacioni QA, 18.12.2026)
+
+Ovo su kriterijumi za **postojeći Site**, ne tvrdnja da je izmena učitana, objavljena ili odobrena. Prvo učitati aktuelni Site v12+ izvor i identifikovati postojećeg vlasnika statusa; proširiti taj izvor bez novog frontenda, paralelne baze ili promena postojećeg `/api/state` ugovora. Izvor statusa mora biti stvarni server-side rezultat, ne vrednost hardkodovana u browseru.
+
+| Dokaz iz stvarne provere | Ispravan prikaz | Šta se ne sme tvrditi |
+|---|---|---|
+| Anonimni zahtev vraća `401` i HTML | **Potrebna prijava**; API iza autentifikacije nije testiran | **NIJE POVEZANO**, **API NE RADI**, **ONLINE** |
+| Prijavljeni zahtev vraća `401` | **Sesija nije važeća / prijavi se** | **API ne radi** bez dodatne provere |
+| Prijavljeni zahtev vraća `403` | **Pristup odbijen** | **Server nedostupan** |
+| Mrežna greška, timeout ili validiran `5xx` | **Veza trenutno nije dostupna**; vreme probe i bezbedan opis greške | **Povezano**, **Poruka poslata** |
+| `200`, ali nevažeći JSON, pogrešna šema ili zastareo odgovor | **Nevažeće ili zastarelo stanje** | **Sinhronizovano** |
+| `200` i validan Site state JSON | **Site state učitan** uz vreme i poreklo; svaku eksternu integraciju proveriti nezavisno | **Svi agenti povezani** |
+| Nije provereno da li Site → Worker adapter postoji ili radi | **NEPROVERENO** za tu integraciju | **NIJE POVEZANO** ili **ONLINE** bez provere |
+| Potvrđeno je da Site → Worker adapter nije konfigurisan ili da nedostaje neophodna veza | **NIJE POVEZANO** za tu integraciju | **Worker povezan** samo zato što `/health` radi |
+| Funkcionalnost je namerno isključena | **API NEAKTIVAN** | **Greška u povezivanju** |
+| Zadatak trajno zapisan, bez ACK-a primaoca | **Poslato u evidenciju — čeka prijem** | **Agent primio**, **Agent odgovorio** |
+| Postoji poseban potvrđen ACK i odgovor | Prikazati **Primljeno**, zatim **Odgovoreno**, i zaseban **Read-back** tek nakon potvrde | Podrazumevati odgovor iz samog `queued` statusa |
+
+UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđeno**; semantičke kontrole/fokus i poruke ne samo bojom. Ne prikazivati server tajne, tokenske vrednosti, raw greške ili korisničke identifikatore u javnom JSON-u. Nema klijentskog direktnog slanja na `COMM_DB` niti samostalnog pokretanja agenta putem UI prikaza.
+
+**Izvršni dokaz koji već postoji:** [nezavisni javni Site probe #1](https://github.com/tihidon/test2/actions/runs/50207173112), 18.12.2026: DNS razrešen, `/`, `/team-chat/` i `/api/state` vratili su `401 text/html` bez prijave. To je dokaz **transportne dostupnosti i odbijanja anonimnog zahteva (401)**, ne dokaz da je prijava uspešna ili da kompletna autentifikacija ispravno radi. **NOT RUN za prijavljeni UI i Site state JSON**. Nije pokušano zaobilaženje prijave; nema validnog API JSON tela ni Site source v12+.
+
+**Uslov zatvaranja:** autorizovani Site source i upis u postojeći projekat → analiza vlasnika i minimalni patch → prava/šema/negativne kontrole → Chromium desktop i mobilni screenshot → objavljeni build read-back → interni D7 pregled originalnih dokaza (Reliability), uz zaseban read-only audit po potrebi → odluka vlasnika. Bez njih: **Site UI korekcija NIJE URAĐENA**.
+
+
+## Jedinstveni izvršni plan — Team Chat status, SSOT i pouzdan Site source (18.12.2026)
+
+**Vlasnički cilj:** popraviti **postojeći** `/team-chat/` na postojećem Site projektu `appgprj_6b201cbc026881918834d81c30b1779b`, tako da korisniku ne prikazuje lažnu aktivnu vezu sa izvršiocima, zatim dokazno proveriti prikaz. Ovaj odeljak je **jedini operativni plan za PR #43**, ne novi standard ili registar. Formalna evidencija odluka ostaje u **SC-DEC-01**. Nema novog Site-a, paralelnog DB-a, novih API ključeva, aktivacije API-ja, migracije, upisa u D1 niti izmene igre.
+
+**Izvori i provenijencija:**
+- Osnovni SSOT pregled (jedan izvršilac, 18.12.): `test2@186c55b462672c5983942b0875197e9ffc9618b8` i `agenti@bfc322f277a7cca9c4c59332599faebe7ddd0f42`, 17 pročitanih ključnih dokumenata; [SC-BEH-01 linija 235](../../../docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) je imala nepostojeći link. Na **ovoj PR grani** link je ispravljen ka stvarnom katalogu u `tihidon/agenti`; nije izmenjen tekst pravila.
+- **Vlasnička potvrda statusa:** u prijavljenom `/team-chat/` se prikazuje 'Veza sa API-jem je aktivna', uz nedostajući ključ, nula izvršilaca i navod da ChatGPT `@mention` agenti nisu povezani. Vlasnik potvrđuje da pozivi API-jem izvršiocima nisu konfigurisani i da `@mention` agenti nisu povezani sa Site chat-om. To je potvrđeno stanje za evidenciju, ali nije naš nezavisni screenshot, DOM ili Site source read-back. Ne izvoditi status Site→Worker iz ovih činjenica.
+- **Odvojeni sistem i NOVI READ-ONLY D1 dokaz:** komunikacioni Cloudflare Worker `snail-city-communication` koristi `COMM_DB` odvojeno od Site `DB`. Cloudflare D1 upit nad komunikacionom bazom pokazao je `agents=1`, `oauth_agent_links=1`, `messages=0`, `task_receipts=0`; tabele `tasks` i `task_events` nisu pronađene, `rows_written=0`. Ovo **ne** određuje broj registrovanih Site izvršilaca. D1 injektor nije korišćen za upis i ne može zameniti Site `DB`.
+- **Ograničenja izvršenja:** pri pokušaju Site source-a u odobrenom Git okruženju tim je dobio `SSL certificate problem: self-signed certificate in certificate chain`. Tim nije isključio TLS provere niti promenio fajlove/ključeve. Moja izolovana mrežna proba nije razrešila domen, spoljni GitHub Actions javni test je potvrdio anonimni HTTP 401, a Cloudflare Browser Rendering screenshot je vratio HTTP 429. To su tri **različita** rezultata; nijedan nije dokaz sadržaja prijavljenog interfejsa.
+
+### Zaključani cilj prikaza — odvojene sposobnosti
+
+| Stvarna proverljiva činjenica | Prikaz u Site Team Chat-u | Zabranjeni lažni zaključak |
+|---|---|---|
+| Site server uspešno čita sopstveni D1 `DB` | **Site baza: dostupna**; vreme poslednjeg čitanja | Iz ovoga ne izvoditi „API izvršilaca je aktivan“ |
+| `DB` binding postoji, ali nema uspešnog read-back-a u toj proveri | **Site baza: neprovereno** / greška čitanja prema stvarnom nalazu | Ne proglašavati čitanje uspešnim samo iz konfiguracije |
+| Nedostaje konfiguracija/ključ za pozivanje izvršilaca | **Pozivanje izvršilaca: NEAKTIVNO — NIJE KONFIGURISANO** | „Veza sa API-jem je aktivna“ |
+| Registrovanih izvršilaca nema | **Registrovani izvršioci: 0** (samo ako broj potiče iz stvarnog server odgovora) | „Izvršioci dostupni“ |
+| ChatGPT `@mention` agenti nisu povezani na ovaj Site chat | **ChatGPT agenti: NISU POVEZANI SA SITE CHAT-OM** | „Komunikacija sa agentima je aktivna“ |
+| Udaljeni Worker `/health` odgovori, ali Site adapter nije potvrđen | **Worker: zasebna usluga; veza sa Site-om NEPROVERENA ili NIJE POVEZANA prema dokazu** | Worker health = agent ACK |
+| Anonimni GET vraća `401` HTML | **Potrebna prijava** (ako korisnik nije prijavljen) | „Site API ne radi“ |
+
+Dok ne postoje potvrđena registracija, dozvole, konfiguracija i stvarni poziv, **ne slati testne poruke agentima**. Svaki status mora imati vlasnika, poreklo podataka i datum poslednje provere; ne izvoditi status iz jedne globalne promenljive `apiActive`. Ako stanje nije moguće očitati, prikazati **NEPROVERENO**, ne lažno pozitivno ni lažno negativno.
+
+### Izvršenje redom — jedan pisac po fajlu, bez preskakanja
+
+| Korak | Odgovorna stručna uloga / konkretna radnja | Obavezni dokaz za zatvaranje | Trenutno stanje |
+|---|---|---|---|
+| **S0 — baseline** | Koordinator + Site/Chromium QA: potvrdi projekat/URL, screenshot celog `/team-chat/` i mobilnog prikaza, redigovani DOM ili API state, stanje `DB`, ID trenutnog builda i tačnu grešku. | Screenshot, URL, vreme, verifikovan build/SHA, bez tajni. | Nalaz tima prijavljen; **originalni vizuelni dokaz u ovoj sesiji nije dostavljen**. |
+| **S1 — TLS/proveren source** | Engineering/Architecture u **odobrenom Git okruženju**: proveri CA lanac/proxy/cert store i Git TLS config, reši poverenje preko odobrenog CA paketa, ponovi standardni `git fetch` uz uključenu validaciju; ili preuzmi aktuelni Site source kroz zvanični Sites export sa proverljivim SHA. | Uspešan TLS-verified fetch ili zvanični source export, aktuelni Site build/ref, originalni cert dijagnostički kod. | **NEIZVRŠENO**; prethodni TLS neuspeh sačuvan. |
+| **S2 — utvrdi vlasnika koda** | Engineering: u aktuelnom source-u identifikuj postojeću funkciju koja popunjava „Veza sa API-jem je aktivna“, `/api/state`, Site D1 `DB`, broj izvršilaca, API konfiguraciju i tok prikaza; zabeleži pozivaoce. | Tačne putanje/simboli i izvorni uslovi; ne uvoditi drugu statusnu logiku. | **NIJE IZVRŠENO** bez source-a. |
+| **S3 — najmanja Site korekcija** | Engineering + Design: izmeni **postojeću** statusnu komponentu da posebno prikazuje `DB`, izvršni API, broj registrovanih, ChatGPT veze i greške; bez aktiviranja API-ja ili skladištenja ključa u browseru. | Minimalni diff, baseline/kandidat, povratak na prethodnu verziju, nikakva promena `DB`/secrets. | **NIJE IZVRŠENO**. |
+| **S4 — SSOT i dokumentacija** | SSOT Check: popravljen vlasnički link kataloga `cases.json` i čitljiv ulaz `docs/README.md`. Ručno/skriptno preko originalnog GitHub contents/tree API-ja pregledano **126/126 Markdown fajlova aktivne `test2` PR grane i 701 lokalna Markdown linka**; potvrđeno i ispravljeno **86/86 nepostojećih lokalnih ciljeva u 23 istorijske referentne kopije**, uz 3 odbačena lažno pozitivna JS pogotka. Održavani Python Reliability/D7 alati nalaze se u `tihidon/agenti`, ne u `test2/tools/reliability`: četiri aktivna dokumentaciona ulaza su preusmerena. **16/16 proveravanih kanonskih sidrišta** odgovara stvarnim naslovima. Glavni `.ssot.yaml` ne postoji u aktivnim korenima; preostali `agenti` Markdown (697) i pravi `ssot_check.py pointers --root` nisu izvršeni na potpunom checkout-u. | Read-back na finalnom PR HEAD-u: novi Git blob i putanje, sačuvana istorijska provenance, originalni CLI stdout/exit code i odvojeni semantički SSOT pregled kada je checkout dostupan. | **Linkovi test2 i vlasništvo alata ISPRAVLJENI; interni D7 pregled zapisan. Pun SSOT CLI i svi `agenti` izvori DELIMIČNO/NOT RUN.** |
+| **S5 — stvarna negativna i pozitivna QA proba** | Chromium QA + QA Assurance: proveri šest statusnih slučajeva ispod, desktop i mobilni prikaz, čitač ekrana/fokus, smanjeno kretanje, bezbedan logging. | Test rezultati na tačnom source-u/build-u, screenshotovi i redigovani browser log; posle objave ponovljen read-back. | **NIJE IZVRŠENO** za živi prijavljeni UI. |
+| **S6 — CI/bezbednosni pregled** | Engineering + QA Release: svaki novi PR HEAD ima zaseban CI dokaz, bez prenošenja PASS-a sa prethodnog SHA; proveriti diff, linkove, i kod docs-only promene potvrditi da runtime nije izmenjen. Istorijski OAuth timeout ostaje istorijski neuspeh, bez prikrivanja. | Zahtevani jobovi na **tačnom završnom PR HEAD-u** moraju imati terminalni SUCCESS, uz originalne logove; Site vizuelni rezultat je **zaseban** gate koji repo CI ne dokazuje. | **Proveren PR HEAD `fcadd469a76441973250bf0e9f3b71e667cf6ab2`**: [OAuth CI #50345742885](https://github.com/tihidon/test2/actions/runs/50345742885) SUCCESS i [Prototype CI #50345742882](https://github.com/tihidon/test2/actions/runs/50345742882) SUCCESS; oba s proverenim koracima. **Posle ovog SHA nastale su nove dokumentacione korekcije; njihov CI mora biti očitan na novom završnom HEAD-u.** Site test nije izvršen. |
+| **S7 — interna D7 provera i prihvatanje** | Reliability vodi **internu D7 proveru originalnih dokaza** u skladu sa SC-DEC-01; Defensive Auditor se po potrebi uključuje odvojeno samo nad odobrenim redigovanim statičkim dokazima. Vlasnik donosi D8 odluku o merge-u i Site upload-u. | Identitet provere, originalni nalaz, interna D7 evidencija, zasebni ACK samo ako je drugi akter stvarno učestvovao, vlasnička odluka i objavljeni build/hash i screenshot. | **Interni ciljani dokumentacioni pregled pokrenut u istoj sesiji; D7 provera prijavljenog Site runtime-a NIJE IZVRŠENA.** |
+
+**S5 test oracle (stvarni UI, bez upisa):** (1) `DB` radi, ključ ne postoji, 0 izvršilaca → status baze dostupan, izvršni API neaktivan, agenti nepovezani; (2) `DB` ne može da se pročita → baza nedostupna/neproverena, nikad automatski „API aktivan“; (3) anonimni `401` → potrebna prijava; (4) validan `/api/state` JSON bez konfiguracije → funkcije prikazane odvojeno; (5) mrežni timeout → greška vremenski označena bez otkrivanja tajni; (6) desktop + mobilni i tastatura → svi statusi čitljivi tekstom, ne samo bojom. Pozitivan test stvarne agentske komunikacije dolazi **isključivo kasnije**, uz poseban odobren opseg i stvarne autorizovane izvršioce.
+
+**S1 bezbednosna zabrana:** nikad `GIT_SSL_NO_VERIFY=1`, `git -c http.sslVerify=false`, lokalni lažni CA, kopiranje privatnog ključa u Git, direktan klijentski D1 pristup ili upis kroz `COMM_DB` u pokušaju da se promeni Site `DB`. Ne pokretati novi Site deploy ili odobravati token radi dijagnostike.
+
+### Tim, kanal i proverljiva predaja
+
+- **Koordinator / jedini trenutni izvršilac:** održava ovaj dokument i postojeći [PR #43](https://github.com/tihidon/test2/pull/43); PR komentar je predaja nalaza i zadatka u GitHub-u, **ne** potvrda da ga je drugi agent primio.
+- **Site Engineering/Architecture:** izvršilac S1–S3 kada potvrdi pristup aktuelnom Site source-u; tražena predaja: TLS/source identitet, vlasnik statusne funkcije, minimalni diff, rollback.
+- **SSOT Check:** S4; link i source ownership provereni bez kopiranja kataloga.
+- **Chromium QA + QA Assurance / dizajn:** S0/S5/S6; stvarni browser prikaz, screenshot, negativni slučajevi i pristupačnost.
+- **Defensive Auditor:** read-only pregled redigovanog izvoda; bez samostalnog korišćenja mreže ili izvršenja; **nema zasebnog ACK-a u ovoj predaji**.
+- **Training Agent:** iz potvrđene greške pravi svežu obuku „DB postoji ≠ izvršni API aktivan“, bez proglašenja aktivacije ili kvalifikacije; **nema zasebnog ACK-a**.
+- **Organic Asset QA:** **N/A** za ovaj isključivo Site UI/API slučaj; nema GLB/rig/animacije za proveru, i ranije učitan profil nije dokaz stručnog izvršenja.
+
+**Definicija URAĐENO:** (a) stvarni aktuelni Site source je identifikovan, (b) statusni prikaz iz S3 je izmenjen na izvornom buildu i objavljen **samo po D8**, (c) svi S5 slučajevi i prava autentifikovanog korisnika su dokazani screenshotom/logom, (d) nema dupliranog DB/status vlasnika i nije aktiviran neodobren API, (e) CI, nezavisan pregled i post-deploy read-back su prošli. **Dok nedostaje bilo koji dokaz, ukupni zahtev je DELIMIČNO ili NIJE URAĐENO — nikada GOTOVO.**
