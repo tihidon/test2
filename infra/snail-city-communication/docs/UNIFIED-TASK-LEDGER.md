@@ -1,5 +1,7 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
+> **Izabrani Site task cilj (vlasnička odluka, 18.12.2026; nije implementirano):** koristiti postojeći Site binding `DB` i mapirati na postojeću `team_tasks` tabelu kroz serverski SQL konektor nakon read-only šema i auth provere. Ne koristiti `COMM_DB`, novu tabelu, REST rutu ili Worker/API Chat za Site task upise. Potvrđeno je da API pozivi izvršiocima nisu konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. Ostatak ovog dokumenta opisuje samo istorijski COMM_DB kandidat.
+
 **Status (18.12.2026):** QA kandidat; **nova read-only Cloudflare D1 provera** potvrdila je da u produkcionom `COMM_DB` postoje `agents`, `oauth_agent_links`, `messages`, `task_receipts`, ali **ne postoje `tasks` ni `task_events`** (provereno preko `sqlite_master`, `rows_written=0`). Brojevi u toj komunikacionoj bazi: **1 agent, 1 OAuth link, 0 poruka i 0 potvrda zadataka**. Time je potvrđeno da migracija `0003` nije aktivna u ovoj D1 bazi, ali ne i da svaka druga implementacija/izdanje ne postoji. Site `DB` nije čitan i ovo nije dokaz broja Site izvršilaca.  [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, interni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
 
 ## Granica jednog izvora
@@ -26,7 +28,7 @@ Za migraciju: proveri u D1 `sqlite_master`, `PRAGMA table_info`, broj zapisa i b
 
 ## Granice poverenja
 
-Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `given_by` ili URL ne daju ovlašćenje. Bez neograničenog SQL endpointa, bez tokena u browser JavaScript-u i bez lažnog `ACK` na osnovu same dodele. Stari kod i komunikacioni API se čuvaju. Za Site je potreban server-side ovlašćeni adapter ili integracija u njegov **stvarni aktuelni izvor**, ne treći endpoint ili kopiranje stare v9 stranice. D1 `COMM_DB` i Site `DB` su i dalje dva odvojena fizička skladišta dok se izabere/izvede jedinstveni vlasnik podataka.
+Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `given_by` ili URL ne daju ovlašćenje. Bez neograničenog SQL endpointa, bez tokena u browser JavaScript-u i bez lažnog `ACK` na osnovu same dodele. Stari kod i komunikacioni API se čuvaju. Za Site task put je odabran server-side parametrizovani SQL pristup kroz postojeći `DB`, mapiran na `team_tasks` tek nakon provere aktuelne šeme i prava. To nije Worker adapter niti novi HTTP endpoint i nije implementirano. `COMM_DB` ostaje odvojeno fizičko skladište za istorijski Worker kandidat.
 
 ## QA i interna kontrola
 
