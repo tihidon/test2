@@ -47,5 +47,12 @@ if(!out.dns[site].resolved) {
   console.error("SITE_TRANSPORT_FAIL: DNS resolved, but no HTTP response from any Site path.");
   process.exitCode=1;
 } else {
-  console.log("SITE_TRANSPORT_REACHABLE: at least one real HTTP response. Auth-wall statuses are expected for a private Site; this does NOT verify the logged-in UI.");
+  const privateRoutes=out.paths.filter(x=>x.path==="/"||x.path==="/team-chat/"||x.path==="/api/state");
+  const expectedPrivate=privateRoutes.every(x=>x.reachedHTTP&&[301,302,303,307,308,401,403].includes(x.http));
+  if(!expectedPrivate){
+    console.error("SITE_ACCESS_REGRESSION: private Site returned 200/public content, 404, 5xx or transport error. Require owner review before changing access policy.");
+    process.exitCode=1;
+  } else {
+    console.log("SITE_PRIVATE_AUTH_CONFIRMED: all three paths respond with private auth gate. No login was attempted.");
+  }
 }
