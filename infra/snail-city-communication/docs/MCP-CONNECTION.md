@@ -18,4 +18,4 @@ Pre uklanjanja postojali su MCP/OAuth QA nalazi, ali oni nisu dokaz uspešne Git
 - Stvarna agentska predaja i nezavisna D7 provera nisu obavljene; vlasnička D8 odluka nije evidentirana.
 - Ovaj dokument ne menja Site server, Site `DB` niti postojeća prava pristupa.
 
-Dokumentacioni postupak i datirani nalazi ostaju u postojećem [SC-DEC-01 zapisu](../../tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md).
+Dokumentacioni postupak i datirani nalazi ostaju u postojećem [SC-DEC-01 zapisu](../../../docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md).
