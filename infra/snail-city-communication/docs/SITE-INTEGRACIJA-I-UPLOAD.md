@@ -17,7 +17,7 @@ Svaki budući zadatak treba da ima isti kanonski ID bez obzira da li je došao i
 
 **Site izvor:** objavljeni v12 deployment identifikovan je kroz Sites metapodatke, ali njegove bajtove još nemamo. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je samo istorijski izvor i ne sme biti patch baza za v12.
 
-## Istorijski plan adaptacije API Chat-a (nije uslov za SQL konektor)
+## Istorijska API Chat referenca (nije uslov za Site DB-only cilj)
 1. Uzmi poslednji stvarno odobren Site source, proveri hash, postojeći chat i API. Proširi **njega**.
 2. Site ima binding `DB`, a komunikacioni Worker zasebni `COMM_DB`. Ovo je samo dokumentovana razlika skladišta; cilj Site DB konektora iznad nije implementiran niti dostupan. Ne koristiti API Chat/Worker put za Site zadatke dok je pauziran.
 3. Site verifikuje korisničku prijavu i server-side prava. Samo server ima kredencijal za komunikacioni backend. Nikada direktno token u web HTML/JS, javni ZIP, Git ili logs. Ne verovati spolja prosleđenom `oai-authenticated-user-id` bez garancije hosta.
