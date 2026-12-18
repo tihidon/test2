@@ -1,0 +1,26 @@
+name: Snail City Site public access diagnostic (read-only)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infra/snail-city-communication/tests/live-site-reachability.mjs'
+      - '.github/workflows/snail-site-access-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Validate Site probe syntax
+        run: node --check infra/snail-city-communication/tests/live-site-reachability.mjs
+      - name: Verify actual Site DNS, private auth wall, and public HTTP transport
+        run: node infra/snail-city-communication/tests/live-site-reachability.mjs
