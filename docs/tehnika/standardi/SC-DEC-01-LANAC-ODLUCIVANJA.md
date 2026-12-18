@@ -28,6 +28,18 @@ Za sve uloge: u postojećem SC-DEC-01 zapisu evidentiraj svaku materijalnu anoma
 
 Za stvarno tržišno izdanje igre pravni specijalista utvrđuje obavezujuće zahteve tržišta, platforme ili ugovora. Zahtev, izvor i obim evidentira vlasnik u zapisu izdanja.
 
+
+### Sites API chat — read-back 18.12.2026 (OBSERVED; status otvoren)
+
+Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, nezavisni read-back je utvrdio:
+
+- D1 `coordination_state`, revizija 2, sadrži odluku vlasnika od 18.12.2026: „Nema API dok ne sredimo upis u DB preko DB injektora“.
+- Ista revizija sadrži pravilo „Komunikacija sajt chat“ koje kaže da se zadaci dodeljuju/preuzimaju, ali nema naveden izvor.
+- Objavljeni chat prikazuje API/D1 vezu kao aktivnu i nudi kreiranje zadatka i @pominjanje. Read-back tabele `team_tasks` bio je prazan; postojanje D1 tabela i vidljivost kontrola ne dokazuju da su API rute funkcionalne, ugašene ili da je došlo do upisa.
+- U ovoj proveri nije poslat POST zahtev; rezultat endpoint-a i mogući sporedni efekti su **NOT RUN**. Zato se UI i API stanje ne proglašavaju ni uspešnim ni neispravnim samo na osnovu prikazanih kontrola.
+
+**Usklađivanje:** do dokaza da je DB injektor upisni put i da vlasnička odluka dopušta ponovno uključenje, ovaj API chat nije odobren za agentske zadatke, poruke ili pominjanja. Njegove kontrole treba onemogućiti ili jasno označiti kao neaktivne. Ovaj zapis ne potvrđuje da je to već urađeno; za izmene sajta potreban je stvarni izvorni checkout i praktičan read-back. Nalaz nije D7/D8 prihvatanje.
+
 ## Interna kvalifikacija D7 evaluatora (27.11.2026.)
 
 Vlasnik je odobrio interni postupak za kvalifikaciju evaluatora. Kontrolor može biti član tima ili vlasnik, pod uslovom da nije autor testirane revizije evaluatora niti izvršilac čije rezultate ocenjuje. Uloga kontrolora i formalna odluka vlasnika evidentiraju se u postojećem zapisu zadatka.
