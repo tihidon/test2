@@ -17,7 +17,7 @@ const RESOURCE = ROOT + "/mcp";
 const CALLBACK = ROOT + "/oauth/github/callback";
 const FLOW_TTL_SECONDS = 600;
 const ALLOWED_SCOPES = new Set(["mcp:read", "mcp:write", "offline_access"]);
-const WRITE_TOOLS = new Set(["snail_send_message", "snail_ack", "snail_task_start", "snail_task_resolve"]);
+const WRITE_TOOLS = new Set(["snail_send_message", "snail_ack", "snail_task_start", "snail_task_resolve", "snail_ledger_create", "snail_ledger_assign", "snail_ledger_status"]);
 
 function jsonError(status: number, reason: string): Response {
   return Response.json({ error: reason }, { status, headers: { "Cache-Control": "no-store" } });
