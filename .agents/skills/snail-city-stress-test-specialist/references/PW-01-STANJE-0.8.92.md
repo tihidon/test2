@@ -3,7 +3,7 @@
 > **Stanje identiteta (25.11.2026):** ovaj dokument navodi p1 (`2d66e55`, `index.html` SHA-256 `c19cc1ac…`). Izvršni kod na `main` je **p3** (`5b4b030`, SHA `594026b9…`, `VERSION = '0.8.92-css-unified-p3'`). Tvrdnje o proverama u ovom dokumentu važe za p1 i **nisu ponovo proverene na p3**. Merodavan izvor je [docs/README.md](https://github.com/tihidon/test1/blob/main/docs/README.md).
 
 **Datum:** 25.11.2026. **Build:** `tihidon/test1` `main` `2d66e55`, `index.html` SHA-256 `c19cc1ac…`, `sw.js` `CACHE_NAME = 'snail-city-shell-0.8.92-css-unified-p1-r2'`.
-**Vrsta:** statička provera koda prema migraciji PW-01 iz 0.8.90. **Nije** offline test na uređaju. Pregled dokumenata: [docs/README.md](../../README.md).
+**Vrsta:** statička provera koda prema migraciji PW-01 iz 0.8.90. **Nije** offline test na uređaju. Pregled dokumenata: [docs/README.md](../../../../docs/README.md).
 
 ## 1. Poreklo
 
@@ -22,7 +22,7 @@ PW-01 rešenje uvedeno je u 0.8.90 (projektni dokument `PW-01-MIGRATION-AND-QA.m
 | Odbijanje `!ok`, `opaque`, `redirected` i pogrešnog MIME pri instalaciji | ✓ | `install` rukovalac, provera `content-type` |
 | `skipWaiting` tek posle potpune instalacije; neuspeh briše samo novi keš | ✓ | `install`: `self.skipWaiting()` posle petlje; u `catch` `caches.delete(CACHE_NAME)` |
 | Aktivacija briše samo sopstvene stare keševe, ne IndexedDB | ✓ | `activate`: filter `OWNED_PREFIXES` (`snail-city-08`, `snail-city-shell-`), zatim `clients.claim()` |
-| Navigacija: mreža prvo, keš kao rezerva | ✓ | grana `isEntryNavigation`; rizik K04 ([SC-FUNC-01 §3](../standardi/SC-FUNC-01-REGISTAR-FUNKCIJA-I-POZIVA.md#3-kontradikcije-i-rizici-ponovo-provereni-za-test1)) |
+| Navigacija: mreža prvo, keš kao rezerva | ✓ | grana `isEntryNavigation`; rizik K04 ([SC-FUNC-01 §3](../../../../docs/tehnika/standardi/SC-FUNC-01-REGISTAR-FUNKCIJA-I-POZIVA.md#3-kontradikcije-i-rizici-ponovo-provereni-za-test1)) |
 | `_headers` za `sw.js`, `index.html`, `/`, manifest MIME | ✓ | `_headers` (PR #2) |
 | Ikonice na putanjama koje traže SW i manifest | ✓ | `img/icon-192.png`, `img/icon-512.png`, `img/icon-maskable.png` |
 
@@ -33,6 +33,6 @@ PW-01 rešenje uvedeno je u 0.8.90 (projektni dokument `PW-01-MIGRATION-AND-QA.m
 1. Instalacija SW-a i `SC_PWA_STATUS.state === 'offline-ready'` na stvarnom HTTPS deploy-u ovog builda.
 2. Offline relaunch i Force Stop na Androidu, isti `saveId`/`revision`/`level`.
 3. Prelazak sa 0.8.90 (`snail-city-shell-0.8.90-r2`) na ovaj keš bez gubitka sejva.
-4. Stvarni HTTP status i `Content-Type` svih sedam fajlova sa Netlify-ja (zavisi i od publish direktorijuma, vidi [SC-ARCH-01 §2](../standardi/SC-ARCH-01-STRUKTURA-I-ARHITEKTURA.md#2-fizička-struktura-distribucije)).
+4. Stvarni HTTP status i `Content-Type` svih sedam fajlova sa Netlify-ja (zavisi i od publish direktorijuma, vidi [SC-ARCH-01 §2](../../../../docs/tehnika/standardi/SC-ARCH-01-STRUKTURA-I-ARHITEKTURA.md#2-fizička-struktura-distribucije)).
 
-Postupak testa ostaje isti kao u 0.8.90: izvoz rezervne kopije pre deploy-a, isti origin, nikad „Clear site data“ na stvarnom sejvu, provera `caches.keys()` i sedam fajlova, offline osvežavanje, pa zatvaranje i ponovno otvaranje instalirane PWA ([SC-AGENT-01 §8](../standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#8-sc-a08--pw-01-offline-i-release-integritet)).
+Postupak testa ostaje isti kao u 0.8.90: izvoz rezervne kopije pre deploy-a, isti origin, nikad „Clear site data“ na stvarnom sejvu, provera `caches.keys()` i sedam fajlova, offline osvežavanje, pa zatvaranje i ponovno otvaranje instalirane PWA ([SC-AGENT-01 §8](../../../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#8-sc-a08--pw-01-offline-i-release-integritet)).
