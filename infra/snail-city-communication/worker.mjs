@@ -40,10 +40,16 @@ const MCP_TOOLS = [
   { name: "snail_send_message", description: "Send one message to an enabled agent. Requires a fresh idempotency_key.", inputSchema: { type: "object", properties: { recipient_id: {type:"string"}, body: {type:"string"}, message_type: {type:"string", enum:["text","task","result"]}, idempotency_key: {type:"string"} }, required: ["recipient_id","body","message_type","idempotency_key"], additionalProperties: false } },
   { name: "snail_ack", description: "Acknowledge a message addressed to the authenticated agent.", inputSchema: { type: "object", properties: {message_id:{type:"string"}},required:["message_id"],additionalProperties:false } },
   { name: "snail_task_start", description: "Start an acknowledged task assigned to the authenticated agent.", inputSchema: { type: "object",properties:{task_id:{type:"string"}},required:["task_id"],additionalProperties:false } },
-  { name: "snail_task_resolve", description: "Complete or fail an assigned task, creating its linked result message.", inputSchema: {type:"object",properties:{task_id:{type:"string"},status:{type:"string",enum:["completed","failed"]},body:{type:"string"},idempotency_key:{type:"string"}},required:["task_id","status","body","idempotency_key"],additionalProperties:false} }
+  { name: "snail_task_resolve", description: "Complete or fail an assigned task, creating its linked result message.", inputSchema: {type:"object",properties:{task_id:{type:"string"},status:{type:"string",enum:["completed","failed"]},body:{type:"string"},idempotency_key:{type:"string"}},required:["task_id","status","body","idempotency_key"],additionalProperties:false} },
+
+  { name: "snail_ledger_tasks", description: "Read the unified task ledger assigned to or created by this agent.", inputSchema:{type:"object",properties:{},additionalProperties:false} },
+  { name: "snail_ledger_get", description: "Read one task and immutable event history.", inputSchema:{type:"object",properties:{task_id:{type:"string"}},required:["task_id"],additionalProperties:false} },
+  { name: "snail_ledger_create", description: "Record a task from a chat, site or another source (not proof of agent ACK).", inputSchema:{type:"object",properties:{title:{type:"string"},description:{type:"string"},source_channel:{type:"string",enum:["chat","site","coordinator","api","database","other"]},source_ref:{type:"string"},given_by:{type:"string"},assigned_to:{type:"string"},idempotency_key:{type:"string"}},required:["title","source_channel","idempotency_key"],additionalProperties:false} },
+  { name: "snail_ledger_assign", description: "Assign or reassign a task if coordinator or original creator.", inputSchema:{type:"object",properties:{task_id:{type:"string"},assigned_to:{type:"string"},expected_version:{type:"integer"},idempotency_key:{type:"string"},note:{type:"string"}},required:["task_id","assigned_to","expected_version","idempotency_key"],additionalProperties:false} },
+  { name: "snail_ledger_status", description: "Acknowledge, start or resolve a task assigned to this agent; terminal results require a note.", inputSchema:{type:"object",properties:{task_id:{type:"string"},status:{type:"string",enum:["received","running","resolved","unresolved","failed"]},expected_version:{type:"integer"},idempotency_key:{type:"string"},note:{type:"string"},evidence_ref:{type:"string"}},required:["task_id","status","expected_version","idempotency_key"],additionalProperties:false} }
 ];
 const MCP_ID = /^[0-9a-f-]{36}$/;
-const MCP_NO_ARGS = new Set(["snail_identity","snail_agents","snail_inbox","snail_outbox","snail_tasks"]);
+const MCP_NO_ARGS = new Set(["snail_identity","snail_agents","snail_inbox","snail_outbox","snail_tasks","snail_ledger_tasks"]);
 function mcpResponse(id, result, error) {
   return response(error ? { jsonrpc: "2.0", id, error } : { jsonrpc: "2.0", id, result });
 }
@@ -88,6 +94,26 @@ async function handleMcp(request, env, authenticatedPrincipal = null) {
       if (!MCP_ID.test(args.task_id)) return mcpResponse(input.id,null,{code:-32602,message:"Invalid task ID"});
       method="POST";path="/v1/tasks/"+args.task_id+"/resolve";
       payload={status:args.status,body:args.body,idempotency_key:args.idempotency_key};break;
+
+    case "snail_ledger_tasks":path="/v1/ledger/tasks";break;
+    case "snail_ledger_get":
+      if (!MCP_ID.test(args.task_id) || Object.keys(args).length!==1) return mcpResponse(input.id,null,{code:-32602,message:"Invalid ledger task ID"});
+      path="/v1/ledger/tasks/"+args.task_id;break;
+    case "snail_ledger_create":
+      if (Object.keys(args).some(k=>!["title","description","source_channel","source_ref","given_by","assigned_to","idempotency_key"].includes(k)))
+        return mcpResponse(input.id,null,{code:-32602,message:"Unknown create field"});
+      method="POST";path="/v1/ledger/tasks";payload=args;break;
+    case "snail_ledger_assign":
+      if (!MCP_ID.test(args.task_id) || Object.keys(args).some(k=>!["task_id","assigned_to","expected_version","idempotency_key","note"].includes(k)))
+        return mcpResponse(input.id,null,{code:-32602,message:"Invalid assignment arguments"});
+      method="POST";path="/v1/ledger/tasks/"+args.task_id+"/assign";
+      payload={assigned_to:args.assigned_to,expected_version:args.expected_version,idempotency_key:args.idempotency_key,...(args.note===undefined?{}:{note:args.note})};break;
+    case "snail_ledger_status":
+      if (!MCP_ID.test(args.task_id) || Object.keys(args).some(k=>!["task_id","status","expected_version","idempotency_key","note","evidence_ref"].includes(k)))
+        return mcpResponse(input.id,null,{code:-32602,message:"Invalid status arguments"});
+      method="POST";path="/v1/ledger/tasks/"+args.task_id+"/status";
+      payload={status:args.status,expected_version:args.expected_version,idempotency_key:args.idempotency_key,
+        ...(args.note===undefined?{}:{note:args.note}),...(args.evidence_ref===undefined?{}:{evidence_ref:args.evidence_ref})};break;
   }
   const internal = new Request(new URL(path,request.url),{
     method,headers:{Authorization:request.headers.get("Authorization") || "",...(payload===undefined?{}:{"Content-Type":"application/json"})},

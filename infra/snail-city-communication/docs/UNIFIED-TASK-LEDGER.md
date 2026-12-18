@@ -15,8 +15,12 @@ Svaka stavka ima sistemski `task_id` (UUID), opis i naslov, autora upisa `create
 - `GET /v1/ledger/tasks/{task_id}`: trenutni zapis i audit `task_events`.
 - `POST /v1/ledger/tasks/{task_id}/assign`: koordinatorsko ili autorovo dodeljivanje, `assigned_to`, `expected_version`, `idempotency_key`.
 - `POST /v1/ledger/tasks/{task_id}/status`: samo dodeljeni agent; `status`, `expected_version`, `idempotency_key`, opciono `note` i `evidence_ref`.
-- Statusni tok: `recorded` → `assigned` → `received` → `running` → `resolved` / `unresolved` / `failed`. Ponovno dodeljivanje završene stavke uz novu verziju ostavlja istoriju netaknutom. `unresolved` i `failed` zahtevaju razlog.
+- Statusni tok: `recorded` → `assigned` → `received` → `running` → `resolved` / `unresolved` / `failed`. Ponovno dodeljivanje završene stavke uz novu verziju ostavlja istoriju netaknutom. `resolved`, `unresolved` i `failed` zahtevaju tekst rezultata/razlog; nijedna oznaka sama ne dokazuje nezavisni QA PASS.
 - Kod starog `/v1/messages` kanala statusi `queued` / `completed` mapiraju se na `assigned` / `resolved`. **Ne pozivati nove `assign/status` operacije nad legacy zapisom**; tu ostaju postojeći ACK/start/resolve API.
+
+**Pristup agenata:** iz MCP-a su dostupni `snail_ledger_tasks`, `snail_ledger_get`, `snail_ledger_create`, `snail_ledger_assign`, `snail_ledger_status`. OAuth `mcp:write` je obavezan za tri upisna alata; `mcp:read` dozvoljava samo čitanje. Stari `snail_tasks` i poruke ostaju nepromenjeni. Nijedan alat sam ne pokreće uspavanu ChatGPT sesiju. Upis u bazu nije isto što i stvarna predaja/ACK u postojećem četu.
+
+**Vremenska istorija:** pri migraciji starih poruka sačuvati njihov izvorni `created_at`, postojeći `received_at` i poznati završni datum iz `task_receipts.updated_at`; ne izmišljati vreme početka rada koje raniji sistem nije čuvao. Jedan `imported` događaj opisuje uvođenje zapisa, ne lažnu istoriju prethodnih prelaza.
 
 Za migraciju: proveri u D1 `sqlite_master`, `PRAGMA table_info`, broj zapisa i backup pre izvršenja `migrations/0003_unified_tasks.sql`; ne ponavljaj `schema.sql`. Izvrši migraciju **jednom** preko kontrolisanog postupka, potom ponovo pročitaj redove i broj zadataka, testiraj migraciju starih zapisa i negativne auth kontrole. **Ne deploy-uj Worker bez migracije i odgovarajućeg multiple-module bundle-a**: `worker.mjs` sada ima lokalni import `./task-ledger.mjs`.
 
@@ -26,4 +30,10 @@ Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `give
 
 ## QA/nezavisna provera
 
-Lokalni Node 22 SQLite testovi: direktno evidentiranje iz četa; vreme/ID; čitanje samo za ovlašćene; konflikt idempotencije; stanja i verzije; neuspeh sa razlogom; legacy triggere. Prvo mora proći CI na tačnom PR HEAD-u, zatim audit izvora migracije i prova D1 u izolaciji, pa odobrena migracija i test stvarnog Site-a. SSOT Check je navigacija po SC-DEC-01, nije paralelni standard. Nema dokaza da se agenti spontano bude ili da se URL sa sajta sam upisuje.
+Testovi koriste punu produkcionu `schema.sql` + migracije `0001` i `0002`, zatim kandidat `0003`, uključujući istorijski backfill, datum/vreme, konkurentnu verziju, dokaz rezultata, legacy API i MCP rute sa OAuth `mcp:write` zaštitom. Proveriti tačan Node runtime i CI HEAD za svaku narednu reviziju. Prvo mora proći CI na tačnom PR HEAD-u, zatim audit izvora migracije i prova D1 u izolaciji, pa odobrena migracija i test stvarnog Site-a. SSOT Check je navigacija po SC-DEC-01, nije paralelni standard. Nema dokaza da se agenti spontano bude ili da se URL sa sajta sam upisuje.
+
+## SSOT / QA i trening — razgraničenje dokaza
+
+- Kanonski postupak ostaje [SC-DEC-01](../../../docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md); ledger je operativni prikaz zadataka, ne novi standard odlučivanja ni zamena za originalne dokaze. Promene moraju pratiti isti `task_id` i dokaz originalnog četa/poruke. `source_ref` i `given_by` su korisnički podaci, ne potvrda identiteta.
+- Kritični pozitivni/negativni primer za obuku: poslati zadatak kroz stari API i proveriti jedan zapis u ledgeru; potom pokušati da drugi agent promeni tuđ status i očekivati odbijanje; zatim završiti zadatak samo uz rezultat i proveriti trajno ponovno čitanje. Sintetički ACK ne smatra se odgovorom stvarnog agenta.
+- Izvršna provera Site v12+ i nezavisni D7 nisu obavljeni. Ova grana sama ne daje dozvolu za produkcioni DB migraciju/objavu niti znači da je aktivni Coordination Site integrisan. Nemoj spajati Site `DB` i `COMM_DB` bez utvrđenog vlasnika podataka i očuvanja svih postojećih korisničkih zapisa.

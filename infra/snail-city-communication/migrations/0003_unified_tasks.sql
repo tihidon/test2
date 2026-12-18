@@ -42,11 +42,13 @@ CREATE TABLE IF NOT EXISTS task_events (
 CREATE INDEX IF NOT EXISTS idx_task_events_task ON task_events(task_id,occurred_at);
 
 -- Backfill any legacy message tasks that predate this migration, preserving IDs.
-INSERT OR IGNORE INTO tasks(task_id,title,description,source_channel,source_ref,created_by,assigned_to,status,create_key,create_hash,legacy_message_id,updated_at)
+INSERT OR IGNORE INTO tasks(task_id,title,description,source_channel,source_ref,created_by,assigned_to,status,create_key,create_hash,legacy_message_id,created_at,updated_at,received_at,finished_at)
   SELECT t.task_id,substr(m.body,1,160),substr(m.body,1,10000),'api','message:'||m.message_id,
    m.sender_id,m.recipient_id,CASE t.status WHEN 'queued' THEN 'assigned' WHEN 'completed' THEN 'resolved' ELSE t.status END,
    'legacy:'||m.idempotency_key,'legacy:'||m.idempotency_key,m.message_id,
-   strftime('%Y-%m-%dT%H:%M:%fZ',t.updated_at)
+   strftime('%Y-%m-%dT%H:%M:%fZ',m.created_at),strftime('%Y-%m-%dT%H:%M:%fZ',t.updated_at),
+   CASE WHEN m.received_at IS NOT NULL THEN strftime('%Y-%m-%dT%H:%M:%fZ',m.received_at) END,
+   CASE WHEN t.status IN ('completed','failed') THEN strftime('%Y-%m-%dT%H:%M:%fZ',t.updated_at) END
   FROM task_receipts t JOIN messages m ON m.message_id=t.message_id WHERE m.message_type='task';
 INSERT OR IGNORE INTO task_events(event_id,task_id,actor_id,action,to_status,idempotency_key,detail_hash)
   SELECT lower(hex(randomblob(16))),t.task_id,m.sender_id,'imported',
@@ -58,9 +60,9 @@ INSERT OR IGNORE INTO task_events(event_id,task_id,actor_id,action,to_status,ide
 -- is the single read model for both messages and external/direct-chat tasks.
 CREATE TRIGGER IF NOT EXISTS trg_sc_task_receipt_create AFTER INSERT ON task_receipts
 BEGIN
-  INSERT OR IGNORE INTO tasks(task_id,title,description,source_channel,source_ref,created_by,assigned_to,status,create_key,create_hash,legacy_message_id)
+  INSERT OR IGNORE INTO tasks(task_id,title,description,source_channel,source_ref,created_by,assigned_to,status,create_key,create_hash,legacy_message_id,created_at)
     SELECT NEW.task_id,substr(m.body,1,160),substr(m.body,1,10000),'api','message:'||m.message_id,
-      m.sender_id,m.recipient_id,'assigned','legacy:'||m.idempotency_key,'legacy:'||m.idempotency_key,m.message_id
+      m.sender_id,m.recipient_id,'assigned','legacy:'||m.idempotency_key,'legacy:'||m.idempotency_key,m.message_id,strftime('%Y-%m-%dT%H:%M:%fZ',m.created_at)
     FROM messages m WHERE m.message_id=NEW.message_id AND m.message_type='task';
   INSERT OR IGNORE INTO task_events(event_id,task_id,actor_id,action,to_status,idempotency_key,detail_hash)
     SELECT lower(hex(randomblob(16))),NEW.task_id,m.sender_id,'created','assigned',

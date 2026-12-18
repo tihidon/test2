@@ -108,7 +108,7 @@ async function statusChange(db,agent,id,request){
   const note=p.note==null?null:str(p.note,5000);
   const evidenceRef=p.evidence_ref==null?null:str(p.evidence_ref,1024);
   if((p.note!=null&&!note)||(p.evidence_ref!=null&&!evidenceRef)||
-     ((p.status==="unresolved"||p.status==="failed")&&!note))return json({error:"invalid_payload"},400);
+     (FINAL.has(p.status)&&!note))return json({error:"invalid_payload"},400);
   const hash=await fingerprint([id,p.status,p.expected_version,note,evidenceRef]);
   const prev=await replay(db,p.idempotency_key,hash,id,agent);
   if(prev)return prev;

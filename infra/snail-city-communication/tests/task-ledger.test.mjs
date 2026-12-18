@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {handleLedger} from '../task-ledger.mjs';
-const BASE=`CREATE TABLE agents(agent_id TEXT PRIMARY KEY,display_name TEXT,role TEXT,enabled INT);
-CREATE TABLE messages(message_id TEXT PRIMARY KEY,sender_id TEXT,recipient_id TEXT,body TEXT,message_type TEXT,idempotency_key TEXT UNIQUE,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE task_receipts(task_id TEXT PRIMARY KEY,message_id TEXT UNIQUE,status TEXT,updated_at TEXT DEFAULT CURRENT_TIMESTAMP,result_message_id TEXT);`;
+const BASE_FILES=['../schema.sql','../migrations/0001_task_results.sql','../migrations/0002_oauth_identity_links.sql'];
+function initBase(raw){for(const file of BASE_FILES)raw.exec(readFileSync(new URL(file,import.meta.url),'utf8'));}
 function setup(){
-  const raw=new DatabaseSync(':memory:');raw.exec(BASE);
+  const raw=new DatabaseSync(':memory:');initBase(raw);
   for(const [id,role,enabled] of [['coord','coordinator',1],['master','3d',1],['qa','qa',1],['off','qa',0]])
     raw.prepare('INSERT INTO agents(agent_id,display_name,role,enabled) VALUES(?,?,?,?)').run(id,id,role,enabled);
   raw.exec(readFileSync(new URL('../migrations/0003_unified_tasks.sql',import.meta.url),'utf8'));
@@ -78,5 +77,32 @@ test('Legacy task receipts mirrored by D1 triggers, no second task register',()=
   f.raw.prepare("UPDATE task_receipts SET status='completed',result_message_id=NULL WHERE task_id=?").run(id);
   assert.equal(f.raw.prepare('SELECT status FROM tasks WHERE task_id=?').get(id).status,'resolved');
   assert.equal(f.raw.prepare('SELECT COUNT(*) n FROM task_events WHERE task_id=?').get(id).n,4);
+  f.raw.close();
+});
+
+test('Backfill preserves legacy creation, receipt and completion dates',()=>{
+  const raw=new DatabaseSync(':memory:');initBase(raw);
+  for(const [id,role] of [['coord','coordinator'],['master','3d']])raw.prepare('INSERT INTO agents(agent_id,display_name,role,enabled) VALUES(?,?,?,1)').run(id,id,role);
+  const id='11111111-1111-4111-8111-222222222222';
+  raw.prepare('INSERT INTO messages(message_id,sender_id,recipient_id,body,message_type,idempotency_key,created_at,received_at) VALUES(?,?,?,?,?,?,?,?)')
+    .run(id,'coord','master','Original source message','task','backfill_legacy_task01','2026-12-01 08:30:00','2026-12-02 09:45:00');
+  raw.prepare('INSERT INTO task_receipts(task_id,message_id,status,updated_at) VALUES(?,?,?,?)')
+    .run(id,id,'completed','2026-12-03 12:10:00');
+  raw.exec(readFileSync(new URL('../migrations/0003_unified_tasks.sql',import.meta.url),'utf8'));
+  const task=raw.prepare('SELECT * FROM tasks WHERE task_id=?').get(id);
+  assert.equal(task.created_at,'2026-12-01T08:30:00.000Z');
+  assert.equal(task.received_at,'2026-12-02T09:45:00.000Z');
+  assert.equal(task.finished_at,'2026-12-03T12:10:00.000Z');
+  assert.equal(task.status,'resolved');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM task_events WHERE task_id=?').get(id).n,1);
+  raw.close();
+});
+test('Resolved requires result text, not merely a green status flag',async()=>{
+  const f=setup(),id=(await f.call('/v1/ledger/tasks','coord','POST',make('resolve_note_001'))).data.task.task_id;
+  await f.call('/v1/ledger/tasks/'+id+'/status','master','POST',{status:'received',expected_version:1,idempotency_key:'qa_received_77'});
+  await f.call('/v1/ledger/tasks/'+id+'/status','master','POST',{status:'running',expected_version:2,idempotency_key:'qa_running_77'});
+  const denied=await f.call('/v1/ledger/tasks/'+id+'/status','master','POST',{status:'resolved',expected_version:3,idempotency_key:'qa_bare_done_77'});
+  assert.equal(denied.status,400);
+  assert.equal(f.raw.prepare('SELECT status FROM tasks WHERE task_id=?').get(id).status,'running');
   f.raw.close();
 });

@@ -8,7 +8,7 @@ import {createHash} from "node:crypto";
 import worker, {authorizedMcp} from "../worker.mjs";
 const A="a".repeat(48),B="b".repeat(48);
 function adapter(database){function q(sql,params=[]){return {bind(...p){return q(sql,p)},async first(){return database.prepare(sql).get(...params)||null},async all(){return {results:database.prepare(sql).all(...params)}},async run(){const r=database.prepare(sql).run(...params);return {meta:{changes:r.changes}}}}}return {prepare(sql){return q(sql)},async batch(stmts){database.exec("BEGIN");try{const out=[];for(const stmt of stmts)out.push(await stmt.run());database.exec("COMMIT");return out}catch(e){database.exec("ROLLBACK");throw e}}}}
-function setup(filename=":memory:"){const raw=new DatabaseSync(filename);raw.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0001_task_results.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0002_oauth_identity_links.sql",import.meta.url),"utf8"));const sha=t=>createHash("sha256").update(t).digest("hex");for(const [id,token,enabled] of [["agent_A",A,1],["agent_B",B,1],["agent_C","c".repeat(48),0]])raw.prepare("INSERT INTO agents(agent_id,display_name,role,enabled,credential_hash) VALUES(?,?,?,?,?)").run(id,id,"qa",enabled,sha(token));const env={COMM_DB:adapter(raw)};async function call(path,{token,method="GET",body}={}){const headers={};if(token)headers.Authorization="Bearer "+token;if(body)headers["Content-Type"]="application/json";const r=await worker.fetch(new Request("https://test.invalid"+path,{method,headers,body:body?JSON.stringify(body):undefined}),env);return {status:r.status,data:await r.json()}}return {raw,call}}
+function setup(filename=":memory:"){const raw=new DatabaseSync(filename);raw.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0001_task_results.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0002_oauth_identity_links.sql",import.meta.url),"utf8"));raw.exec(readFileSync(new URL("../migrations/0003_unified_tasks.sql",import.meta.url),"utf8"));const sha=t=>createHash("sha256").update(t).digest("hex");for(const [id,token,enabled] of [["agent_A",A,1],["agent_B",B,1],["agent_C","c".repeat(48),0]])raw.prepare("INSERT INTO agents(agent_id,display_name,role,enabled,credential_hash) VALUES(?,?,?,?,?)").run(id,id,"qa",enabled,sha(token));const env={COMM_DB:adapter(raw)};async function call(path,{token,method="GET",body}={}){const headers={};if(token)headers.Authorization="Bearer "+token;if(body)headers["Content-Type"]="application/json";const r=await worker.fetch(new Request("https://test.invalid"+path,{method,headers,body:body?JSON.stringify(body):undefined}),env);return {status:r.status,data:await r.json()}}return {raw,call}}
 const msg=(id="qa_key_unique")=>({recipient_id:"agent_B",body:"isolated QA test, not a real agent",message_type:"text",idempotency_key:id});
 test("health and missing auth",async()=>{const f=setup();assert.equal((await f.call("/health")).status,200);assert.equal((await f.call("/v1/agents")).status,401);assert.equal((await f.call("/v1/me",{token:"c".repeat(48)})).status,401);assert.equal((await f.call("/v1/me",{token:A})).data.agent_id,"agent_A");f.raw.close()});
 test("validation and recipient checks",async()=>{const f=setup();for(const bad of [{...msg("qa_self_01"),recipient_id:"agent_A"},{...msg("qa_blank_01"),body:""},{...msg("qa_badtype"),message_type:"script"}])assert.equal((await f.call("/v1/messages",{token:A,method:"POST",body:bad})).status,400);assert.equal((await f.call("/v1/messages",{token:A,method:"POST",body:{...msg("qa_unknown"),recipient_id:"agent_unknown"}})).status,404);f.raw.close()});
@@ -127,4 +127,36 @@ test("OAuth JS bridge takes trusted principal, not spoofed Authorization header"
   const denied=await authorizedMcp(req,{COMM_DB:adapter(f.raw)},null);
   assert.equal(denied.status,401);
   f.raw.close();
+});
+
+test("MCP unified ledger dispatch: permissions, task assignment, ACK and history",async()=>{
+  const f=setup();let id=700;
+  const call=async(token,name,args={})=>{
+    const r=await f.call("/mcp",{token,method:"POST",body:{jsonrpc:"2.0",id:++id,method:"tools/call",params:{name,arguments:args}}});
+    return {status:r.status,isError:r.data.result?.isError,result:r.data.result?JSON.parse(r.data.result.content[0].text):null};
+  };
+  const create=await call(A,"snail_ledger_create",{title:"MCP QA ledger",source_channel:"chat",source_ref:"qa:direct-chat",assigned_to:"agent_B",idempotency_key:"qa_mcp_ledger_01"});
+  assert.equal(create.status,200);assert.equal(create.isError,false);
+  const taskId=create.result.task.task_id;
+  assert.equal(create.result.task.status,"assigned");
+  const inbox=await call(B,"snail_ledger_tasks");assert.equal(inbox.result.tasks[0].task_id,taskId);
+  const denial=await call(A,"snail_ledger_status",{task_id:taskId,status:"received",expected_version:1,idempotency_key:"qa_mcp_wrong01"});
+  assert.equal(denial.isError,true);assert.equal(denial.result.error,"forbidden");
+  const ack=await call(B,"snail_ledger_status",{task_id:taskId,status:"received",expected_version:1,idempotency_key:"qa_mcp_ack_0001"});
+  assert.equal(ack.result.task.status,"received");
+  const one=await call(A,"snail_ledger_get",{task_id:taskId});assert.equal(one.result.events.length,2);
+  assert.equal((await call(B,"snail_ledger_get",{task_id:"bad"})).result,null);
+  const bad=await call(B,"snail_ledger_status",{task_id:taskId,status:"resolved",expected_version:2,idempotency_key:"qa_mcp_skip01",note:"Not started"});
+  assert.equal(bad.isError,true);assert.equal(bad.result.error,"version_or_state_conflict");
+  const legacy=await call(A,"snail_send_message",{recipient_id:"agent_B",body:"Original legacy task",message_type:"task",idempotency_key:"qa_legacy_mirror01"});
+  assert.equal(legacy.isError,false);
+  const all=await call(B,"snail_ledger_tasks");assert.equal(all.result.tasks.length,2);
+  assert.equal(all.result.tasks.find(t=>t.legacy_message_id===legacy.result.message_id).status,"assigned");
+  f.raw.close();
+});
+test("OAuth MCP write-scope guard includes new ledger mutation tools",()=>{
+  const entry=readFileSync(new URL("../oauth/entry.ts",import.meta.url),"utf8");
+  const writeSet=entry.match(/const WRITE_TOOLS = new Set\(\[([^\]]+)\]\)/)?.[1]||"";
+  for(const tool of ["snail_ledger_create","snail_ledger_assign","snail_ledger_status"])
+    assert.ok(writeSet.includes('"'+tool+'"'),tool+" must require mcp:write");
 });
