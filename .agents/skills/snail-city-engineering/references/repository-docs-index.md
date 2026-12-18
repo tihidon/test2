@@ -53,7 +53,7 @@ Kad se dokument i kod ne slažu, važi kod; neslaganje se upisuje, ne rešava pr
 
 | Dokument | Šta je |
 |---|---|
-| [SC-v0.8.92-P1-CSS-SINGLE-SOURCE-AUDIT.md](./SC-v0.8.92-P1-CSS-SINGLE-SOURCE-AUDIT.md) i [JSON](./SC-v0.8.92-P1-static-audit.json) | audit kandidata 0.8.92 (23.11.2026); isti `index.html` SHA-256 kao ovaj build; jedina razlika je `CACHE_NAME` `…-r1` u auditu, `…-r2` ovde (PR #2). Kao izvor CSS pravila zamenjen je SC-CODE-01 |
+| [SC-v0.8.92-P1-CSS-SINGLE-SOURCE-AUDIT.md](../../../../docs/SC-v0.8.92-P1-CSS-SINGLE-SOURCE-AUDIT.md) i [JSON](../../../../docs/SC-v0.8.92-P1-static-audit.json) | audit kandidata 0.8.92 (23.11.2026); isti `index.html` SHA-256 kao ovaj build; jedina razlika je `CACHE_NAME` `…-r1` u auditu, `…-r2` ovde (PR #2). Kao izvor CSS pravila zamenjen je SC-CODE-01 |
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>
 
@@ -110,7 +110,7 @@ Netačne tvrdnje u izvornim dokumentima, provereno nad kodom 25.11.2026:
 
 - [SC-BUILD-01](../../../../docs/tehnika/standardi/SC-BUILD-01-PYTHON-BUILD.md) — izolovani istorijski round-trip, current-source gate, build/publish identitet.
 - [SC-LOOP-01](../../../../docs/tehnika/standardi/SC-LOOP-01-LOOP-I-BUG-AUDIT.md) — AST kandidati, watchdog, lifecycle, PL-01, agent retry.
-- [SC-CLI-01](alati/SC-CLI-01-AGENT-INSTALACIJA.md) — projektna instalacija, zavisnosti, komande, eval.
-- [SKILL.md](../.agents/skills/snail-city-engineering/SKILL.md) — operativni ulaz, postojeći standardi ostaju kanonski.
+- [SC-CLI-01](../../../../docs/alati/SC-CLI-01-AGENT-INSTALACIJA.md) — projektna instalacija, zavisnosti, komande, eval.
+- [SKILL.md](../SKILL.md) — operativni ulaz, postojeći standardi ostaju kanonski.
 
 Novi standardi su pripremljeni na osnovu commita 360efc7a88897c50a7d58305e1cbef0794191c53; stariji identiteti u odeljcima 1–6 nisu trenutna verifikacija. Netlify konfiguracija sada postoji i objavljuje whitelist u dist/; ne menja se u ovom upgrade-u. Python/JS i official CLI rezultate vezati za tačan commit i izvršne logove. Originalne projektne priloge i raniji overlay ZIP nije bilo moguće ponovo pročitati u ovom okruženju; postojeća test1 izdanja standarda sačuvana su bez prepisivanja. Ne tvrditi byte-identical prenos kompletnog v1.0.0/v1.1.0 paketa.
