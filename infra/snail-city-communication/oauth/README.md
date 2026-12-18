@@ -70,3 +70,29 @@ Generated `dist/worker.mjs` is not source; record size/SHA and compare with exac
 - **Diagnostic code:** GitHub OAuth token endpoint HTTP 200 error responses are classified into fixed public error identifiers (incorrect credentials, redirect mismatch, invalid code, unverified email), without ever returning codes, secrets, tokens or upstream free-form messages. CI compiled the source: **42/42 tests PASS**, code bundle SHA-256 `bf6c94180c5ded7407f968a50c257be11636165921e8f1a0cdbb7291c390e072`. Bundled code deployed as Worker version `83b98cfe-eb82-40cd-a278-52923c9b2fc8`, 100% traffic; D1, OAuth KV, ID variable and GitHub Client Secret binding verified in the **active deployed version** (not only the latest saved settings).
 - **Public live QA:** [GitHub Actions #11](https://github.com/tihidon/test2/actions/runs/50187107747) performed real ChatGPT CIMD request → consent page → form POST → GitHub OAuth redirect → synthetic invalid code at the actual callback, with the same session cookie. Result: HTTP **400** `github_invalid_or_expired_code` (meaning GitHub accepted the Client ID/Secret pair and callback URL, and correctly refused the fake code). This is an intentionally negative proof and **does not authenticate a human or issue a token**.
 - **One real owner D1 identity** verified from the already connected GitHub account, but GitHub browser account selection/consent, successful real code exchange, ChatGPT access token, actual `snail_identity` tool and real two-agent A→B→ACK: **NOT RUN**. An old consent screen expires after 600 seconds; user must start a fresh ChatGPT OAuth flow rather than retrying stale state. Preserve PR as Draft; independent reviews unchanged.
+
+## Concurrent OAuth browser sessions — QA candidate, 18.12.2026 CET
+
+**Owner of implementation:** existing \`infra/snail-city-communication/oauth/entry.ts\`; transport stays the SAME Worker and D1. This is a candidate for review, **not** a merged or production-deployed fix. Do not duplicate a session store or bypass GitHub OAuth.
+
+### First divergence and exact evidence
+
+On active production Worker version \`83b98cfe-eb82-40cd-a278-52923c9b2fc8\`, a browser first fetched consent form A, then form B. Both forms set the same \`__Host-sc_oauth\` browser-cookie name; B replaced A. Submitting A with the browser's current cookie returned **HTTP 400 \`invalid_session\`**. Submitting B returned HTTP 302 toward GitHub. Original real network test: [GitHub Actions live QA #15](https://github.com/tihidon/test2/actions/runs/50189110855). This is a **confirmed concurrency defect**; no observation yet proves that the owner's earlier personal rejection used the same cause.
+
+### Smallest candidate fix
+
+- Reuse \`entry.ts\`; import \`./session-cookie.mjs\`. Derive a unique **\`__Host-sc_oauth_<consent-id>\`** cookie name for each 48-hex consent nonce; keep \`Secure\`, \`HttpOnly\`, \`SameSite=Lax\`, \`Path=/\`, no Domain, and 600-second lifetime.
+- On \`GET /authorize\`, return only that flow's cookie. On \`POST /authorize\`, recover the same flow's cookie by its hidden consent ID, verify \`sessionHash\` before consuming the KV consent, and save the validated \`consentId\` alongside the server-created GitHub state in \`OAUTH_KV\`.
+- On \`GET /oauth/github/callback\`, validate GitHub state, load server-owned KV, recover the matching \`consentId\`, verify the original browser's matching cookie hash **before** consuming the one-time state; clear only that cookie after a successful authorization. Another flow's cookie is never accepted as fallback.
+- Tool and principle: GitHub commits on the existing QA branch; Node's built-in \`node:test\` for pure cookie helpers; Cloudflare OAuthProvider for authorization, PKCE and token validation; D1 link recheck. No new dependency and no extra service.
+
+### Verification and limits
+
+- Before: [#15 live baseline](https://github.com/tihidon/test2/actions/runs/50189110855) **CONFIRMED FAIL** for two same-browser flows; second flow positive control 302.
+- After at source/CI level: [Prototype CI #188](https://github.com/tihidon/test2/actions/runs/50189277303) **46/46 Node tests PASS**, including four new cookie isolation/negative/security tests, OAuth bundle build PASS and existing Chromium smoke PASS. Output bundle SHA-256 \`baff266f795032f5190d33c73541d32343dad9d901eb8fbf2a5ecf7b55144c03\`.
+- The current live Worker **does not** include this per-flow patch. An actual remote candidate OAuth GET/POST/callback recheck plus production user GitHub authorization remains **NOT RUN**. Do not cite the baseline-live and candidate-unit PASS as a single live fixed-flow PASS.
+- D7/independent defensive review and D8 remain NOT RUN; no automatic merge or release. Original failure evidence is preserved.
+
+### Training case (proposal; not certified individual competence)
+
+**Question:** Two login tabs show valid consent pages. Which one can authorize? **Expected:** independent, browser-bound and one-time consent states can each proceed without cross-contamination; missing/wrong cookie or stale state must fail closed. **Observed baseline:** B clobbers A and A fails \`invalid_session\`. **Control:** repeat with same-browser A/B and a different-cookie negative case; compare baseline live with candidate isolated unit tests, then require matched live candidate test. **Conclusion:** a green single-flow OAuth test never proves concurrent session isolation. **Fresh transfer exercise:** analyse two independent account-linking popups in an unrelated OAuth app and define positive/negative cases before seeing results. A second exercise must distinguish saved Worker configuration from actively deployed version and human OAuth success from an intentionally invalid-code negative test. No other agent was trained or evaluated by writing this section.
