@@ -21,11 +21,11 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
-- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **QA kandidat u PR #41**, ne aktivni Site/Worker; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
+- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **PR #41 merged; funkcija ostaje QA kandidat i nije potvrđena na Site-u/Workeru**; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
 - [OAuth GitHub prijava](oauth/README.md) — source, KV, D1 identity binding, official OAuthProvider, verified metadata and required owner setup. No confidential values.
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
-**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
+**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v12+ izvor nije pregledan za integraciju; v9 je istorijska referenca, ne aktuelni Site build. Detalji i provereni javni auth-wall su u [Site integracionom vodiču](docs/SITE-INTEGRACIJA-I-UPLOAD.md). Ne prepisivati Site `DB` niti njegov aktivni build.
 
 ## Routes and controls
 
@@ -66,11 +66,11 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
 - Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
-- Original Sites-to-Worker connection: **BLOCKED** (Site v9 available for reference; v11 current source and approved Site patch/deploy route not verified).
+- Original Sites-to-Worker connection: **BLOCKED** (Site v9 only historical; current v12+ source, authenticated patch and approved Site upload unverified).
 - Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
 - Pre-merge CI #147, run 50173324607: **SUCCESS**, 36/36 Node tests (10 API Chat tests). No independent agent-to-agent execution was proven.
-- Repo merge and post-merge verification: **NOT RUN** pending independent review. Source docs/tests are on an isolated QA branch; Site upload is a separate operation.
+- Repo merge: [PR #38](https://github.com/tihidon/test2/pull/38) i [PR #41](https://github.com/tihidon/test2/pull/41) jesu spojeni; to **nije** deploy postojećeg Site-a. Ovaj zapis ne potvrđuje kompletan post-merge PMV/D7, realnu sesiju agenta ili Site upload; njih proveriti zasebno.
 
 ## Cloudflare verification after implementation
 
