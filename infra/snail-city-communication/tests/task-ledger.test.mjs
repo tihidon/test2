@@ -10,7 +10,7 @@ function setup(){
   const raw=new DatabaseSync(':memory:');raw.exec(BASE);
   for(const [id,role,enabled] of [['coord','coordinator',1],['master','3d',1],['qa','qa',1],['off','qa',0]])
     raw.prepare('INSERT INTO agents(agent_id,display_name,role,enabled) VALUES(?,?,?,?)').run(id,id,role,enabled);
-  raw.exec(readFileSync(new URL('../migrations/0002_unified_tasks.sql',import.meta.url),'utf8'));
+  raw.exec(readFileSync(new URL('../migrations/0003_unified_tasks.sql',import.meta.url),'utf8'));
   function prep(sql,params=[]){return {bind(...p){return prep(sql,p)},async first(){return raw.prepare(sql).get(...params)??null},async all(){return {results:raw.prepare(sql).all(...params)}},async run(){return {meta:{changes:raw.prepare(sql).run(...params).changes}}}}}
   const db={prepare(sql){return prep(sql)},async batch(stmts){raw.exec('BEGIN');try{const out=[];for(const x of stmts)out.push(await x.run());raw.exec('COMMIT');return out}catch(e){raw.exec('ROLLBACK');throw e}}};
   const call=async(path,who='coord',method='GET',body)=>{const req=new Request('https://local.test'+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const res=await handleLedger(req,db,{agent_id:who,role:who==='coord'?'coordinator':'qa'});return {status:res.status,data:await res.json()}};

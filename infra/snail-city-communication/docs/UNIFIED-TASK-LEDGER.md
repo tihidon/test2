@@ -18,7 +18,7 @@ Svaka stavka ima sistemski `task_id` (UUID), opis i naslov, autora upisa `create
 - Statusni tok: `recorded` → `assigned` → `received` → `running` → `resolved` / `unresolved` / `failed`. Ponovno dodeljivanje završene stavke uz novu verziju ostavlja istoriju netaknutom. `unresolved` i `failed` zahtevaju razlog.
 - Kod starog `/v1/messages` kanala statusi `queued` / `completed` mapiraju se na `assigned` / `resolved`. **Ne pozivati nove `assign/status` operacije nad legacy zapisom**; tu ostaju postojeći ACK/start/resolve API.
 
-Za migraciju: proveri u D1 `sqlite_master`, `PRAGMA table_info`, broj zapisa i backup pre izvršenja `migrations/0002_unified_tasks.sql`; ne ponavljaj `schema.sql`. Izvrši migraciju **jednom** preko kontrolisanog postupka, potom ponovo pročitaj redove i broj zadataka, testiraj migraciju starih zapisa i negativne auth kontrole. **Ne deploy-uj Worker bez migracije i odgovarajućeg multiple-module bundle-a**: `worker.mjs` sada ima lokalni import `./task-ledger.mjs`.
+Za migraciju: proveri u D1 `sqlite_master`, `PRAGMA table_info`, broj zapisa i backup pre izvršenja `migrations/0003_unified_tasks.sql`; ne ponavljaj `schema.sql`. Izvrši migraciju **jednom** preko kontrolisanog postupka, potom ponovo pročitaj redove i broj zadataka, testiraj migraciju starih zapisa i negativne auth kontrole. **Ne deploy-uj Worker bez migracije i odgovarajućeg multiple-module bundle-a**: `worker.mjs` sada ima lokalni import `./task-ledger.mjs`.
 
 ## Granice poverenja
 
