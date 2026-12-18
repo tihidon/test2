@@ -10,10 +10,12 @@ Jedini izabrani Site task put je serverski, parametrizovani SQL konektor nad tom
 
 ## Potvrđeno stanje veza
 
+Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i postojanje tajne za obavijanje ključa ne dokazuju prisustvo ili ispravnost OpenAI API ključa. Vrednosti tajni nisu čitane.
+
 - **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
 - **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
 - **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
-- **Site UI:** tekst 'Veza sa API-jem je aktivna' protivreči navedenom stanju i ne sme se tretirati kao dokaz API poziva, agent ACK-a ili upisa.
+- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ je dvosmislen i može opisivati Site/D1 čuvanje. Ne dokazuje OpenAI API poziv, poziv izvršioca, agent ACK ili task upis. Bez source/runtime potvrde ne proglašavati ceo banner netačnim; zameniti ga odvojenim, preciznim statusima.
 - **Odvojeni Worker:** `snail-city-communication` koristi `COMM_DB`; to nije Site `DB`. Worker status/health ne potvrđuje Site konekciju ili izvršioce, a ovaj vodič ne menja ni gasi Worker.
 
 ## Izvorni dokaz i QA granice
@@ -62,7 +64,7 @@ UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđe
 
 **Izvori i provenijencija:**
 - Osnovni SSOT pregled (jedan izvršilac, 18.12.): `test2@186c55b462672c5983942b0875197e9ffc9618b8` i `agenti@bfc322f277a7cca9c4c59332599faebe7ddd0f42`, 17 pročitanih ključnih dokumenata; [SC-BEH-01 linija 235](../../../docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) je imala nepostojeći link. Na **ovoj PR grani** link je ispravljen ka stvarnom katalogu u `tihidon/agenti`; nije izmenjen tekst pravila.
-- **Vlasnička potvrda statusa:** u prijavljenom `/team-chat/` se prikazuje 'Veza sa API-jem je aktivna', uz nedostajući ključ, nula izvršilaca i navod da ChatGPT `@mention` agenti nisu povezani. Vlasnik potvrđuje da pozivi API-jem izvršiocima nisu konfigurisani i da `@mention` agenti nisu povezani sa Site chat-om. To je potvrđeno stanje za evidenciju, ali nije naš nezavisni screenshot, DOM ili Site source read-back. Ne izvoditi status Site→Worker iz ovih činjenica.
+- **Vlasnička potvrda statusa:** prijavljeni `/team-chat/` banner glasi „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“, uz nedostajući OpenAI ključ, nula izvršilaca i navod da `@mention` agenti nisu povezani. Vlasnik potvrđuje da API pozivi izvršiocima nisu konfigurisani i da postojeći ChatGPT `@mention` agenti nisu povezani sa Site chat-om. Dostavljeni dijagnostički izveštaj beleži autentifikovani Chromium prikaz i screenshot prikazan u toj proveri; screenshot fajl nije priložen ovom PR-u. Aktuelni Site source/DOM nije ponovo pročitan u ovoj dokumentacionoj izmeni. Zato je banner dvosmislen, a ne nezavisno dokazan kao lažan: D1 čuvanje ne potvrđuje OpenAI API poziv ili izvršioca.
 - **Odvojeni sistem i NOVI READ-ONLY D1 dokaz:** komunikacioni Cloudflare Worker `snail-city-communication` koristi `COMM_DB` odvojeno od Site `DB`. Cloudflare D1 upit nad komunikacionom bazom pokazao je `agents=1`, `oauth_agent_links=1`, `messages=0`, `task_receipts=0`; tabele `tasks` i `task_events` nisu pronađene, `rows_written=0`. Ovo **ne** određuje broj registrovanih Site izvršilaca. D1 injektor nije korišćen za upis i ne može zameniti Site `DB`.
 - **Ograničenja izvršenja:** pri pokušaju Site source-a u odobrenom Git okruženju tim je dobio `SSL certificate problem: self-signed certificate in certificate chain`. Tim nije isključio TLS provere niti promenio fajlove/ključeve. Moja izolovana mrežna proba nije razrešila domen, spoljni GitHub Actions javni test je potvrdio anonimni HTTP 401, a Cloudflare Browser Rendering screenshot je vratio HTTP 429. To su tri **različita** rezultata; nijedan nije dokaz sadržaja prijavljenog interfejsa.
 
@@ -84,7 +86,7 @@ Dok ne postoje potvrđena registracija, dozvole, konfiguracija i stvarni poziv, 
 
 | Korak | Odgovorna stručna uloga / konkretna radnja | Obavezni dokaz za zatvaranje | Trenutno stanje |
 |---|---|---|---|
-| **S0 — baseline** | Koordinator + Site/Chromium QA: potvrdi projekat/URL, screenshot celog `/team-chat/` i mobilnog prikaza, redigovani DOM ili API state, stanje `DB`, ID trenutnog builda i tačnu grešku. | Screenshot, URL, vreme, verifikovan build/SHA, bez tajni. | Nalaz tima prijavljen; **originalni vizuelni dokaz u ovoj sesiji nije dostavljen**. |
+| **S0 — baseline** | Koordinator + Site/Chromium QA: potvrdi projekat/URL, screenshot celog `/team-chat/` i mobilnog prikaza, redigovani DOM ili API state, stanje `DB`, ID trenutnog builda i tačnu grešku. | Screenshot, URL, vreme, verifikovan build/SHA, bez tajni. | Dostavljeni dijagnostički izveštaj beleži autentifikovani Chromium prikaz i screenshot prikazan u toj proveri; originalni screenshot fajl nije priložen ovom PR-u. |
 | **S1 — TLS/proveren source** | Engineering/Architecture u **odobrenom Git okruženju**: proveri CA lanac/proxy/cert store i Git TLS config, reši poverenje preko odobrenog CA paketa, ponovi standardni `git fetch` uz uključenu validaciju; ili preuzmi aktuelni Site source kroz zvanični Sites export sa proverljivim SHA. | Uspešan TLS-verified fetch ili zvanični source export, aktuelni Site build/ref, originalni cert dijagnostički kod. | **NEIZVRŠENO**; prethodni TLS neuspeh sačuvan. |
 | **S2 — utvrdi vlasnika koda** | Engineering: u aktuelnom source-u identifikuj postojeću funkciju koja popunjava „Veza sa API-jem je aktivna“, `/api/state`, Site D1 `DB`, broj izvršilaca, API konfiguraciju i tok prikaza; zabeleži pozivaoce. | Tačne putanje/simboli i izvorni uslovi; ne uvoditi drugu statusnu logiku. | **NIJE IZVRŠENO** bez source-a. |
 | **S3 — najmanja Site korekcija** | Engineering + Design: izmeni **postojeću** statusnu komponentu da posebno prikazuje `DB`, izvršni API, broj registrovanih, ChatGPT veze i greške; bez aktiviranja API-ja ili skladištenja ključa u browseru. | Minimalni diff, baseline/kandidat, povratak na prethodnu verziju, nikakva promena `DB`/secrets. | **NIJE IZVRŠENO**. |
