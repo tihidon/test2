@@ -1,3 +1,4 @@
+import { handleLedger } from "./task-ledger.mjs";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };
 function response(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...extra } });
@@ -112,6 +113,7 @@ async function handleRequest(request, env, authenticatedPrincipal = null) {
     if (!path.startsWith("/v1/")) return response({ error:"not_found" }, 404);
     const agent = authenticatedPrincipal || await identify(request, env.COMM_DB);
     if (!agent) return response({ error:"unauthorized" }, 401, { "www-authenticate": 'Bearer realm="snail-city-communication"' });
+    if (path.startsWith("/v1/ledger/")) return handleLedger(request, env.COMM_DB, agent);
     if (path === "/v1/me" && method === "GET") return response({ agent_id:agent.agent_id, display_name:agent.display_name, role:agent.role });
     if (path === "/v1/agents" && method === "GET") {
       const rows = await env.COMM_DB.prepare("SELECT agent_id, display_name, role FROM agents WHERE enabled=1 ORDER BY agent_id LIMIT 100").all();
