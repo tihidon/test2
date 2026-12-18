@@ -131,3 +131,15 @@ Vidi [SC-BEH-01](SC-BEH-01-PONASANJE-AGENATA.md#sc-eeg-01--izvršna-pouzdanost-i
 ### Razgraničenje izvršnog stanja i odluke — referenca na SC-EEG-01 (kandidat)
 
 Jedan postojeći SC-DEC-01 zapis povezuje task/attempt, stvarni execution i governance identitet, odobreni scope, originalni dokaz poslednjeg potvrđenog efekta, zavisnosti i uslov nastavka. Za UNKNOWN/RECONCILE, drift, read-back, retry i internu proveru koristi dopunu u [SC-BEH-01 / SC-EEG-01](SC-BEH-01-PONASANJE-AGENATA.md); za freeze identitet koristi SC-INTEGRITY-01 §8, ne novi registar. SC-REPORT-01 je izvedeni prikaz, ne drugi autoritet. D8 i PMV su odvojeni od tehničkog stanja izvršavanja. Status kandidata, ne nova aktivna procedura.
+
+
+## Live Site v13 read-only follow-up — 18.12.2026
+
+- Site project `appgprj_6b201cbc02688191be7528b384f14646`, version 13; source commit `664cc8362efd67f567f87a1a627aa5320a475489`; deployment `appgdep_6b258ccc20088191be7528b384f14646`. Deployment metadata reports successful publication; this is not source-code review.
+- Sites read-only database overview returned binding `DB` and tables `coordination_audit`, `coordination_state`, `site_role_assignments`, `team_agents`, `team_messages`, `team_private_settings`, `team_tasks`. No table rows, columns, task contents, secrets or credentials were read by this operation.
+- In the logged Chromium UI, `/team-chat/` banner reads: „Site DB veza je aktivna · zadaci i poruke se čuvaju. AI izvršioci su pauzirani.“ The page says ordinary task/message saving does not call AI; `@` mentions are stored as ordinary messages; no executors are registered; executor polling is rejected; existing ChatGPT `@mention` sessions are not connected. A normal chat/task save does not require an OpenAI key.
+- A read-only refresh displayed two existing task entries as saved, sending paused, 0 attempts. No task or message was submitted, changed, or deleted. The dashboard displayed 0 open tasks and the handoffs page displayed none; the difference in task-list scope is **unresolved**, not evidence of data loss.
+- The current UI no longer shows the older „Veza sa API-jem je aktivna“ banner observed in the earlier checkpoint. This does not show who changed it or prove the source logic. Site v13 source checkout still failed standard TLS verification with `SSL certificate problem: self-signed certificate in certificate chain`; TLS verification was not disabled. No routes, direct read-after-write, executor API call, production database write, deployment action, formal D7/D8 review, or separate role ACK was performed.
+- Team Collaboration and Defensive Auditor profiles were applied sequentially by one executor for this documentary review. No independent agent/channel handoff or ACK occurred; Organic Asset QA is N/A because there was no 3D asset.
+
+**Classification:** UI states above are **OBSERVED** in the authenticated v13 page; binding/table names are **OBSERVED** by Sites inventory; underlying code path, table row counts, meaning of the dashboard counter, and route semantics remain **NOT VERIFIED**. The old v12 mismatch remains historical. No site or production data was changed.
