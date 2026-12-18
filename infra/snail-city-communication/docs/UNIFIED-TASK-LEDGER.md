@@ -1,6 +1,6 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
-**Status:** QA kandidat iz PR #41; izvorni kod i testovi su pripremljeni, ali **NIJE IZVRŠENA PRODUKCIONA SQL MIGRACIJA NITI OBJAVA SERVERA/SAJTA**. Čak i ako PR bude spojen, time nije potvrđena funkcija u postojećem ChatGPT Coordination Site-u. Merge, provereni CI, aktivna veza agenta, nezavisni D7 i vlasničko prihvatanje su odvojeni dokazi.
+**Status (18.12.2026):** QA kandidat; [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, nezavisni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
 
 ## Granica jednog izvora
 
