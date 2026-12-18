@@ -12,6 +12,7 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 | [PRAVILA-IGRE-TEST2.md](PRAVILA-IGRE-TEST2.md) | postojeće funkcije naspram referentne specifikacije |
 | [Dnevnik promena](../claude/dokument-promena.md) | rad i dokazi test2; stariji unosi su istorija |
 | [Alati](alati/README.md) | postojeće i istorijske provere |
+| [Koordinacioni Site / API Chat](../infra/snail-city-communication/docs/SITE-INTEGRACIJA-I-UPLOAD.md) | održavani ulaz za proveru privatnog Site-a, `/api/state`, odvojene komunikacione infrastrukture i odobreni zasebni Site upload; bez tvrdnje o aktivnoj integraciji |
 | [SC-FUNC-01 — test2 registar](tehnika/standardi/SC-FUNC-01-TEST2-REGISTAR.md) | generisani inventar funkcija, poziva i exact-body kandidata; pravilo u postojećem SC-FUNC-01 |
 | [SC-A10.1 — Kreacija puževa](tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#101-kreacija-pu%C5%BEeva--character--beauty-test2-kandidat-05122026) | fazni razvoj anatomije, klase, rasta, uzgoja i karaktera, kandidat |
 | [GAME-FIRST 3D — istraživačka vodilja](tehnika/GAME-FIRST-3D-ISTRAZIVACKA-VODILJA.md), [radionica](tehnika/GAME-FIRST-3D-ISTRAZIVACKA-VODILJA.md#radionica-za-3d-assete) | Zajednički istraživački kandidat za mobilne 3D modele, animacije, optimizaciju i dokazima uslovljenu korekciju arhitekture; upoznavanje svih uloga |
