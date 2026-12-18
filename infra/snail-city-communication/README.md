@@ -18,7 +18,7 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 
 - [PLAN-I-ARHITEKTURA.md](docs/PLAN-I-ARHITEKTURA.md) — izvori istine, granice i redosled.
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
-- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
+- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — kanonski cilj direktnog Site `DB`/`team_tasks` konektora (nije implementiran); Worker `COMM_DB` i API Chat su odvojeni.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
 - [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **PR #41 merged; funkcija ostaje QA kandidat i nije potvrđena na Site-u/Workeru**; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
@@ -26,6 +26,8 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
 **Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v12+ izvor nije pregledan za integraciju; v9 je istorijska referenca, ne aktuelni Site build. Detalji i provereni javni auth-wall su u [Site integracionom vodiču](docs/SITE-INTEGRACIJA-I-UPLOAD.md). Ne prepisivati Site `DB` niti njegov aktivni build.
+
+**Site task i veza izvršilaca — stanje odvojeno (18.12.2026):** Sites alat potvrđuje binding `DB` i postojeću tabelu `team_tasks`; to je read-only inventar, ne potvrda šeme/upisa iz Site runtime-a. Prema potvrdi vlasnika, API pozivi izvršiocima su **neaktivni / nisu konfigurisani**, a postojeći ChatGPT `@mention` agenti **nisu povezani sa Site chat-om**. Zato tekst UI-ja 'Veza sa API-jem je aktivna' nije dokaz i treba da bude označen kao netačan status. Zasebni Worker `snail-city-communication`/`COMM_DB` ne predstavlja Site `DB` niti povezanu agentsku vezu.
 
 ## Routes and controls
 
