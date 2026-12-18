@@ -15,7 +15,7 @@ Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i posto
 - **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
 - **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
 - **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
-- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ je dvosmislen i može opisivati Site/D1 čuvanje. Ne dokazuje OpenAI API poziv, poziv izvršioca, agent ACK ili task upis. Bez source/runtime potvrde ne proglašavati ceo banner netačnim; zameniti ga odvojenim, preciznim statusima.
+- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ potvrđuje aktivnu Site/D1 vezu i trajno čuvanje stanja u D1. Izraz „Veza sa API-jem je aktivna“ ne označava OpenAI API pozive, izvršioce, agent ACK ili task izvršenje. Vlasnička Chromium provera potvrđuje da API pozivi izvršiocima nisu aktivni/nije konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. UI treba da prikaže odvojene Site/D1, API izvršilac i ChatGPT agent statuse; D1 veza ne sme uključiti status izvršilaca.
 - **Odvojeni Worker:** `snail-city-communication` koristi `COMM_DB`; to nije Site `DB`. Worker status/health ne potvrđuje Site konekciju ili izvršioce, a ovaj vodič ne menja ni gasi Worker.
 
 ## Izvorni dokaz i QA granice
@@ -74,6 +74,7 @@ UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđe
 |---|---|---|
 | Site server uspešno čita sopstveni D1 `DB` | **Site baza: dostupna**; vreme poslednjeg čitanja | Iz ovoga ne izvoditi „API izvršilaca je aktivan“ |
 | `DB` binding postoji, ali nema uspešnog read-back-a u toj proveri | **Site baza: neprovereno** / greška čitanja prema stvarnom nalazu | Ne proglašavati čitanje uspešnim samo iz konfiguracije |
+| Site/D1 binding je aktivan i stanje se čuva | **Site/D1: AKTIVAN** | „Site/D1 veza je aktivna — stanje se čuva u D1“ |
 | Nedostaje konfiguracija/ključ za pozivanje izvršilaca | **Pozivanje izvršilaca: NEAKTIVNO — NIJE KONFIGURISANO** | „Veza sa API-jem je aktivna“ |
 | Registrovanih izvršilaca nema | **Registrovani izvršioci: 0** (samo ako broj potiče iz stvarnog server odgovora) | „Izvršioci dostupni“ |
 | ChatGPT `@mention` agenti nisu povezani na ovaj Site chat | **ChatGPT agenti: NISU POVEZANI SA SITE CHAT-OM** | „Komunikacija sa agentima je aktivna“ |
