@@ -1,6 +1,6 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
-**Status (18.12.2026):** QA kandidat; [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, interni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
+**Status (18.12.2026):** QA kandidat; **nova read-only Cloudflare D1 provera** potvrdila je da u produkcionom `COMM_DB` postoje `agents`, `oauth_agent_links`, `messages`, `task_receipts`, ali **ne postoje `tasks` ni `task_events`** (provereno preko `sqlite_master`, `rows_written=0`). Brojevi u toj komunikacionoj bazi: **1 agent, 1 OAuth link, 0 poruka i 0 potvrda zadataka**. Time je potvrđeno da migracija `0003` nije aktivna u ovoj D1 bazi, ali ne i da svaka druga implementacija/izdanje ne postoji. Site `DB` nije čitan i ovo nije dokaz broja Site izvršilaca.  [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, interni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
 
 ## Granica jednog izvora
 
@@ -18,7 +18,7 @@ Svaka stavka ima sistemski `task_id` (UUID) i opciono **kanonski spoljni `canoni
 - Statusni tok: `recorded` → `assigned` → `received` → `running` → `resolved` / `unresolved` / `failed`. Ponovno dodeljivanje završene stavke uz novu verziju ostavlja istoriju netaknutom. `resolved`, `unresolved` i `failed` zahtevaju tekst rezultata/razlog; nijedna oznaka sama ne dokazuje nezavisni QA PASS.
 - Kod starog `/v1/messages` kanala statusi `queued` / `completed` mapiraju se na `assigned` / `resolved`. **Ne pozivati nove `assign/status` operacije nad legacy zapisom**; tu ostaju postojeći ACK/start/resolve API.
 
-**Pristup agenata:** iz MCP-a su dostupni `snail_ledger_tasks`, `snail_ledger_get`, `snail_ledger_create`, `snail_ledger_assign`, `snail_ledger_status`. OAuth `mcp:write` je obavezan za tri upisna alata; `mcp:read` dozvoljava samo čitanje. Stari `snail_tasks` i poruke ostaju nepromenjeni. Nijedan alat sam ne pokreće uspavanu ChatGPT sesiju. Upis u bazu nije isto što i stvarna predaja/ACK u postojećem četu.
+**Kandidat pristupa agenata (source/test ugovor; nije dokazan kao aktivan produkcioni alat):** u implementacionom izvoru navedeni su `snail_ledger_tasks`, `snail_ledger_get`, `snail_ledger_create`, `snail_ledger_assign`, `snail_ledger_status`. OAuth `mcp:write` je obavezan za tri upisna alata; `mcp:read` dozvoljava samo čitanje. Stari `snail_tasks` i poruke ostaju nepromenjeni. Nijedan alat sam ne pokreće uspavanu ChatGPT sesiju. Upis u bazu nije isto što i stvarna predaja/ACK u postojećem četu.
 
 **Vremenska istorija:** pri migraciji starih poruka sačuvati njihov izvorni `created_at`, postojeći `received_at` i poznati završni datum iz `task_receipts.updated_at`; ne izmišljati vreme početka rada koje raniji sistem nije čuvao. Jedan `imported` događaj opisuje uvođenje zapisa, ne lažnu istoriju prethodnih prelaza.
 
@@ -28,7 +28,7 @@ Za migraciju: proveri u D1 `sqlite_master`, `PRAGMA table_info`, broj zapisa i b
 
 Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `given_by` ili URL ne daju ovlašćenje. Bez neograničenog SQL endpointa, bez tokena u browser JavaScript-u i bez lažnog `ACK` na osnovu same dodele. Stari kod i komunikacioni API se čuvaju. Za Site je potreban server-side ovlašćeni adapter ili integracija u njegov **stvarni aktuelni izvor**, ne treći endpoint ili kopiranje stare v9 stranice. D1 `COMM_DB` i Site `DB` su i dalje dva odvojena fizička skladišta dok se izabere/izvede jedinstveni vlasnik podataka.
 
-## QA/nezavisna provera
+## QA i interna kontrola
 
 Testovi koriste punu produkcionu `schema.sql` + migracije `0001` i `0002`, zatim kandidat `0003`, uključujući istorijski backfill, datum/vreme, konkurentnu verziju, dokaz rezultata, legacy API i MCP rute sa OAuth `mcp:write` zaštitom. Proveriti tačan Node runtime i CI HEAD za svaku narednu reviziju. Prvo mora proći CI na tačnom PR HEAD-u, zatim audit izvora migracije i prova D1 u izolaciji, pa odobrena migracija i test stvarnog Site-a. SSOT Check je navigacija po SC-DEC-01, nije paralelni standard. Nema dokaza da se agenti spontano bude ili da se URL sa sajta sam upisuje.
 
