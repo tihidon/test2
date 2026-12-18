@@ -20,7 +20,7 @@ Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i posto
 
 ## Izvorni dokaz i QA granice
 
-Aktuelni Site v12+ source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker rute i COMM_DB evidencija ostaju zaseban komunikacioni sistem, ne Site task implementacija.
+Aktuelni Site v12+ source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker rute i COMM_DB evidencija ostaju zaseban komunikacioni sistem, ne Site task implementacija. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 
