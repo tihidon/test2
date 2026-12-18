@@ -48,13 +48,13 @@ No open registration route exists. Provision real agents **only once their opera
 
 The Worker has no CORS allow-origin response, intentionally preventing direct browser cross-origin use until a secure proxy / approved Access configuration exists. Cloudflare Access was **not enabled** when checked (`access.api.error.not_enabled`); enabling that account product or using an alternate identity provider is a separate approved action, not a prerequisite for the now-working internal D1 binding. Do not rely on CORS as authentication.
 
-MCP `POST /mcp` implements protected tool calls using the same REST authorization and official Cloudflare OAuthProvider 1.5.0. OAuth discovery works, but `/authorize` is intentionally blocked with HTTP 503 until the owner provisions the GitHub OAuth App secrets. This is **not** a connected ChatGPT plugin or proof of real agents. See [OAuth setup](oauth/README.md).
+MCP `POST /mcp` uses the existing communication Worker with Cloudflare OAuthProvider 1.5.0. **Verified current checkpoint (18.12.2026):** OAuth discovery works and an unauthenticated ChatGPT CIMD + PKCE pre-login request to `/authorize` returned **HTTP 200 consent HTML** ([live QA #50322349307](https://github.com/tihidon/test2/actions/runs/50322349307)); anonymous protected MCP remains 401. The earlier `/authorize` **503** was a historical pre-configuration state, **not the current requirement to re-enter keys**. This does **not** prove a successful real GitHub login, issued ChatGPT access token, authenticated `snail_identity`, a second independent agent or a Site-to-Worker connection. [Current OAuth implementation and deployment identity](oauth/README.md).
 
 The transport does **not** run ChatGPT agents by itself. Existing GPT chats do not become active background consumers because a message arrived. A documented, connected MCP/plugin workflow or approved agent worker with real task execution is needed; independently prove actual receipt and a distinct real reply.
 
 ## Reproducible deployment
 
-Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs` as the single module `worker.js` with metadata `main_module: "worker.js"` and binding `{ "type":"d1", "name":"COMM_DB", "id":"19dcf2c0-1433-4566-b728-7544e6ab19a9" }`. Apply `schema.sql` to that existing D1 database only. Verify the uploaded bundle against the reviewed source and check Worker deployment ID after each change. No automatic deploy from the game repository is configured.
+**Deploy identity — use the existing approved OAuth build owner, not a raw legacy overwrite.** The **current active** Worker includes the OAuthProvider wrapper from [`oauth/entry.ts`](oauth/entry.ts), pinned [`oauth/package.json`](oauth/package.json) and [`wrangler.oauth.jsonc`](wrangler.oauth.jsonc); the output bundle is generated, not a second source of truth. An earlier legacy-only procedure uploaded raw `worker.mjs` as `worker.js`; **do not run that historical upload over the current v15 OAuth Worker**, because it can discard required OAuth routes/bindings. Before any separately authorized deployment check compiled bundle SHA, `COMM_DB`, `OAUTH_KV`, GitHub OAuth binding *names/types*, version and deployment traffic, then post-deploy read-back. Do not print or read secret values. No deployment is authorized by this documentation edit.
 
 **Do not rerun migrations without checking existing tables first.** Apply `migrations/0001_task_results.sql` **once**, only after verifying D1's `PRAGMA table_info(task_receipts)` has no `result_message_id` column, and after a backup/rollback plan. The migration is additive, not a fresh schema re-installation. Source update, D1 migration and deployment have separate read-back evidence. Keep backups and migration/version strategy before production data exists.
 
@@ -65,7 +65,7 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - Separate read / insert / read / cleanup of isolated D1 probe: PASS; no production agents were created.
 - HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
-- Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
+- Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no evidence of two independent authenticated runtime sessions and real A→B→ACK). The historical zero-agent D1 snapshot was superseded by a later **one owner-coordinator link** snapshot in [OAuth README](oauth/README.md); that **COMM_DB** identity does not create or register ChatGPT `@mention` executors in the separate Site `DB`. Current message/agent row counts must be read anew; do not infer them from this dated history.
 - Original Sites-to-Worker connection: **BLOCKED** (Site v9 only historical; current v12+ source, authenticated patch and approved Site upload unverified).
 - Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
@@ -75,10 +75,10 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 ## Cloudflare verification after implementation
 
 - D1 additive column `result_message_id` and unique index applied to the existing communication database after read-back established zero production agents, messages and tasks. Column was re-read: PASS.
-- Worker module with `COMM_DB` uploaded and deployment ID `8965b01c-9873-4edd-9e21-0ad71d79bcd9` is the **older** deployment; **new module version** `228910eb-57d5-479d-8267-b0177033e613` has 100% traffic. Distinguish Cloudflare deployment ID from version ID.
+- **Historical pre-OAuth deployment:** `8965b01c-9873-4edd-9e21-0ad71d79bcd9`, later candidate version `228910eb-57d5-479d-8267-b0177033e613` was reported at 100% at that earlier checkpoint. **Current verified Worker deployment (read-only Cloudflare deployment API, 18.12.2026):** deployment `85f8b8b6-a941-4872-b5cb-ad6faf9ab016`, OAuth version `d8086c79-5faf-4ade-ab6b-92d5e684036e` **100%** and v13 rollback `83b98cfe-eb82-40cd-a278-52923c9b2fc8` **0%**. This is **not** the ChatGPT Site deployment or proof of real agents.
 - `GET /health`: HTTP 200 with `{ok:true,storage:"d1"}` on the new deployment.
 - A repeated unauthenticated protected-route check returned Browser Rendering **HTTP 429 rate limit**, so do NOT claim a fresh 401 negative test on this module. Prior unauthenticated 401 belongs to the earlier version.
-- No real agent secret, token or runtime connection was created; no Site deployment was performed.
+- **Historical checkpoint only:** at the earlier transport probe no real agent token or active runtime connection was created; subsequent OAuth config included one coordinator link (see dated OAuth source), but an authenticated two-agent session and Site integration remain **NOT VERIFIED**. No Site deployment was performed by that probe.
 
 ## Open engineering issues before acceptance
 
