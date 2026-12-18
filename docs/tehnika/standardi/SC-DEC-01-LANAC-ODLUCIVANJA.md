@@ -31,11 +31,12 @@ Za stvarno tržišno izdanje igre pravni specijalista utvrđuje obavezujuće zah
 
 ### Sites API chat — read-back 18.12.2026 (OBSERVED; status otvoren)
 
-Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, nezavisni read-back je utvrdio:
+Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, provera je zabeležila:
 
-- D1 `coordination_state`, revizija 2, sadrži odluku vlasnika od 18.12.2026: „Nema API dok ne sredimo upis u DB preko DB injektora“.
+- Read-only D1 read-back tabele `coordination_state` pokazao je reviziju 2 sa zabeleženom odlukom od 18.12.2026: „Nema API dok ne sredimo upis u DB preko DB injektora“. Odluka je evidentirana pod ulogom koordinatora; zapis sam po sebi ne dokazuje identitet autora.
 - Ista revizija sadrži pravilo „Komunikacija sajt chat“ koje kaže da se zadaci dodeljuju/preuzimaju, ali nema naveden izvor.
 - Objavljeni chat prikazuje API/D1 vezu kao aktivnu i nudi kreiranje zadatka i @pominjanje. Read-back tabele `team_tasks` bio je prazan; postojanje D1 tabela i vidljivost kontrola ne dokazuju da su API rute funkcionalne, ugašene ili da je došlo do upisa.
+- Worker log read-back za prethodnih sedam dana sadržao je dve error-level stavke za POST `/api/team/tasks` i `/api/team/mention`; nema HTTP statusa ni uzroka, pa ovo ne dokazuje da je zahtev stigao do aplikacije ili da li je promenio stanje.
 - U ovoj proveri nije poslat POST zahtev; rezultat endpoint-a i mogući sporedni efekti su **NOT RUN**. Zato se UI i API stanje ne proglašavaju ni uspešnim ni neispravnim samo na osnovu prikazanih kontrola.
 
 **Usklađivanje:** do dokaza da je DB injektor upisni put i da vlasnička odluka dopušta ponovno uključenje, ovaj API chat nije odobren za agentske zadatke, poruke ili pominjanja. Njegove kontrole treba onemogućiti ili jasno označiti kao neaktivne. Ovaj zapis ne potvrđuje da je to već urađeno; za izmene sajta potreban je stvarni izvorni checkout i praktičan read-back. Nalaz nije D7/D8 prihvatanje.
