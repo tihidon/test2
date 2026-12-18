@@ -2,6 +2,7 @@ import { OAuthProvider, AuthorizationError, type OAuthHelpers, type AuthRequest 
 import { WorkerEntrypoint } from "cloudflare:workers";
 import legacyWorker, { authorizedMcp } from "../worker.mjs";
 import { readSessionCookie, cookieHeader, clearCookie } from "./session-cookie.mjs";
+import { isTrustedCimdClient } from "./client-policy.mjs";
 
 type AuthProps = { agentId: string; githubUserId: string };
 interface Env {
@@ -60,6 +61,8 @@ async function authorizeGet(request: Request, env: Env): Promise<Response> {
     if (error instanceof AuthorizationError) return jsonError(400, "invalid_oauth_request");
     throw error;
   }
+  // Deny other public CIMD domains before any client metadata fetch.
+  if (!isTrustedCimdClient(parsed.clientId)) return jsonError(403, "oauth_client_not_allowed");
   const client = await env.OAUTH_PROVIDER.lookupClient(parsed.clientId);
   if (!client) return jsonError(400, "unrecognized_oauth_client");
   const allowed = parsed.scope.filter(s => ALLOWED_SCOPES.has(s));
@@ -85,6 +88,7 @@ async function authorizePost(request: Request, env: Env): Promise<Response> {
   const session=readSessionCookie(request,id);
   if (!raw || !session) return jsonError(400, "invalid_session");
   const saved=JSON.parse(raw) as {parsed: AuthRequest; sessionHash:string};
+  if (!isTrustedCimdClient(saved.parsed?.clientId)) return jsonError(403,"oauth_client_not_allowed");
   if ((await sha256(session)) !== saved.sessionHash) return jsonError(400, "invalid_session");
   await env.OAUTH_KV.delete("sc:consent:"+id);
   if (decision!=="approve") return jsonError(403,"consent_denied");
@@ -104,6 +108,8 @@ async function githubCallback(request: Request, env: Env): Promise<Response> {
   const raw=await env.OAUTH_KV.get("sc:github:"+state);
   if (!raw) return jsonError(400,"expired_state");
   const saved=JSON.parse(raw) as {parsed: AuthRequest; sessionHash:string; consentId:string};
+  // Old in-flight states cannot bypass the newly enforced client allowlist.
+  if (!isTrustedCimdClient(saved.parsed?.clientId)) return jsonError(403,"oauth_client_not_allowed");
   // Server-owned KV connects the GitHub state to its original browser flow.
   if (!/^[a-f0-9]{48}$/.test(saved.consentId)) return jsonError(400,"invalid_session");
   const session=readSessionCookie(request,saved.consentId);
