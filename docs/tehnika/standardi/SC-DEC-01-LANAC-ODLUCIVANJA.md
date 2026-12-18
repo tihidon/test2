@@ -31,7 +31,7 @@ Za stvarno tržišno izdanje igre pravni specijalista utvrđuje obavezujuće zah
 
 ### Sites API chat — read-back 18.12.2026 (OBSERVED; status otvoren)
 
-Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, provera je zabeležila:
+Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, read-only provera je zabeležila (D1 read-back izvršen 18.12.2026; tabele `coordination_state` i `team_tasks`):
 
 - Read-only D1 read-back tabele `coordination_state` pokazao je reviziju 2 sa zabeleženom odlukom od 18.12.2026: „Nema API dok ne sredimo upis u DB preko DB injektora“. Odluka je evidentirana pod ulogom koordinatora; zapis sam po sebi ne dokazuje identitet autora.
 - Ista revizija sadrži pravilo „Komunikacija sajt chat“ koje kaže da se zadaci dodeljuju/preuzimaju, ali nema naveden izvor.
@@ -39,7 +39,7 @@ Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni comm
 - Worker log read-back za prethodnih sedam dana sadržao je dve error-level stavke za POST `/api/team/tasks` i `/api/team/mention`; nema HTTP statusa ni uzroka, pa ovo ne dokazuje da je zahtev stigao do aplikacije ili da li je promenio stanje.
 - U ovoj proveri nije poslat POST zahtev; rezultat endpoint-a i mogući sporedni efekti su **NOT RUN**. Zato se UI i API stanje ne proglašavaju ni uspešnim ni neispravnim samo na osnovu prikazanih kontrola.
 
-**Usklađivanje:** do dokaza da je DB injektor upisni put i da vlasnička odluka dopušta ponovno uključenje, ovaj API chat nije odobren za agentske zadatke, poruke ili pominjanja. Njegove kontrole treba onemogućiti ili jasno označiti kao neaktivne. Ovaj zapis ne potvrđuje da je to već urađeno; za izmene sajta potreban je stvarni izvorni checkout i praktičan read-back. Nalaz nije D7/D8 prihvatanje.
+**Usklađivanje:** u skladu sa evidentiranom odlukom, API chat nije odobren za agentske zadatke, poruke ili pominjanja dok se ne osposobi DB injektor i vlasnik ne odobri ponovno uključenje. Potrebno je blokirati i UI kontrole i `/api/team/*` upisne handlere; oznaka „neaktivno“ sama nije dovoljna. Posebna praktična provera mora potvrditi da blokirani zahtevi ne menjaju D1 stanje i ne pokreću AI obradu. Ovaj zapis ne potvrđuje da je blokada već implementirana; za izmenu sajta potreban je stvarni izvorni checkout, a za potvrdu read-back i praktičan test. Nalaz nije D7/D8 prihvatanje.
 
 ## Interna kvalifikacija D7 evaluatora (27.11.2026.)
 
