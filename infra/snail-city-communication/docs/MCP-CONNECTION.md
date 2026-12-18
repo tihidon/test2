@@ -6,7 +6,7 @@
 
 Vlasnik je uklonio komunikacionu D1 bazu i Worker binding `COMM_DB` 18.12.2026. Read-only provera je potvrdila da povezana Cloudflare lista D1 baza nema zapisa i da Worker nema D1 binding. Odvojeni Site binding `DB` i tabela `team_tasks` ostaju zaseban sistem; nisu menjani.
 
-Ponašanje Worker ruta posle uklanjanja nije provereno. Ne vraćati bazu, binding, migracije ili agentski transport i ne objavljivati Worker bez nove vlasničke odluke.
+Ograničeni post-removal nalaz: [CI 50385335220](https://github.com/tihidon/test2/actions/runs/50385335220), job `155448792303`, zabeležio je HTTP 503 na `/health` dok je stari oracle očekivao 200. To potvrđuje HTTP status, ne sadržaj odgovora ili funkcionalnost drugih ruta. QA kandidat eksplicitno proverava povučeni transport: tačan JSON `database_binding_missing` na health i REST čitanjima, OAuth discovery i anonimni MCP deny. Aktivni OAuth consent/callback/token testovi i stvarni agenti ostaju NOT RUN; njihovi prethodni testovi i istorijski dokazi ostaju sačuvani. Ovaj rezultat nije Site DB, autorizovani transport niti izvršenje agenta. Ne vraćati bazu, binding, migracije ili agentski transport i ne objavljivati Worker bez nove vlasničke odluke.
 
 ## Istorijski nalaz
 

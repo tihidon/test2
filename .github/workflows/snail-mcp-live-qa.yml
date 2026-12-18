@@ -12,11 +12,6 @@ on:
       - 'infra/snail-city-communication/**'
       - '.github/workflows/snail-mcp-live-qa.yml'
   workflow_dispatch:
-    inputs:
-      candidate_version:
-        description: 'Reviewed OAuth Worker version UUID already included in a deployment (0% allowed)'
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -30,13 +25,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
-      - name: Verify real public OAuth discovery and anonymous-deny controls
-        run: node infra/snail-city-communication/tests/live-mcp-readonly.mjs
-      - name: Test ChatGPT CIMD consent preflight (short-lived KV state only)
-        run: node infra/snail-city-communication/tests/live-oauth-consent-preflight.mjs
-      - name: Test consent click to public GitHub OAuth entry (no human login)
-        run: node infra/snail-city-communication/tests/live-oauth-github-hop.mjs
-      - name: Verify fixed OAuth concurrency, replay and callback in live Worker
-        env:
-          SNAIL_OAUTH_VERSION_OVERRIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_version || '' }}
-        run: node infra/snail-city-communication/tests/live-oauth-parallel-consent-fixed.mjs
+      # COMM_DB was explicitly retired on 2026-12-18.
+      # Preserve negative authorization and discovery checks; active OAuth
+      # probes that create consent state require a new approved transport.
+      - name: Verify retired D1 response, discovery and anonymous-deny controls
+        run: node infra/snail-city-communication/tests/live-mcp-readonly.mjs --retired-d1
+      - name: Record unavailable active transport coverage
+        run: echo 'NOT RUN - retired Worker D1; consent, callback, tokens, authenticated MCP and agent delivery'
