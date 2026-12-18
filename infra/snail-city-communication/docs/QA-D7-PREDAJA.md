@@ -12,10 +12,10 @@ Status: ZADRŽI ZA QA. Ovo je dokazna putanja za postojeći SC-DEC-01 zapis, ne 
 - Cloudflare Access: `access.api.error.not_enabled`; nema autorizacije za uključivanje pretplate.
 
 ## Otvorene kontrole
-**Ažurirano stanje 18.12.2026:** Stvarni agent A→B→A/ACK, nezavisni Defensive Auditor/Reliability D7 i vlasnički D8 **NISU DOKAZANI**. Aktuelni Site source (prijavljena novija v12+ verzija), njegov UI patch/read-back, zaseban Site upload i prijavljeni Chromium prikaz **NISU IZVRŠENI**. **Za razliku od starijeg checkpointa:** [Worker PR #38](https://github.com/tihidon/test2/pull/38) je MERGED i [post-merge CI](https://github.com/tihidon/test2/actions/runs/50192288046) je SUCCESS za integrisani SHA `adf8780cdba3489edd340337ce84f61b63da0cde`; read-only Cloudflare deploy sada pokazuje Worker v15 (100%). To NIJE Site deploy niti formalna D7 potvrda. Raniji izolovani 6/6 i Site v11 statusi iz ovog dokumenta ostaju datirani istorijski dokazi, ne tekući gate.
+**Ažurirano stanje 18.12.2026:** Stvarni agent A→B→A/ACK, zasebni Defensive Auditor, interna Reliability/D7 provera **stvarne komunikacije i Site runtime-a**, kao i vlasnički D8 **NISU DOKAZANI** (ciljani dokumentacioni D7 pregled PR #43 se ne prenosi na živ sistem). Aktuelni Site source (prijavljena novija v12+ verzija), njegov UI patch/read-back, zaseban Site upload i prijavljeni Chromium prikaz **NISU IZVRŠENI**. **Za razliku od starijeg checkpointa:** [Worker PR #38](https://github.com/tihidon/test2/pull/38) je MERGED i [post-merge CI](https://github.com/tihidon/test2/actions/runs/50192288046) je SUCCESS za integrisani SHA `adf8780cdba3489edd340337ce84f61b63da0cde`; read-only Cloudflare deploy sada pokazuje Worker v15 (100%). To NIJE Site deploy niti formalna D7 potvrda. Raniji izolovani 6/6 i Site v11 statusi iz ovog dokumenta ostaju datirani istorijski dokazi, ne tekući gate.
 
 ## Uloge
-Architecture/Engineering — stvarni kod i mreža. Coordinator — identitet i handoff. SSOT — jedan vlasnik i linkovi. Defensive Auditor — statički, redigovano, bez mreže, shell-a ili upisa. Reliability — odvojeni D7. Vlasnik — D8 i odobrenje objave.
+Architecture/Engineering — stvarni kod i mreža. Coordinator — identitet i handoff. SSOT — jedan vlasnik i linkovi. Defensive Auditor — statički, redigovano, bez mreže, shell-a ili upisa. Reliability — interna D7 provera originala po SC-DEC-01 (drugi agent nije univerzalni preduslov). Vlasnik — D8 i odobrenje objave.
 
 Ne predstavljati lokalne sintetičke testove kao komunikaciju stvarnih agenata.
 
