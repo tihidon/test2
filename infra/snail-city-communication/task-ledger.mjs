@@ -6,7 +6,7 @@ const VALID_KEY = /^[A-Za-z0-9_-]{8,128}$/;
 const VALID_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{1,79}$/;
 const SOURCE = new Set(["chat", "site", "coordinator", "api", "database", "other"]);
 const FINAL = new Set(["resolved", "unresolved", "failed"]);
-const TASK_COLUMNS = "task_id,title,description,source_channel,source_ref,given_by,created_by,assigned_to,status,version,created_at,updated_at,received_at,started_at,finished_at,last_note,evidence_ref,legacy_message_id";
+const TASK_COLUMNS = "task_id,canonical_task_id,title,description,source_channel,source_ref,given_by,created_by,assigned_to,status,version,created_at,updated_at,received_at,started_at,finished_at,last_note,evidence_ref,legacy_message_id";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:HEADERS});}
 function str(v,max){return typeof v==="string" && v.length<=max ? v.trim() : null;}
 function key(v){return typeof v==="string" && VALID_KEY.test(v);}
@@ -39,28 +39,35 @@ async function createTask(db,agent,request){
   const sourceRef=p.source_ref==null?null:str(p.source_ref,1024);
   const givenBy=p.given_by==null?null:str(p.given_by,160);
   const assignedTo=p.assigned_to==null?null:p.assigned_to;
+  const canonicalId=p.canonical_task_id==null?null:p.canonical_task_id;
   if(!title||description===null||!SOURCE.has(sourceChannel)||
      (p.source_ref!=null&&!sourceRef)||(p.given_by!=null&&!givenBy)||
-     (assignedTo!==null&&(!VALID_ID.test(assignedTo))))return json({error:"invalid_payload"},400);
+     (assignedTo!==null&&(!VALID_ID.test(assignedTo)))||
+     (canonicalId!==null&&(!VALID_ID.test(canonicalId))))return json({error:"invalid_payload"},400);
   if(assignedTo){
     const target=await db.prepare("SELECT agent_id FROM agents WHERE agent_id=? AND enabled=1").bind(assignedTo).first();
     if(!target)return json({error:"assignee_not_found"},404);
   }
-  const normalized=[title,description,sourceChannel,sourceRef,givenBy,assignedTo];
+  const normalized=[title,description,sourceChannel,sourceRef,givenBy,assignedTo,canonicalId];
   const hash=await fingerprint(normalized);
   const prev=await replay(db,p.idempotency_key,hash,null,agent);
   if(prev)return prev;
+  if(canonicalId){
+    const existing=await db.prepare("SELECT task_id FROM tasks WHERE canonical_task_id=?").bind(canonicalId).first();
+    if(existing)return json({error:"task_identity_already_recorded"},409);
+  }
   const id=crypto.randomUUID(),eventId=crypto.randomUUID(),status=assignedTo?"assigned":"recorded";
   try{
     await db.batch([
-      db.prepare("INSERT INTO tasks(task_id,title,description,source_channel,source_ref,given_by,created_by,assigned_to,status,create_key,create_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(id,title,description,sourceChannel,sourceRef,givenBy,agent.agent_id,assignedTo,status,p.idempotency_key,hash),
+      db.prepare("INSERT INTO tasks(task_id,canonical_task_id,title,description,source_channel,source_ref,given_by,created_by,assigned_to,status,create_key,create_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,canonicalId,title,description,sourceChannel,sourceRef,givenBy,agent.agent_id,assignedTo,status,p.idempotency_key,hash),
       db.prepare("INSERT INTO task_events(event_id,task_id,actor_id,action,from_status,to_status,note,evidence_ref,idempotency_key,detail_hash) VALUES(?,?,?,'created',NULL,?,NULL,NULL,?,?)")
         .bind(eventId,id,agent.agent_id,status,p.idempotency_key,hash)
     ]);
   }catch{
     const prevAfter=await replay(db,p.idempotency_key,hash,null,agent);
     if(prevAfter)return prevAfter;
+    if(canonicalId && await db.prepare("SELECT task_id FROM tasks WHERE canonical_task_id=?").bind(canonicalId).first())return json({error:"task_identity_already_recorded"},409);
     return json({error:"write_failed"},409);
   }
   return json({task:await load(db,id),created:true},201);

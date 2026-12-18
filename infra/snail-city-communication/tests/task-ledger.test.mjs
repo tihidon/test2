@@ -106,3 +106,12 @@ test('Resolved requires result text, not merely a green status flag',async()=>{
   assert.equal(f.raw.prepare('SELECT status FROM tasks WHERE task_id=?').get(id).status,'running');
   f.raw.close();
 });
+
+test('Canonical task ID prevents duplicate logical tasks across sources',async()=>{
+  const f=setup();const first=await f.call('/v1/ledger/tasks','coord','POST',make('canonical_chat_001',{canonical_task_id:'SC-2026-001'}));
+  assert.equal(first.status,201);assert.equal(first.data.task.canonical_task_id,'SC-2026-001');
+  const again=await f.call('/v1/ledger/tasks','coord','POST',make('canonical_site_002',{canonical_task_id:'SC-2026-001',source_channel:'site'}));
+  assert.equal(again.status,409);assert.equal(again.data.error,'task_identity_already_recorded');
+  assert.equal(f.raw.prepare('SELECT COUNT(*) AS n FROM tasks').get().n,1);
+  f.raw.close();
+});

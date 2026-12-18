@@ -44,7 +44,7 @@ const MCP_TOOLS = [
 
   { name: "snail_ledger_tasks", description: "Read the unified task ledger assigned to or created by this agent.", inputSchema:{type:"object",properties:{},additionalProperties:false} },
   { name: "snail_ledger_get", description: "Read one task and immutable event history.", inputSchema:{type:"object",properties:{task_id:{type:"string"}},required:["task_id"],additionalProperties:false} },
-  { name: "snail_ledger_create", description: "Record a task from a chat, site or another source (not proof of agent ACK).", inputSchema:{type:"object",properties:{title:{type:"string"},description:{type:"string"},source_channel:{type:"string",enum:["chat","site","coordinator","api","database","other"]},source_ref:{type:"string"},given_by:{type:"string"},assigned_to:{type:"string"},idempotency_key:{type:"string"}},required:["title","source_channel","idempotency_key"],additionalProperties:false} },
+  { name: "snail_ledger_create", description: "Record a task from a chat, site or another source (not proof of agent ACK).", inputSchema:{type:"object",properties:{title:{type:"string"},description:{type:"string"},source_channel:{type:"string",enum:["chat","site","coordinator","api","database","other"]},source_ref:{type:"string"},given_by:{type:"string"},assigned_to:{type:"string"},canonical_task_id:{type:"string"},idempotency_key:{type:"string"}},required:["title","source_channel","idempotency_key"],additionalProperties:false} },
   { name: "snail_ledger_assign", description: "Assign or reassign a task if coordinator or original creator.", inputSchema:{type:"object",properties:{task_id:{type:"string"},assigned_to:{type:"string"},expected_version:{type:"integer"},idempotency_key:{type:"string"},note:{type:"string"}},required:["task_id","assigned_to","expected_version","idempotency_key"],additionalProperties:false} },
   { name: "snail_ledger_status", description: "Acknowledge, start or resolve a task assigned to this agent; terminal results require a note.", inputSchema:{type:"object",properties:{task_id:{type:"string"},status:{type:"string",enum:["received","running","resolved","unresolved","failed"]},expected_version:{type:"integer"},idempotency_key:{type:"string"},note:{type:"string"},evidence_ref:{type:"string"}},required:["task_id","status","expected_version","idempotency_key"],additionalProperties:false} }
 ];
@@ -100,7 +100,7 @@ async function handleMcp(request, env, authenticatedPrincipal = null) {
       if (!MCP_ID.test(args.task_id) || Object.keys(args).length!==1) return mcpResponse(input.id,null,{code:-32602,message:"Invalid ledger task ID"});
       path="/v1/ledger/tasks/"+args.task_id;break;
     case "snail_ledger_create":
-      if (Object.keys(args).some(k=>!["title","description","source_channel","source_ref","given_by","assigned_to","idempotency_key"].includes(k)))
+      if (Object.keys(args).some(k=>!["title","description","source_channel","source_ref","given_by","assigned_to","canonical_task_id","idempotency_key"].includes(k)))
         return mcpResponse(input.id,null,{code:-32602,message:"Unknown create field"});
       method="POST";path="/v1/ledger/tasks";payload=args;break;
     case "snail_ledger_assign":
