@@ -1,16 +1,24 @@
-# Uključivanje API Chat-a u postojeći Site — zaseban upload
+# Site DB konektor za zadatke — cilj, nije implementirano
 
-**Provereni original:** Site v9 source ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d`. Sadrži `web/index.html`, `scripts/worker-template.js`, `scripts/build_worker.py`, `.openai/hosting.json`, `drizzle/`, `server/asset-sources.mjs`, `web/asset-inspector/`. Novije verzije Site-a (v11 i prijavljeni v12+) imaju odvojeni status; njihov aktuelni izvor u ovoj proveri nije pročitan. Provereni v9 ZIP je istorijska referenca, ne tekući build.
+**Istorijski izvor:** Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site v11/v12+ imaju odvojen status; v9 je istorijska referenca i nije patch baza za aktuelni build.
 
-## Bezbedna adaptacija
-1. Uzmi poslednji stvarno odobren Site source, proveri hash, postojeći chat i API. Proširi **njega**.
-2. Site čuva `/api/state` i svoj `DB`; komunikacioni Worker čuva poruke/zadatke u odvojenom `COMM_DB` i kratkotrajno OAuth stanje u `OAUTH_KV`. To nisu Site `DB` ni nova Site baza. Po potrebi razviti odobren serverski adapter na stvarnom vlasniku integracije, ne novi frontend ili paralelni registar.
-3. Site verifikuje korisničku prijavu i server-side prava. Samo server ima kredencijal za komunikacioni backend. Nikada direktno token u web HTML/JS, javni ZIP, Git ili logs. Ne verovati spolja prosleđenom `oai-authenticated-user-id` bez garancije hosta.
-4. UI odvojeno pokazuje: API dostupnost, upis u DB, ACK primaoca, stvarni odgovor i read-back. `/health` ne znači da agenti razgovaraju.
-5. Izgradi artefakt postojećim `scripts/build_worker.py`, uporedi baseline i build SHA; testiraj auth, poruke, idempotentnost, restart, UI u Chromium-u i regressiju Asset Inspector-a.
-6. Posle odobrenog izvora, QA, D7 i D8: **poseban Site upload** na isti projekat `appgprj_6b201cbc026881918834d81c30b1779b`, ne u Cloudflare Pages `test2`. Proveri objavljeni artefakt; tek potom PMV.
+## Izabrani cilj
 
-**Status Site integracije:** **NIJE PROVERENO / NIJE IZVRŠENO** u ovom izvršnom kontekstu. Aktuelni vlasnički Site source, ovlašćeni kanal za njegovu izmenu i stvarni Site → Worker rezultat nisu potvrđeni. To nije dokaz da sajt ili API ne rade i ne opravdava oznaku `NIJE POVEZANO` bez stvarnog nalaza.
+Vlasnički cilj je evidencija i dodela zadataka preko **postojećeg Site binding-a `DB` i postojeće tabele `team_tasks`**. Sites alat može da pročita DB inventar i potvrđuje postojanje tabele; tačna kolona-šema i autorizovani Site write path nisu provereni.
+
+Jedini izabrani Site task put je serverski, parametrizovani SQL konektor nad tom postojećom tabelom, nakon provere šeme, autentifikacije i ovlašćenja. To je **cilj, ne postojeća funkcionalnost**: konektor nije implementiran, Site source nije izmenjen ili objavljen i produkcioni upis nije obavljen. Ne praviti paralelnu tabelu/bazu, REST rutu ili Worker/API Chat posrednik za ovaj Site task tok.
+
+## Potvrđeno stanje veza
+
+- **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
+- **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
+- **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
+- **Site UI:** tekst 'Veza sa API-jem je aktivna' protivreči navedenom stanju i ne sme se tretirati kao dokaz API poziva, agent ACK-a ili upisa.
+- **Odvojeni Worker:** `snail-city-communication` koristi `COMM_DB`; to nije Site `DB`. Worker status/health ne potvrđuje Site konekciju ili izvršioce, a ovaj vodič ne menja ni gasi Worker.
+
+## Izvorni dokaz i QA granice
+
+Aktuelni Site v12+ source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker rute i COMM_DB evidencija ostaju zaseban komunikacioni sistem, ne Site task implementacija.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 
@@ -54,7 +62,7 @@ UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđe
 
 **Izvori i provenijencija:**
 - Osnovni SSOT pregled (jedan izvršilac, 18.12.): `test2@186c55b462672c5983942b0875197e9ffc9618b8` i `agenti@bfc322f277a7cca9c4c59332599faebe7ddd0f42`, 17 pročitanih ključnih dokumenata; [SC-BEH-01 linija 235](../../../docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md) je imala nepostojeći link. Na **ovoj PR grani** link je ispravljen ka stvarnom katalogu u `tihidon/agenti`; nije izmenjen tekst pravila.
-- **Noviji nalaz tima koji je dostavio vlasnik:** u prijavljenom `/team-chat/` piše „Veza sa API-jem je aktivna“, dok istovremeno piše da ključ nedostaje, da registrovanih izvršilaca nema i da ChatGPT `@mention` agenti nisu povezani. Tim prijavljuje da Site ima čitljiv D1 binding `DB`, ali da pozivanje izvršilaca preko API-ja nije konfigurisano. Ovo je **prijava sa druge sesije**, a ne moj samostalno dobijeni screenshot ili read-back aktuelnog Site source-a. Sačuvati originalni screenshot/DOM/poziv, bez tajni, pre koda.
+- **Vlasnička potvrda statusa:** u prijavljenom `/team-chat/` se prikazuje 'Veza sa API-jem je aktivna', uz nedostajući ključ, nula izvršilaca i navod da ChatGPT `@mention` agenti nisu povezani. Vlasnik potvrđuje da pozivi API-jem izvršiocima nisu konfigurisani i da `@mention` agenti nisu povezani sa Site chat-om. To je potvrđeno stanje za evidenciju, ali nije naš nezavisni screenshot, DOM ili Site source read-back. Ne izvoditi status Site→Worker iz ovih činjenica.
 - **Odvojeni sistem i NOVI READ-ONLY D1 dokaz:** komunikacioni Cloudflare Worker `snail-city-communication` koristi `COMM_DB` odvojeno od Site `DB`. Cloudflare D1 upit nad komunikacionom bazom pokazao je `agents=1`, `oauth_agent_links=1`, `messages=0`, `task_receipts=0`; tabele `tasks` i `task_events` nisu pronađene, `rows_written=0`. Ovo **ne** određuje broj registrovanih Site izvršilaca. D1 injektor nije korišćen za upis i ne može zameniti Site `DB`.
 - **Ograničenja izvršenja:** pri pokušaju Site source-a u odobrenom Git okruženju tim je dobio `SSL certificate problem: self-signed certificate in certificate chain`. Tim nije isključio TLS provere niti promenio fajlove/ključeve. Moja izolovana mrežna proba nije razrešila domen, spoljni GitHub Actions javni test je potvrdio anonimni HTTP 401, a Cloudflare Browser Rendering screenshot je vratio HTTP 429. To su tri **različita** rezultata; nijedan nije dokaz sadržaja prijavljenog interfejsa.
 
