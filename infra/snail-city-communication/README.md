@@ -18,14 +18,14 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 
 - [PLAN-I-ARHITEKTURA.md](docs/PLAN-I-ARHITEKTURA.md) — izvori istine, granice i redosled.
 - [UVODJENJE-NOVIH-ALATA.md](docs/UVODJENJE-NOVIH-ALATA.md) — kratki obrazac SC-KG-01 bez paralelnog standarda.
-- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — adapter za postojeći Site i poseban upload.
+- [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — **izbor vlasnika: konektor koji koristi SQL nad postojećom bazom Coordination Site-a** za zadatke; stari API Chat plan je zasebna istorija.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
 - [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **QA kandidat u PR #41**, ne aktivni Site/Worker; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
 - [OAuth GitHub prijava](oauth/README.md) — source, KV, D1 identity binding, official OAuthProvider, verified metadata and required owner setup. No confidential values.
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
-**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site koristi sopstveni `DB` i `/api/state`. Noviji Site v11 original nije bio dostupan za source integraciju. Ne prepisivati Site `DB` niti njegov aktivni build.
+**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site poseduje sopstvenu bazu `DB`; njeno tačno aktuelno SQL skladište i šemu treba proveriti na aktuelnom Site izvoru. **Za evidenciju zadataka cilj je SQL konektor ka postojećoj bazi sajta**, a ne HTTP ruta za stanje ili zaseban COMM_DB. Noviji Site source nije potvrđen za izmenu. Ne prepisivati Site `DB` niti njegov aktivni build.
 
 ## Routes and controls
 
