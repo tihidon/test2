@@ -1,0 +1,17 @@
+{
+  // OAuth-enabled build of the EXISTING communication Worker, not a new backend.
+  "name": "snail-city-communication",
+  "main": "oauth/dist/worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "kv_namespaces": [{
+    "binding": "OAUTH_KV",
+    "id": "829c9e1fe74540dd86feff0996c4b2e9"
+  }],
+  "d1_databases": [{
+    "binding": "COMM_DB",
+    "database_name": "snail-city-communication",
+    "database_id": "19dcf2c0-1433-4566-b728-7544e6ab19a9"
+  }]
+}
