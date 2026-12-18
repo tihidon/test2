@@ -1,5 +1,7 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
+> **Izbor arhitekture za aktivni Coordination Site (vlasnik, 18.12.2026):** evidenciju zadataka realizovati **u postojećoj SQL bazi sajta preko kontrolisanog SQL konektora**, ne preko dodatne D1 baze, REST rute ili posebnog API Chat plugina. Direktni četovi i drugi kanali ostaju validni izvori zadataka. Detaljniji opis: [Site — SQL konektor](SITE-INTEGRACIJA-I-UPLOAD.md#važeći-zahtev-vlasnika--18122026). **Ostatak ovog dokumenta opisuje odvojeni, ranije spojeni COMM_DB kandidat iz PR #41 i nije nalog za njegovu produkcionu migraciju/objavu.** Postojeće tvrdnje o source kodu ostaju istorijski tačne za taj kandidat, ali ne definišu Site integraciju.
+
 **Status:** QA kandidat iz PR #41; izvorni kod i testovi su pripremljeni, ali **NIJE IZVRŠENA PRODUKCIONA SQL MIGRACIJA NITI OBJAVA SERVERA/SAJTA**. Čak i ako PR bude spojen, time nije potvrđena funkcija u postojećem ChatGPT Coordination Site-u. Merge, provereni CI, aktivna veza agenta, nezavisni D7 i vlasničko prihvatanje su odvojeni dokazi.
 
 ## Granica jednog izvora
