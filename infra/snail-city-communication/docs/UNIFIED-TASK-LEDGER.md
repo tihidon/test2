@@ -1,6 +1,6 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
-**Status:** implementirano u izolovanoj QA grani; **NIJE MIGRIRANO/OBJAVLJENO**. Ovo nije izmena aktuelnog ChatGPT Coordination Site-a.
+**Status:** QA kandidat iz PR #41; izvorni kod i testovi su pripremljeni, ali **NIJE IZVRŠENA PRODUKCIONA SQL MIGRACIJA NITI OBJAVA SERVERA/SAJTA**. Čak i ako PR bude spojen, time nije potvrđena funkcija u postojećem ChatGPT Coordination Site-u. Merge, provereni CI, aktivna veza agenta, nezavisni D7 i vlasničko prihvatanje su odvojeni dokazi.
 
 ## Granica jednog izvora
 
