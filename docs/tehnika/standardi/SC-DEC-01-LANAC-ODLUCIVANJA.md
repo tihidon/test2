@@ -29,22 +29,22 @@ Za sve uloge: u postojećem SC-DEC-01 zapisu evidentiraj svaku materijalnu anoma
 Za stvarno tržišno izdanje igre pravni specijalista utvrđuje obavezujuće zahteve tržišta, platforme ili ugovora. Zahtev, izvor i obim evidentira vlasnik u zapisu izdanja.
 
 
-### Sites API chat — read-back 18.12.2026 (OBSERVED; status otvoren)
+### Sites API chat — ispravljen status i read-back 18.12.2026 (OBSERVED; status otvoren)
 
 Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, read-only provera je zabeležila (D1 read-back izvršen 18.12.2026; tabele `coordination_state` i `team_tasks`):
 
 - Read-only D1 read-back tabele `coordination_state` pokazao je reviziju 2 sa zabeleženom odlukom od 18.12.2026: „Nema API dok ne sredimo upis u DB preko DB injektora“. Odluka je evidentirana pod ulogom koordinatora; zapis sam po sebi ne dokazuje identitet autora.
 - Ista revizija sadrži pravilo „Komunikacija sajt chat“ koje kaže da se zadaci dodeljuju/preuzimaju, ali nema naveden izvor.
-- Objavljeni chat prikazuje API/D1 vezu kao aktivnu i nudi kreiranje zadatka i @pominjanje. Read-back tabele `team_tasks` bio je prazan; postojanje D1 tabela i vidljivost kontrola ne dokazuju da su API rute funkcionalne, ugašene ili da je došlo do upisa.
+- Objavljeni chat prikazuje „Veza sa API-jem je aktivna“, ali istovremeno kaže da ključ nedostaje, nema registrovanih izvršilaca i da postojeći ChatGPT @mention agenti nisu povezani. Po ispravci vlasnika, pozivi API izvršiocima su neaktivni/nije konfigurisani. Site D1 binding `DB` postoji i dostupan je Sites read-only čitanju; to ne znači da su izvršioci povezani niti da API pozivi rade. UI trenutno meša ova odvojena stanja. Read-back tabele `team_tasks` bio je prazan.
 - Worker log read-back za prethodnih sedam dana sadržao je dve error-level stavke za POST `/api/team/tasks` i `/api/team/mention`; nema HTTP statusa ni uzroka, pa ovo ne dokazuje da je zahtev stigao do aplikacije ili da li je promenio stanje.
-- U ovoj proveri nije poslat POST zahtev; rezultat endpoint-a i mogući sporedni efekti su **NOT RUN**. Zato se UI i API stanje ne proglašavaju ni uspešnim ni neispravnim samo na osnovu prikazanih kontrola.
+- Cloudflare D1 injektor dostupan vlasniku cilja bazu `snail-city-communication`, a ne Site binding `DB`; vlasnik potvrđuje da injektor nije korišćen za upis. U ovoj proveri nije poslat POST zahtev; route-level ponašanje i mogući sporedni efekti su **NOT RUN**. Vlasnički naveden operativni status (izvršioci neaktivni/nepodešeni) ne zamenjuje praktičnu proveru ruta.
 
 
 - SSOT stranica označava izvore kao provereno poreklo, ali pinovi su `test2@d236540f` i `agenti@7235aac3`; glave proverene u ovom auditu bile su `test2@186c55b` i `agenti@bfc322f`. Ovo potvrđuje da linkovi ne ciljaju trenutne glave, ali ne dokazuje sadržinsku razliku standarda.
 - Pregled drugih stranica uživo: dashboard prikazuje 0 otvorenih zadataka, neuspešnih testova, verzija i prihvaćenih predaja; istorije predaja i komentara su prazne. Obrasci za predaju GLB-a, smenu i odluke su prikazani, ali njihovo produkciono čuvanje ovde nije testirano.
 - Asset Inspector se sam označava kao read-only integracioni kandidat v0.3; lokalni GLB unos je dostupan, R2 katalog je onemogućen zbog nedostupne autorizovane veze, a WebGL2 je nedostupan u ovom cloud-browser okruženju. Stranica navodi da Scanner V4.1 LAB nije povezan. Ovo ne dokazuje kvar R2/WebGL2 za druge korisnike.
 
-**Usklađivanje:** u skladu sa evidentiranom odlukom, API chat nije odobren za agentske zadatke, poruke ili pominjanja dok se ne osposobi DB injektor i vlasnik ne odobri ponovno uključenje. Potrebno je blokirati i UI kontrole i `/api/team/*` upisne handlere; oznaka „neaktivno“ sama nije dovoljna. Posebna praktična provera mora potvrditi da blokirani zahtevi ne menjaju D1 stanje i ne pokreću AI obradu. Ovaj zapis ne potvrđuje da je blokada već implementirana; za izmenu sajta potreban je stvarni izvorni checkout, a za potvrdu read-back i praktičan test. Nalaz nije D7/D8 prihvatanje.
+**Usklađivanje:** UI mora odvojeno prikazati: (1) Site D1 binding `DB` dostupan je za čitanje kroz Sites alat; (2) API izvršioci su neaktivni/nije konfigurisani; (3) ChatGPT @mention agenti nisu povezani. Ne prikazivati „Veza sa API-jem je aktivna“ kao da označava dostupnost izvršilaca. DB injektor za `snail-city-communication` nije put za upis u Site `DB`. API chat nije odobren za agentske zadatke, poruke ili pominjanja dok se ne razjasni upis u D1 preko predviđenog injektora i vlasnik ne odobri ponovno uključenje. Route-level praktična provera i izmene sajta ostaju otvorene. Nalaz nije D7/D8 prihvatanje.
 
 ## Interna kvalifikacija D7 evaluatora (27.11.2026.)
 
