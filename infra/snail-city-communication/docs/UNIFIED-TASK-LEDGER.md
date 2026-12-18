@@ -4,7 +4,7 @@
 
 ## Granica jednog izvora
 
-Zadaci koji su poslati kao stare API poruke i zadaci primljeni direktno u četu, preko sajta ili od vlasnika prikazuju se u jednom registru `tasks` u **postojećoj** komunikacionoj bazi `COMM_DB`. Istorija događaja je u `task_events`; stari transport `messages/task_receipts` ostaje i sinhronizuje se SQL triggerima. Ovo **ne znači** da je druga, postojeća baza Coordination Site-a integrisana: njen aktuelni kod još mora da se utvrdi pre povezivanja i UI izmene. Ne praviti treći registar niti mešati podatke bez migracije.
+**Ciljni ugovor kandidata, NIJE aktivno produkciono stanje:** nakon zasebno odobrene migracije `0003`, zadaci iz starog API-ja, četa, sajta i od vlasnika **trebalo bi** da se prikazuju kroz jedinstveni `tasks` registar u postojećem `COMM_DB`, sa događajima u `task_events` i sinhronizacijom legacy poruka/receipta preko SQL triggera. **Trenutni read-only D1 nalaz: tabele `tasks` i `task_events` ne postoje; objedinjeni ledger nije operativan na tom deploymentu.** Nije dozvoljeno automatsko izvršavanje migracije ili tvrđenje o sinhronizaciji pre njenog realnog testiranja. Ovo **ne znači** da je druga, postojeća baza Coordination Site-a integrisana: njen aktuelni kod još mora da se utvrdi pre povezivanja i UI izmene. Ne praviti treći registar niti mešati podatke bez migracije.
 
 ## Minimalni ugovor
 
