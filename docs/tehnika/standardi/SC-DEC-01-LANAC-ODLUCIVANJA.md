@@ -39,6 +39,11 @@ Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni comm
 - Worker log read-back za prethodnih sedam dana sadržao je dve error-level stavke za POST `/api/team/tasks` i `/api/team/mention`; nema HTTP statusa ni uzroka, pa ovo ne dokazuje da je zahtev stigao do aplikacije ili da li je promenio stanje.
 - U ovoj proveri nije poslat POST zahtev; rezultat endpoint-a i mogući sporedni efekti su **NOT RUN**. Zato se UI i API stanje ne proglašavaju ni uspešnim ni neispravnim samo na osnovu prikazanih kontrola.
 
+
+- SSOT stranica označava izvore kao provereno poreklo, ali pinovi su `test2@d236540f` i `agenti@7235aac3`; glave proverene u ovom auditu bile su `test2@186c55b` i `agenti@bfc322f`. Ovo potvrđuje da linkovi ne ciljaju trenutne glave, ali ne dokazuje sadržinsku razliku standarda.
+- Pregled drugih stranica uživo: dashboard prikazuje 0 otvorenih zadataka, neuspešnih testova, verzija i prihvaćenih predaja; istorije predaja i komentara su prazne. Obrasci za predaju GLB-a, smenu i odluke su prikazani, ali njihovo produkciono čuvanje ovde nije testirano.
+- Asset Inspector se sam označava kao read-only integracioni kandidat v0.3; lokalni GLB unos je dostupan, R2 katalog je onemogućen zbog nedostupne autorizovane veze, a WebGL2 je nedostupan u ovom cloud-browser okruženju. Stranica navodi da Scanner V4.1 LAB nije povezan. Ovo ne dokazuje kvar R2/WebGL2 za druge korisnike.
+
 **Usklađivanje:** u skladu sa evidentiranom odlukom, API chat nije odobren za agentske zadatke, poruke ili pominjanja dok se ne osposobi DB injektor i vlasnik ne odobri ponovno uključenje. Potrebno je blokirati i UI kontrole i `/api/team/*` upisne handlere; oznaka „neaktivno“ sama nije dovoljna. Posebna praktična provera mora potvrditi da blokirani zahtevi ne menjaju D1 stanje i ne pokreću AI obradu. Ovaj zapis ne potvrđuje da je blokada već implementirana; za izmenu sajta potreban je stvarni izvorni checkout, a za potvrdu read-back i praktičan test. Nalaz nije D7/D8 prihvatanje.
 
 ## Interna kvalifikacija D7 evaluatora (27.11.2026.)
