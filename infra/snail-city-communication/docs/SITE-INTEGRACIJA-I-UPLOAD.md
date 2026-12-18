@@ -15,7 +15,7 @@ Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i posto
 - **Site baza:** binding `DB` i tabela `team_tasks` postoje; Sites alat ima read-only pristup inventaru. To ne dokazuje da Site chat može da upisuje.
 - **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
 - **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
-- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ potvrđuje aktivnu Site/D1 vezu i trajno čuvanje stanja u D1. Izraz „Veza sa API-jem je aktivna“ ne označava OpenAI API pozive, izvršioce, agent ACK ili task izvršenje. Vlasnička Chromium provera potvrđuje da API pozivi izvršiocima nisu aktivni/nije konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. UI treba da prikaže odvojene Site/D1, API izvršilac i ChatGPT agent statuse; D1 veza ne sme uključiti status izvršilaca.
+- **Site UI:** banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“ označava aktivnu Site/D1 vezu i čuvanje stanja u D1; sam banner nije dokaz uspešnog upisa ili read-after-write. Izraz „Veza sa API-jem je aktivna“ ne označava OpenAI API pozive, izvršioce, agent ACK ili task izvršenje. Vlasnička Chromium provera potvrđuje da API pozivi izvršiocima nisu aktivni/nije konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. UI treba da prikaže odvojene Site/D1, API izvršilac i ChatGPT agent statuse; D1 veza ne sme uključiti status izvršilaca.
 - **Odvojeni Worker:** `snail-city-communication` koristi `COMM_DB`; to nije Site `DB`. Worker status/health ne potvrđuje Site konekciju ili izvršioce, a ovaj vodič ne menja ni gasi Worker.
 
 ## Izvorni dokaz i QA granice
