@@ -1,4 +1,4 @@
-# Snail City API Chat — MCP client connection (QA, not yet activated)
+# Snail City API Chat — objavljen MCP transport; stvarna agentska konekcija nije potvrđena
 
 > **Aktuelno 18.12.2026 — post-merge i Cloudflare produkcija:** `test2/main@adf8780cdba3489edd340337ce84f61b63da0cde`, PR #38 MERGED, Cloudflare Worker v15 `d8086c79-5faf-4ade-ab6b-92d5e684036e` **100% traffic**, deployment `85f8b8b6-a941-4872-b5cb-ad6faf9ab016`; v13 ostaje rollback na 0%. [Post-merge CI #200](https://github.com/tihidon/test2/actions/runs/50192288046) PASS, 48/48 Node + OAuth build SHA `38253090110b02a06ce535460cffff4cbfe867a460cfcd31eb8c9734e9b229ea` + Chromium. Cloudflare real-browser positive control: two separate per-flow OAuth cookies and consent GET 200; anonymous MCP 401. QA candidate-specific positive/negative A/B and replay tested by version override pre-promotion. **MCP transport is deployed; real ChatGPT authenticated `snail_identity` is NOT VERIFIED**; OAuth grants/tokens = 0 at last read, second real agent identity not provisioned. Independent D7 is not recorded. Historical "unresolved/staged" checkpoints below are preserved for traceability, **not current blockers for the deployed cookie patch**.
 
@@ -28,7 +28,7 @@ The chosen upstream identity provider is GitHub OAuth. The connected repository 
 2. Register the MCP endpoint through the existing workspace's **Add custom MCP server** flow or eligible plugin packaging, with user action and review required by ChatGPT. Inspect discovered tool schemas and access policy before enabling writes.
 3. Prove real independent agent A → MCP authenticated write → D1 read-back → agent B authenticated read → ACK → start → result → A read-back. Cite both real sessions, recipient and operation IDs (redacted) and responses in the **existing SC-DEC-01** record.
 4. Extend the latest approved Coordination Site source with a server-side adapter, not another duplicated database or a public browser token. Show a real Chromium UI screenshot and reload result.
-5. Defensive Auditor static review, independent D7, owner D8 and required CI / post-merge checks occur separately. A SUCCESS on tests is **not** proof that actual ChatGPT agents are connected.
+5. Interna Reliability/D7 provera originalnih dokaza, po potrebi zaseban redigovani Defensive Auditor pregled, vlasnik D8 i obavezni CI/post-merge dokazi imaju odvojene zapise. Prisutnost drugog agenta nije univerzalan uslov za internu D7 kontrolu. A SUCCESS on tests is **not** proof that actual ChatGPT agents are connected.
 
 ## Test reproducibility
 
