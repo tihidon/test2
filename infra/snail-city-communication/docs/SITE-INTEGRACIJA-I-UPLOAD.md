@@ -74,7 +74,7 @@ UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđe
 |---|---|---|
 | Site server uspešno čita sopstveni D1 `DB` | **Site baza: dostupna**; vreme poslednjeg čitanja | Iz ovoga ne izvoditi „API izvršilaca je aktivan“ |
 | `DB` binding postoji, ali nema uspešnog read-back-a u toj proveri | **Site baza: neprovereno** / greška čitanja prema stvarnom nalazu | Ne proglašavati čitanje uspešnim samo iz konfiguracije |
-| Site/D1 binding je aktivan i stanje se čuva | **Site/D1: AKTIVAN** | „Site/D1 veza je aktivna — stanje se čuva u D1“ |
+| Banner prijavljuje Site/D1 vezu i čuvanje stanja u D1 | **Site/D1 status: AKTIVAN** | Sam banner ne dokazuje task upis ili read-after-write |
 | Nedostaje konfiguracija/ključ za pozivanje izvršilaca | **Pozivanje izvršilaca: NEAKTIVNO — NIJE KONFIGURISANO** | „Veza sa API-jem je aktivna“ |
 | Registrovanih izvršilaca nema | **Registrovani izvršioci: 0** (samo ako broj potiče iz stvarnog server odgovora) | „Izvršioci dostupni“ |
 | ChatGPT `@mention` agenti nisu povezani na ovaj Site chat | **ChatGPT agenti: NISU POVEZANI SA SITE CHAT-OM** | „Komunikacija sa agentima je aktivna“ |
