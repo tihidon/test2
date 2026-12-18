@@ -1,6 +1,6 @@
 # Site task integracija — postojeće funkcije, SQL cilj i granice
 
-> **Ažuriranje vlasnika — 18.12.2026:** Vlasnik je uklonio komunikacionu D1 bazu i Worker binding `COMM_DB`. Read-only Cloudflare provera u trenutno povezanom nalogu vratila je praznu listu D1 baza; podešavanja Workera `snail-city-communication` nemaju D1/`COMM_DB` binding. Poseban Sites read-only inventar i dalje prikazuje Site binding `DB` i tabelu `team_tasks`; Site baza nije isto što i uklonjeni Worker DB. Ovaj zapis ne tvrdi da je ponašanje celog Worker-a ili Site runtime-a testirano posle uklanjanja. Ne vraćati bazu/binding, migracije ili agentski transport bez nove vlasničke odluke. Raniji deployment, binding i test podaci ispod su istorijski dokaz na datum koji navode.
+> **Ažuriranje vlasnika — 18.12.2026:** Worker D1 transport je povučen. Jedini održavani status i datirani dokazi, uključujući granice naknadnih provera, nalaze se u [MCP-CONNECTION.md](MCP-CONNECTION.md). Site binding `DB` nije uklonjeni Worker `COMM_DB`. Ne vraćati povučene resurse; istorijski nalazi ispod važe za svoj datum.
 
 
 **Istorijski izvor:** Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site v11/v12+ imaju odvojen status; v9 je istorijska referenca i nije patch baza za aktuelni build.
@@ -19,11 +19,11 @@ Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i posto
 - **API pozivi izvršiocima:** prema potvrdi vlasnika **neaktivni / nisu konfigurisani**.
 - **ChatGPT `@mention` agenti:** prema potvrdi vlasnika **nisu povezani sa Site chat-om**.
 - **Raniji Site UI checkpoint:** v12 ekran je imao banner „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“. Taj tekst je ukazivao na Site/D1 stanje, ne na OpenAI API pozive, izvršioce, agent ACK ili task izvršenje; sam po sebi nije bio read-after-write dokaz. **Aktuelni v13 UI checkpoint je izmenjen** i prikazuje Site DB vezu aktivnom, AI izvršioce pauziranim, a postojeće ChatGPT `@mention` agente nepovezanim (detalji ispod).
-- **Worker D1 transport:** vlasnik je uklonio komunikacionu D1 bazu i `COMM_DB` binding 18.12.2026. Raniji Worker status/health ne potvrđuje Site konekciju ili izvršioce; rute posle uklanjanja nisu proverene.
+- **Worker D1 transport:** vlasnik je uklonio komunikacionu D1 bazu i `COMM_DB` binding 18.12.2026. Ograničeni naknadni Worker HTTP QA je potvrđen u [MCP-CONNECTION.md](MCP-CONNECTION.md); ne potvrđuje Site konekciju, DB upis ili izvršioce.
 
 ## Izvorni dokaz i QA granice
 
-Aktuelni Site v13 source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji; Sites metadata identifikuje source commit `664cc8362efd67f567f87a1a627aa5320a475489`. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker kod i COMM_DB evidencija opisuju samo istorijski, uklonjeni Worker D1 transport; rute posle uklanjanja nisu proverene. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
+Aktuelni Site v13 source bajtovi i serverska autorizacija nisu dostupni za pregled u ovoj evidenciji; Sites metadata identifikuje source commit `664cc8362efd67f567f87a1a627aa5320a475489`. Ne povezivati ni menjati Site chat dok tačan source, tabela-šema, dozvole i bezbedan read-back nisu potvrđeni. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker kod i COMM_DB evidencija opisuju istorijski, uklonjeni Worker D1 transport. Za stvarno izvršene naknadne ograničene Worker HTTP provere i neizvršene kontrole vidi [MCP-CONNECTION.md](MCP-CONNECTION.md); one nisu Site route/source QA. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 

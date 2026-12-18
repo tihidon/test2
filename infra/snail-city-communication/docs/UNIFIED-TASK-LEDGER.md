@@ -1,6 +1,6 @@
 # Jedinstvena evidencija i dodela zadataka — istorijski COMM_DB kandidat
 
-> **Ažuriranje vlasnika — 18.12.2026:** Vlasnik je uklonio komunikacionu D1 bazu i Worker binding `COMM_DB`. Read-only Cloudflare provera u trenutno povezanom nalogu vratila je praznu listu D1 baza; podešavanja Workera `snail-city-communication` nemaju D1/`COMM_DB` binding. Poseban Sites read-only inventar i dalje prikazuje Site binding `DB` i tabelu `team_tasks`; Site baza nije isto što i uklonjeni Worker DB. Ovaj zapis ne tvrdi da je ponašanje celog Worker-a ili Site runtime-a testirano posle uklanjanja. Ne vraćati bazu/binding, migracije ili agentski transport bez nove vlasničke odluke. Raniji deployment, binding i test podaci ispod su istorijski dokaz na datum koji navode.
+> **Ažuriranje vlasnika — 18.12.2026:** Worker D1 transport je povučen. Jedini održavani status i datirani dokazi, uključujući granice naknadnih provera, nalaze se u [MCP-CONNECTION.md](MCP-CONNECTION.md). Site binding `DB` nije uklonjeni Worker `COMM_DB`. Ne vraćati povučene resurse; istorijski nalazi ispod važe za svoj datum.
 
 
 > **Izabrani Site task cilj (vlasnička odluka, 18.12.2026):** koristiti postojeći Site binding `DB` i tabelu `team_tasks`; ne koristiti `COMM_DB` ni praviti paralelni registar. Live Site v13 UI prikazuje postojeće sačuvane task zapise; poseban SQL konektor nije potvrđen kao potreban ili implementiran jer aktuelni source/schema/auth nisu pregledani. Ako pregled utvrdi da konektor nedostaje, zadržati njegov SQL postupak u [Site integracionom vodiču](SITE-INTEGRACIJA-I-UPLOAD.md). Potvrđeno je da API pozivi izvršiocima nisu konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. Ostatak ovog dokumenta opisuje samo istorijski COMM_DB kandidat.
@@ -31,7 +31,7 @@ Istorijska migraciona procedura — **ne izvršavati** posle uklanjanja Worker D
 
 ## Granice poverenja
 
-Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `given_by` ili URL ne daju ovlašćenje. Bez neograničenog SQL endpointa, bez tokena u browser JavaScript-u i bez lažnog `ACK` na osnovu same dodele. Stari kod i komunikacioni API se čuvaju. Za Site task put je odabran server-side parametrizovani SQL pristup kroz postojeći `DB`, mapiran na `team_tasks` tek nakon provere aktuelne šeme i prava. To nije Worker adapter niti novi HTTP endpoint i nije implementirano. `COMM_DB` ostaje odvojeno fizičko skladište za istorijski Worker kandidat.
+Samo server potvrđuje identitet i prava; zadatak, ime u slobodnom tekstu, `given_by` ili URL ne daju ovlašćenje. Bez neograničenog SQL endpointa, bez tokena u browser JavaScript-u i bez lažnog `ACK` na osnovu same dodele. Stari kod i komunikacioni API se čuvaju. Za Site task put je odabran server-side parametrizovani SQL pristup kroz postojeći `DB`, mapiran na `team_tasks` tek nakon provere aktuelne šeme i prava. To nije Worker adapter niti novi HTTP endpoint i nije implementirano. `COMM_DB` je bilo odvojeno fizičko skladište istorijskog Worker kandidata; baza i binding su uklonjeni. Ne tretirati ih kao trenutno raspoložive resurse.
 
 ## QA i interna kontrola
 

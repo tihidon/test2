@@ -1,6 +1,6 @@
 # Snail City API Chat — istorijski plan i razgraničenje
 
-> **Ažuriranje vlasnika — 18.12.2026:** Vlasnik je uklonio komunikacionu D1 bazu i Worker binding `COMM_DB`. Read-only Cloudflare provera u trenutno povezanom nalogu vratila je praznu listu D1 baza; podešavanja Workera `snail-city-communication` nemaju D1/`COMM_DB` binding. Poseban Sites read-only inventar i dalje prikazuje Site binding `DB` i tabelu `team_tasks`; Site baza nije isto što i uklonjeni Worker DB. Ovaj zapis ne tvrdi da je ponašanje celog Worker-a ili Site runtime-a testirano posle uklanjanja. Ne vraćati bazu/binding, migracije ili agentski transport bez nove vlasničke odluke. Raniji deployment, binding i test podaci ispod su istorijski dokaz na datum koji navode.
+> **Ažuriranje vlasnika — 18.12.2026:** Worker D1 transport je povučen. Jedini održavani status i datirani dokazi, uključujući granice naknadnih provera, nalaze se u [MCP-CONNECTION.md](MCP-CONNECTION.md). Site binding `DB` nije uklonjeni Worker `COMM_DB`. Ne vraćati povučene resurse; istorijski nalazi ispod važe za svoj datum.
 
 
 Istorijski status: ZADRŽI ZA QA · 17.12.2026. Plan je supersedovan 18.12.2026. nakon uklanjanja Worker D1 baze i binding-a.
@@ -21,7 +21,7 @@ Istorijski acceptance cilj koji nije ostvaren: sesija A → odobreni konektor �
 4. Pravo autentifikovano slanje A→B, idempotency, ACK, odgovor i restart (NOT RUN sa stvarnim agentima).
 5. Integracija postojećeg Site-a bez duplog state-a, bez klijentskog tokena (BLOCKED).
 6. Redigovani audit i SSOT; **interna D7 provera originalnih dokaza preko Reliability** (ne zahteva zaseban agent). Zasebni auditor/agentski ACK nisu potvrđeni; Site runtime D7 NOT RUN.
-7. **Istorijski deployment pre uklanjanja D1:** Worker PR #38 je MERGED (`adf8780cdba3489edd340337ce84f61b63da0cde`), [post-merge main CI #50192288046](https://github.com/tihidon/test2/actions/runs/50192288046) SUCCESS i tadašnji Worker v15 na 100% (istorijski read-only nalaz; stanje posle uklanjanja nije provereno). Ovo **nije** uspešna stvarna agentska komunikacija, integracija postojećeg Site-a, Site QA, D7 ili D8. **Za Site:** aktuelni izvorni patch/upload, njegov build ID, prijavljeni Chromium dokaz, nezavisna kontrola i Site post-deploy PMV **NOT RUN**; dokumentacioni PR #43 ostaje Draft.
+7. **Istorijski deployment pre uklanjanja D1:** Worker PR #38 je MERGED (`adf8780cdba3489edd340337ce84f61b63da0cde`), [post-merge main CI #50192288046](https://github.com/tihidon/test2/actions/runs/50192288046) SUCCESS i tadašnji Worker v15 na 100% (istorijski read-only nalaz; ograničeni HTTP nalazi posle uklanjanja su u [MCP-CONNECTION.md](MCP-CONNECTION.md); identitet novog produkcionog deploy-a nije dokazan). Ovo **nije** uspešna stvarna agentska komunikacija, integracija postojećeg Site-a, Site QA, D7 ili D8. **Za Site:** aktuelni izvorni patch/upload, njegov build ID, prijavljeni Chromium dokaz, nezavisna kontrola i Site post-deploy PMV **NOT RUN**; dokumentacioni PR #43 ostaje Draft.
 
 Ne proglašavati završeno bez stvarnog nezavisnog agent-sesijskog odgovora i proverljivog Site prikaza.
 
