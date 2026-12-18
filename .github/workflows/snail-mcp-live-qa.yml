@@ -7,6 +7,11 @@ on:
       - 'infra/snail-city-communication/**'
       - '.github/workflows/snail-mcp-live-qa.yml'
   workflow_dispatch:
+    inputs:
+      candidate_version:
+        description: 'Reviewed OAuth Worker version UUID already included in a deployment (0% allowed)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -28,3 +33,10 @@ jobs:
         run: node infra/snail-city-communication/tests/live-oauth-github-hop.mjs
       - name: Reproduce parallel OAuth popup cookie collision (known-failure oracle)
         run: node infra/snail-city-communication/tests/live-oauth-parallel-consent-regression.mjs
+      - name: Syntax-check candidate live acceptance (not executed on PR)
+        run: node --check infra/snail-city-communication/tests/live-oauth-parallel-consent-fixed.mjs
+      - name: Test exact reviewed version via override (manual after D7/D8 only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_version != '' }}
+        env:
+          SNAIL_OAUTH_VERSION_OVERRIDE: ${{ inputs.candidate_version }}
+        run: node infra/snail-city-communication/tests/live-oauth-parallel-consent-fixed.mjs
