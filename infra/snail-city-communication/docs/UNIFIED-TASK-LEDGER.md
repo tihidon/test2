@@ -1,4 +1,4 @@
-# Jedinstvena evidencija i dodela zadataka — integracioni kandidat
+# Jedinstvena evidencija i dodela zadataka — istorijski COMM_DB kandidat
 
 > **Izabrani Site task cilj (vlasnička odluka, 18.12.2026; nije implementirano):** koristiti postojeći Site binding `DB` i mapirati na postojeću `team_tasks` tabelu kroz serverski SQL konektor nakon read-only šema i auth provere. Ne koristiti `COMM_DB`, novu tabelu, REST rutu ili Worker/API Chat za Site task upise. Potvrđeno je da API pozivi izvršiocima nisu konfigurisani i da ChatGPT `@mention` agenti nisu povezani sa Site chat-om. Ostatak ovog dokumenta opisuje samo istorijski COMM_DB kandidat.
 
@@ -6,7 +6,7 @@
 
 ## Granica jednog izvora
 
-**Ciljni ugovor kandidata, NIJE aktivno produkciono stanje:** nakon zasebno odobrene migracije `0003`, zadaci iz starog API-ja, četa, sajta i od vlasnika **trebalo bi** da se prikazuju kroz jedinstveni `tasks` registar u postojećem `COMM_DB`, sa događajima u `task_events` i sinhronizacijom legacy poruka/receipta preko SQL triggera. **Trenutni read-only D1 nalaz: tabele `tasks` i `task_events` ne postoje; objedinjeni ledger nije operativan na tom deploymentu.** Nije dozvoljeno automatsko izvršavanje migracije ili tvrđenje o sinhronizaciji pre njenog realnog testiranja. Ovo **ne znači** da je druga, postojeća baza Coordination Site-a integrisana: njen aktuelni kod još mora da se utvrdi pre povezivanja i UI izmene. Ne praviti treći registar niti mešati podatke bez migracije.
+**Istorijski ugovor COMM_DB kandidata (nije aktivan niti odobren za Site task tok):** raniji kandidat je predviđao migraciju `0003` i `tasks`/`task_events` tabele unutar Worker `COMM_DB`. Read-only D1 nalaz je da te tabele u toj bazi ne postoje, pa kandidat nije operativan. Ovo ne definiše Site task arhitekturu: Site zadaci ciljaju postojeći `DB`/`team_tasks` direktnim serverskim SQL konektorom, prema odluci iz uvodnog okvira. Ne slati Site zadatke kroz `COMM_DB` i ne pokretati migraciju bez nove izričite odluke i zasebnog plana.
 
 ## Minimalni ugovor
 
