@@ -1,0 +1,51 @@
+// One-off read-only probe: actual published ChatGPT Site, not the Cloudflare MCP Worker.
+// There are no owner cookies, API keys, private redirects or Site credentials.
+// Results are transport/access diagnostics, not an authenticated UI pass.
+import assert from "node:assert/strict";
+import {lookup} from "node:dns/promises";
+const site="snail-city-3d-coordination.bojan-tihoje-7892.chatgpt.site";
+const base="https://"+site;
+function classifyError(e) {
+ const x=e?.cause || e;
+ return {code:String(x?.code||e?.code||e?.name||"UNKNOWN"),message:String(x?.message||e?.message||"").slice(0,140)};
+}
+const out={probe:"Snail City 3D Coordination live Site",dns:{},paths:[]};
+for(const host of ["github.com", "chatgpt.com",site]){
+  try{
+    const a=await lookup(host,{all:true});
+    out.dns[host]={resolved:a.length>0,ipv4:a.filter(x=>x.family===4).length,ipv6:a.filter(x=>x.family===6).length};
+  }catch(e){out.dns[host]={resolved:false,error:classifyError(e)}}
+}
+const dnsControl=out.dns["github.com"].resolved&&out.dns["chatgpt.com"].resolved;
+out.dnsControl=dnsControl;
+for(const p of ["/","/team-chat/","/api/state"]){
+  const entry={path:p};
+  if(!out.dns[site].resolved){entry.skipped="site_dns_unresolved";out.paths.push(entry);continue}
+  try{
+    const r=await fetch(base+p,{method:"GET",redirect:"manual",signal:AbortSignal.timeout(15000),headers:{"Accept":"text/html,application/json"}});
+    entry.http=r.status;
+    entry.contentType=(r.headers.get("content-type")||"").split(";")[0];
+    const loc=r.headers.get("location");
+    if(loc){
+      const u=new URL(loc,base);
+      entry.redirect={host:u.hostname,path:u.pathname}; // never log OAuth codes or query params
+    }
+    entry.authWall=[301,302,303,307,308,401,403].includes(r.status);
+    entry.reachedHTTP=true;
+  }catch(e){entry.networkError=classifyError(e);entry.reachedHTTP=false}
+  out.paths.push(entry);
+}
+console.log("SITE_EXTERNAL_PROBE="+JSON.stringify(out));
+if(!dnsControl) {
+  console.log("NOT_VERIFIED: GitHub runner itself cannot resolve normal public hosts.");
+  process.exit(0);
+}
+if(!out.dns[site].resolved) {
+  console.error("SITE_DNS_FAIL: quoted site URL does not resolve from independent public runner; verify actual published Site URL and hosting status.");
+  process.exitCode=1;
+} else if(out.paths.every(x=>!x.reachedHTTP)){
+  console.error("SITE_TRANSPORT_FAIL: DNS resolved, but no HTTP response from any Site path.");
+  process.exitCode=1;
+} else {
+  console.log("SITE_TRANSPORT_REACHABLE: at least one real HTTP response. Auth-wall statuses are expected for a private Site; this does NOT verify the logged-in UI.");
+}
