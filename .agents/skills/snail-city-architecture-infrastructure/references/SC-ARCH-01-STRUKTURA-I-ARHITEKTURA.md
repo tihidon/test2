@@ -2,11 +2,11 @@
 
 > **Stanje identiteta (25.11.2026):** ovaj dokument navodi p1 (`2d66e55`, `index.html` SHA-256 `c19cc1ac…`). Izvršni kod na `main` je **p3** (`5b4b030`, SHA `594026b9…`, `VERSION = '0.8.92-css-unified-p3'`). Tvrdnje o proverama u ovom dokumentu važe za p1 i **nisu ponovo proverene na p3**. Merodavan izvor je [docs/README.md](https://github.com/tihidon/test1/blob/main/docs/README.md).
 
-> **Izdanje za `tihidon/test1`.** Revizija 1.0 je projektni dokument (24.11.2026) pisan nad ZIP-om 0.8.93; ovde su njegova pravila prenesena, a sve činjenice o kodu (linije, putanje, tabela paketa) **ponovo izmerene nad test1** `main` `2d66e55`, `index.html` SHA-256 `c19cc1ac…`, 25.11.2026. Linije iz 0.8.93 su uklonjene jer ovde ne važe. GameMaker deo je sveden na jednu rečenicu (odluka vlasnika: projekat nema GML koda). Pregled svih dokumenata: [docs/README.md](../../README.md).
+> **Izdanje za `tihidon/test1`.** Revizija 1.0 je projektni dokument (24.11.2026) pisan nad ZIP-om 0.8.93; ovde su njegova pravila prenesena, a sve činjenice o kodu (linije, putanje, tabela paketa) **ponovo izmerene nad test1** `main` `2d66e55`, `index.html` SHA-256 `c19cc1ac…`, 25.11.2026. Linije iz 0.8.93 su uklonjene jer ovde ne važe. GameMaker deo je sveden na jednu rečenicu (odluka vlasnika: projekat nema GML koda). Pregled svih dokumenata: [docs/README.md](../../../../docs/README.md).
 
 **Revizija 1.1 (test1) | 25.11.2026 | Obavezni standard za agente i developere**
 
-Status: dokument za usvajanje; nije izmena igre niti release PASS. Dopunjuje [SC-AGENT-01](./SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md) i [SSOT](./PRAVILO-JEDAN-IZVOR-ISTINE.md), ne zamenjuje ih. Aktivni proizvod je HTML/CSS/JavaScript PWA sa WebGL rendererom, lokalnim IndexedDB i opcionim cloud sistemom.
+Status: dokument za usvajanje; nije izmena igre niti release PASS. Dopunjuje [SC-AGENT-01](../../../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md) i [SSOT](./PRAVILO-JEDAN-IZVOR-ISTINE.md), ne zamenjuje ih. Aktivni proizvod je HTML/CSS/JavaScript PWA sa WebGL rendererom, lokalnim IndexedDB i opcionim cloud sistemom.
 
 ## Sadržaj
 
@@ -25,7 +25,7 @@ Status: dokument za usvajanje; nije izmena igre niti release PASS. Dopunjuje [SC
 
 ## 1. Autoritet i opseg
 
-1. Identifikuj tačan commit, `VERSION`, SW cache i origin. Izvršni kod tog builda je autoritet za trenutno ponašanje; odobrena dokumentacija za ciljno ponašanje i postupak ([SC-RAD-01 §2](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#2-hijerarhija-autoriteta)).
+1. Identifikuj tačan commit, `VERSION`, SW cache i origin. Izvršni kod tog builda je autoritet za trenutno ponašanje; odobrena dokumentacija za ciljno ponašanje i postupak ([SC-RAD-01 §2](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#2-hijerarhija-autoriteta)).
 2. Pre izmene pronađi postojeći fajl, modul, funkciju, čitaoce, pisce, zavisnosti i testove. Proširi postojećeg vlasnika. Zabranjeni su paralelni autoriteti za podatke, cene, koordinate, kolizije, CSS, render, vreme, save i lifecycle.
 3. Dokument je navigacioni indeks, ne runtime konfiguracija. Ne kopirati konstante i formule iz njega u drugi sistem. Linije ispod važe samo za commit `2d66e55`.
 4. Nema automatskog refaktorisanja, migracije foldera, novog frameworka ili bundlera. Odstupanje zahteva obrazloženje, minimalni diff, QA i odobrenje vlasnika.
@@ -51,7 +51,7 @@ Stvarno stablo test1 (provereno `ls`, 25.11.2026); poklapa se sa ciljnom struktu
 └── docs/                    # dokumentacija (vidi upozorenje ispod)
 ```
 
-- `version.json` **ne postoji** u test1. Nije obavezan runtime fajl; ako se uvede, mora biti izveden iz odobrenog identiteta izdanja i ulazi u verzijske tačke (danas šest mesta u `index.html` i `sw.js`) ([SC-RAD-01 §3](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)).
+- `version.json` **ne postoji** u test1. Nije obavezan runtime fajl; ako se uvede, mora biti izveden iz odobrenog identiteta izdanja i ulazi u verzijske tačke (danas šest mesta u `index.html` i `sw.js`) ([SC-RAD-01 §3](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)).
 - **Upozorenje:** repo nema `netlify.toml`, pa ako Netlify objavljuje koren repoa, `docs/` je javno dostupan na sajtu. Ne utiče na offline rad (`docs/` nije u `CORE_PATHS`), ali dokumentacija postaje javna. Publish directory nije proveren u Netlify podešavanjima (NIJE PROVERENO). Ne premeštati fajlove bez odluke vlasnika.
 
 `_headers` u test1 (doslovno, isti kao referentni iz 0.8.90):
@@ -193,7 +193,7 @@ App domain → storage → IndexedDB (napredak) ↔ postojeći cloud adapter
 
 Jedan SW po aplikativnom scope-u; jedan kontrolisani cache namespace. U test1: `CACHE_NAME = 'snail-city-shell-0.8.92-css-unified-p1-r2'`, `OWNED_PREFIXES = ['snail-city-08', 'snail-city-shell-']`, sedam `CORE_PATHS` (index, manifest, tri ikonice iz `img/`, privacy, delete-account), budžeti `CORE_SIZE_LIMIT` 16 MiB i `PER_RESOURCE_LIMIT` 12 MiB (`sw.js`). Budžeti su postojeći kod; ne uvoditi kopiju konstanti. Ne ublažavati MIME/size validaciju radi prolaska instalacije. Prekinuta instalacija ne sme obrisati validan stari shell niti korisnički save. Cache Storage nije IndexedDB. Ne koristiti Clear site data, unregister ili reset profila kao rutinsku popravku. HTTPS ili localhost za SW.
 
-Obavezna verifikacija: inventar Git → deploy stablo → direktni HTTP status, MIME i decoded body SHA-256 → browser sa i bez SW presretanja → kompletan online boot → offline cold relaunch → sačuvani identitet/revizija → reconnect/upgrade/rollback. Status 200 ili aktivan SW sam po sebi nije PASS. Stanje PW-01 za ovaj build: [PW-01-STANJE-0.8.92](../pwa-offline/PW-01-STANJE-0.8.92.md).
+Obavezna verifikacija: inventar Git → deploy stablo → direktni HTTP status, MIME i decoded body SHA-256 → browser sa i bez SW presretanja → kompletan online boot → offline cold relaunch → sačuvani identitet/revizija → reconnect/upgrade/rollback. Status 200 ili aktivan SW sam po sebi nije PASS. Stanje PW-01 za ovaj build: [PW-01-STANJE-0.8.92](../../../../docs/tehnika/pwa-offline/PW-01-STANJE-0.8.92.md).
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>
 
@@ -217,7 +217,7 @@ CRC i izgled paketa ne dokazuju stabilnost igre. test1 nema statička odstupanja
 
 ## 11. Kontrola promena i QA
 
-PRE: cilj, potrebni rezultati, ciljni identitet, vlasnik funkcije, stablo pre/posle, reference, nedostajući podaci, rizik, rollback. TOKOM: jedan minimalan diff, bez duplikata, provera sintakse i svih zavisnosti; brisanje samo po [SC-RAD-01 §6](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#6-brisanje-dokaz-po-vrsti). POSLE: G0–G7 prema relevantnosti ([SC-AGENT-01 §14](./SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#14-sc-a14--obavezna-qa-matrica-i-release-gate)), konkretni dokazi i odluka vlasnika. Za izmenu grafike stvarni Chromium screenshot pre/posle, za animaciju GIF iz realnih frejmova („Pogledaj kretanje“). Za optimizaciju A/B/R na istom uređaju i stanju, p50/p95/max. Fizički Android za mobilni release. PW-01 na testnom profilu. Bez merge/deploy-a bez odobrenja.
+PRE: cilj, potrebni rezultati, ciljni identitet, vlasnik funkcije, stablo pre/posle, reference, nedostajući podaci, rizik, rollback. TOKOM: jedan minimalan diff, bez duplikata, provera sintakse i svih zavisnosti; brisanje samo po [SC-RAD-01 §6](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#6-brisanje-dokaz-po-vrsti). POSLE: G0–G7 prema relevantnosti ([SC-AGENT-01 §14](../../../../docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md#14-sc-a14--obavezna-qa-matrica-i-release-gate)), konkretni dokazi i odluka vlasnika. Za izmenu grafike stvarni Chromium screenshot pre/posle, za animaciju GIF iz realnih frejmova („Pogledaj kretanje“). Za optimizaciju A/B/R na istom uređaju i stanju, p50/p95/max. Fizički Android za mobilni release. PW-01 na testnom profilu. Bez merge/deploy-a bez odobrenja.
 
 | Kontrola | Način | Alat | Kriterijum |
 |---|---|---|---|

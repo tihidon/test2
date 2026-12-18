@@ -2,10 +2,10 @@
 
 > **Stanje identiteta (25.11.2026):** ovaj dokument navodi p1 (`2d66e55`, `index.html` SHA-256 `c19cc1ac…`). Izvršni kod na `main` je **p3** (`5b4b030`, SHA `594026b9…`, `VERSION = '0.8.92-css-unified-p3'`). Tvrdnje o proverama u ovom dokumentu važe za p1 i **nisu ponovo proverene na p3**. Merodavan izvor je [docs/README.md](https://github.com/tihidon/test1/blob/main/docs/README.md).
 
-> **Kopija za `tihidon/test1` (0.8.92-css-unified-p1).** Izvor: [snail-city-test@1e3258f](https://github.com/tihidon/snail-city-test/blob/1e3258f/docs/tehnika/standardi/PRAVILO-JEDAN-IZVOR-ISTINE.md). Provereno prema test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026: svih 19 vlasnika iz tabele postoji u test1 (`git grep`); `RACE_SPEED_OPTIONS` je i ovde `[10,20,30,40,50,55]`, jedna deklaracija; kontrolne komande daju isti rezultat. Izmene u odnosu na izvor: red „Oznaka verzije“ dopunjen za test1 (šest mesta, bez `version.json`). Pregled svih kopija: [docs/README.md](../../README.md).
+> **Kopija za `tihidon/test1` (0.8.92-css-unified-p1).** Izvor: [snail-city-test@1e3258f](https://github.com/tihidon/snail-city-test/blob/1e3258f/docs/tehnika/standardi/PRAVILO-JEDAN-IZVOR-ISTINE.md). Provereno prema test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026: svih 19 vlasnika iz tabele postoji u test1 (`git grep`); `RACE_SPEED_OPTIONS` je i ovde `[10,20,30,40,50,55]`, jedna deklaracija; kontrolne komande daju isti rezultat. Izmene u odnosu na izvor: red „Oznaka verzije“ dopunjen za test1 (šest mesta, bez `version.json`). Pregled svih kopija: [docs/README.md](../../../../docs/README.md).
 
 Datum: 2026-11-22 · Primena: od v0.8.75 · Opseg: svaki budući agent, modul i izmena (HTML/JS PWA).
-**Revizija 25.11.2026:** činjenice usklađene sa `main` 0.8.90; tabela vlasnika proširena; GML deo uklonjen (projekat nema GameMaker koda). Postupak postavke, izmene i brisanja: [SC-RAD-01](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md).
+**Revizija 25.11.2026:** činjenice usklađene sa `main` 0.8.90; tabela vlasnika proširena; GML deo uklonjen (projekat nema GameMaker koda). Postupak postavke, izmene i brisanja: [SC-RAD-01](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md).
 
 ## Nepregovarljivo pravilo
 
@@ -45,7 +45,7 @@ Primena za listu brzina trke: `modules.race.RACE_SPEED_OPTIONS` — **jedina vre
 | Prevod | `modules.i18n` + `EN_DICTIONARY` (`tt()` ne postoji) |
 | Escape dinamičkog HTML-a | `escapeHtml` |
 | Offline keš | `sw.js`: `CORE_PATHS`, `OWNED_PREFIXES`, `CACHE_NAME` |
-| Oznaka verzije | `<title>`, `const VERSION`, `CACHE_NAME`, `version.json` (`APP_VER` ne postoji). **U test1 nema `version.json`;** verzija je na šest mesta: build tag u `#sc-startup-trace`, `SC_PWA_STATUS.version`, `<title>`, `const VERSION`, komentar i `CACHE_NAME` u `sw.js` ([SC-RAD-01 §3](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)). |
+| Oznaka verzije | `<title>`, `const VERSION`, `CACHE_NAME`, `version.json` (`APP_VER` ne postoji). **U test1 nema `version.json`;** verzija je na šest mesta: build tag u `#sc-startup-trace`, `SC_PWA_STATUS.version`, `<title>`, `const VERSION`, komentar i `CACHE_NAME` u `sw.js` ([SC-RAD-01 §3](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)). |
 
 ### Obavezni kontra-primer
 

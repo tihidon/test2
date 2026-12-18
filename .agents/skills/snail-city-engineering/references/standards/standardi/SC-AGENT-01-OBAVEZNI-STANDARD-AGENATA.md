@@ -1,6 +1,6 @@
 # SNAIL CITY — OBAVEZNI STANDARD RADA AGENATA
 
-> **Izdanje za `tihidon/test1`.** Revizija 1.0 je projektni dokument (`SC-0.8.93-OBAVEZNI-STANDARD-AGENATA.md`, 24.11.2026). Pravila su prenesena bez izmene smisla; činjenice o buildu su provereni nad test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026. **Izmenjeno:** §1 tačka 3 (identitet buildova), §2 lista brzina (`[…,55]`, ne `[…,60]`), §7 stanje CSS bloka, §8 napomena da P0 o ikonicama važi za test-2, ne za test1, §13 GameMaker deo zamenjen jednom rečenicom (odluka vlasnika: projekat nema GML koda), §16 dopunjen. Pregled svih dokumenata: [docs/README.md](../../README.md).
+> **Izdanje za `tihidon/test1`.** Revizija 1.0 je projektni dokument (`SC-0.8.93-OBAVEZNI-STANDARD-AGENATA.md`, 24.11.2026). Pravila su prenesena bez izmene smisla; činjenice o buildu su provereni nad test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026. **Izmenjeno:** §1 tačka 3 (identitet buildova), §2 lista brzina (`[…,55]`, ne `[…,60]`), §7 stanje CSS bloka, §8 napomena da P0 o ikonicama važi za test-2, ne za test1, §13 GameMaker deo zamenjen jednom rečenicom (odluka vlasnika: projekat nema GML koda), §16 dopunjen. Pregled svih dokumenata: [docs/README.md](../../../../../../docs/README.md).
 
 **Oznaka:** SC-AGENT-01 | **Revizija dokumenta:** 1.1 (test1) | **Datum:** 25.11.2026.
 **Opseg:** Snail City 0.8.92 (test1) i naredni kandidati; AI agenti, developeri, revieweri i QA.
@@ -15,7 +15,7 @@ Pre rada agent mora prikazati spisak konkretnih rezultata i merljivih kriterijum
 
 ## 1. SC-A01 — Izvor, verzija i stvarni opseg
 
-1. Pre izmene pročitaj [docs/README.md](../../README.md), relevantni standard i QA registar. Proveri pristup fajlovima; nedostajući ZIP, sliku, uređaj ili backend prijavi odmah.
+1. Pre izmene pročitaj [docs/README.md](../../../../../../docs/README.md), relevantni standard i QA registar. Proveri pristup fajlovima; nedostajući ZIP, sliku, uređaj ili backend prijavi odmah.
 2. Identifikuj repozitorijum, granu, commit, Git tree/blob SHA i po potrebi SHA-256 izvršnog ZIP/HTML/SW. Zabeleži URL, origin, backend, stvarnu oznaku verzije u runtime-u, status SW i deploy inventar. Ne pretpostavljaj da naziv foldera predstavlja izdanje.
 3. Identitet buildova: `tihidon/test1` `main` (`5b4b030`) = **0.8.92-css-unified-p3**, `index.html` SHA-256 `594026b9…`, SW `…-p3-r2`. Ranija provera u ovom dokumentu odnosi se na p1 (`2d66e55`, SHA `c19cc1ac…`) i nije ponovljena za p3; `snail-city-test/main` = dokumentovana stabilna referenca **0.8.90** za PW-01; `test-2` nosi 0.8.93 (prema reviziji 1.0, nije ponovo provereno). Sama oznaka SW nije dokaz identiteta celog HTML-a ili produkcije. v174 je zamenjena aplikacija; njene brojke i komande nisu aktivna specifikacija.
 4. U slučaju konflikta između pravila, dokumentacije i izvršnog koda: zabeleži konflikt, verzije i dokaz; ne prepravljaj igru prema arhivskom dokumentu niti proglašavaj bug standardom. P0 rizik izoluj. Za promenu pravila ili destruktivan zahvat potrebno je eksplicitno odobrenje vlasnika.
@@ -106,7 +106,7 @@ Cilj za primenljive UI tokove: WCAG 2.2 AA, ne deklarisana sertifikacija. Native
 
 Prilagoditi postojeći UI različitim viewport-ima, safe-area, DPR, portrait/landscape; bez preklapanja, odsecanja ili duplih kontrola. Sačuvati srpsku/englesku lokalizaciju, hitbox, slojeve, stil, čitljivost i postojeće kontrole zvuka. Ne ubacivati nove art resurse bez razloga, licence/porekla i provere da postojeći nisu dovoljni. UI ne sme prikrivati stvarnu grešku lažnim loading-om ili placeholder-om.
 
-Za grafiku: pokreni stvarni build u Chromium-u; snimi pre/posle isti kadar, state, zoom, viewport i DPR. Pixel-diff za cilj očuvanja izgleda; očekivane razlike namerne izmene obeležiti i pregledati. Za animaciju snimi realne frejmove u redosledu sa zabeleženim intervalom, sastavi GIF/video i prikaži kao „Pogledaj kretanje“. Ne generiši mock sliku kao dokaz. Ako nije moguće pokrenuti igru, označi vizuelni QA BLOKIRANO. Nema zamenskih simulacija bez zahteva vlasnika. Spisak animacija u ovom buildu: [SC-ANIMACIJE-0.8.92-INVENTAR](../../qa/SC-ANIMACIJE-0.8.92-INVENTAR.md).
+Za grafiku: pokreni stvarni build u Chromium-u; snimi pre/posle isti kadar, state, zoom, viewport i DPR. Pixel-diff za cilj očuvanja izgleda; očekivane razlike namerne izmene obeležiti i pregledati. Za animaciju snimi realne frejmove u redosledu sa zabeleženim intervalom, sastavi GIF/video i prikaži kao „Pogledaj kretanje“. Ne generiši mock sliku kao dokaz. Ako nije moguće pokrenuti igru, označi vizuelni QA BLOKIRANO. Nema zamenskih simulacija bez zahteva vlasnika. Spisak animacija u ovom buildu: [SC-ANIMACIJE-0.8.92-INVENTAR](../../../../../../docs/qa/SC-ANIMACIJE-0.8.92-INVENTAR.md).
 
 ## 11. SC-A11 — Merljivi standardi performansi
 

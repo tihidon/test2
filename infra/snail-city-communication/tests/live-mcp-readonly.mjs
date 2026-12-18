@@ -1,6 +1,17 @@
 // Real HTTP smoke against the already deployed Snail City Cloudflare Worker.
 // Strictly public discovery and negative authorization controls; no real credentials or messages.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// Select the approved retirement contract explicitly, never infer it from an error.
+const args = process.argv.slice(2);
+assert.ok(args.length === 0 || (args.length === 1 && args[0] === "--retired-d1"), "unknown smoke mode");
+const retired = args[0] === "--retired-d1";
+if (retired) {
+  const manifest = readFileSync(new URL("../wrangler.oauth.jsonc", import.meta.url), "utf8");
+  const config = manifest.replace(/^\s*\/\/.*$/gm, "");
+  assert.doesNotMatch(config, /"d1_databases"\s*:|"binding"\s*:\s*"COMM_DB"/, "retired contract requires manifest without D1");
+}
 
 const origin = "https://snail-city-communication.bojan-tihojevic.workers.dev";
 const url = (path) => origin + path;
@@ -14,9 +25,17 @@ const expectJson = async (response, status, label) => {
   return json;
 };
 
-const health = await expectJson(await fetchChecked(url("/health")), 200, "D1 health");
-assert.equal(health.ok, true);
-assert.equal(health.storage, "d1");
+const expectRetired = async (response, label) => {
+  const body = await expectJson(response, 503, label);
+  assert.deepEqual(body, { error: "database_binding_missing" }, `${label}: exact missing-binding response required`);
+};
+if (retired) {
+  await expectRetired(await fetchChecked(url("/health")), "Retired D1 health");
+} else {
+  const health = await expectJson(await fetchChecked(url("/health")), 200, "D1 health");
+  assert.equal(health.ok, true);
+  assert.equal(health.storage, "d1");
+}
 
 const resource = await expectJson(
   await fetchChecked(url("/.well-known/oauth-protected-resource/mcp")),
@@ -47,7 +66,12 @@ assert.ok((mcp.headers.get("www-authenticate") || "").includes("resource_metadat
 console.log("PASS", "Anonymous MCP tools/list rejected", mcp.status);
 
 const inbox = await fetchChecked(url("/v1/inbox"));
-await expectJson(inbox, 401, "Legacy REST inbox denies anonymous access");
+if (retired) {
+  await expectRetired(inbox, "Retired REST inbox fails closed");
+  await expectRetired(await fetchChecked(url("/v1/ledger/tasks")), "Retired REST ledger fails closed");
+} else {
+  await expectJson(inbox, 401, "Legacy REST inbox denies anonymous access");
+}
 
 const clientUrl = "https://chatgpt.com/oauth/client.json";
 try {
@@ -66,4 +90,6 @@ try {
     error?.name || "request_error");
 }
 
-console.log("PUBLIC TRANSPORT PASS; OAuth sign-in, authorized tools and real agent messaging NOT TESTED");
+console.log(retired
+  ? "RETIRED D1 NEGATIVE CONTROLS PASS; discovery and anonymous MCP denial verified; active transport, consent, callback, authenticated tools and real agent messaging NOT TESTED"
+  : "PUBLIC TRANSPORT PASS; OAuth sign-in, authorized tools and real agent messaging NOT TESTED");

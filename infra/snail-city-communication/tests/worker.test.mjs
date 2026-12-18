@@ -160,3 +160,20 @@ test("OAuth MCP write-scope guard includes new ledger mutation tools",()=>{
   for(const tool of ["snail_ledger_create","snail_ledger_assign","snail_ledger_status"])
     assert.ok(writeSet.includes('"'+tool+'"'),tool+" must require mcp:write");
 });
+
+// Regression: removing COMM_DB must fail closed without returning stored data.
+test("missing COMM_DB returns the exact unavailable contract", async () => {
+  const env = {};
+  const requests = [
+    new Request("https://test.invalid/health"),
+    new Request("https://test.invalid/v1/inbox"),
+    new Request("https://test.invalid/v1/ledger/tasks"),
+    new Request("https://test.invalid/v1/messages", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(msg("qa_retired"))}),
+    new Request("https://test.invalid/mcp", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/list",params:{}})})
+  ];
+  for (const request of requests) {
+    const reply = await worker.fetch(request, env);
+    assert.equal(reply.status, 503, new URL(request.url).pathname);
+    assert.deepEqual(await reply.json(), {error:"database_binding_missing"});
+  }
+});

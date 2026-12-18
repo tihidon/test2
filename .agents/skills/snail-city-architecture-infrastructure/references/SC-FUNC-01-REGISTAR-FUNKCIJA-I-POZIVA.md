@@ -17,7 +17,7 @@
 
 ## 1. Metod i značenje rezultata
 
-- Generator [`docs/alati/sc-func-01-registar.cjs`](../../alati/README.md) parsira 5 izvršnih `<script>` blokova pomoću `acorn` 8.19.0 (bez izvršavanja, 0 grešaka parsiranja). `sw.js` nije obuhvaćen.
+- Generator [`docs/alati/sc-func-01-registar.cjs`](../../../../docs/alati/README.md) parsira 5 izvršnih `<script>` blokova pomoću `acorn` 8.19.0 (bez izvršavanja, 0 grešaka parsiranja). `sw.js` nije obuhvaćen.
 - Funkcijski čvor = deklaracija, izraz, arrow funkcija ili metoda. Ime se uzima iz deklaracije, promenljive, svojstva, metode ili dodele; ostalo je „anonimno“ (callbackovi) i broji se, ali se ne navodi u tabeli.
 - Modul je određen linijom dodele `modules.<ime>=`; funkcije pre prvog modula nose `id` bloka (`#sc-startup-trace`, `#sc-pwa-bootstrap`) ili `blok@L<linija>`.
 - **„Poziva po imenu“** broji mesta poziva sa istim imenom (`ime(` ili `x.ime(`) u svim izvršnim blokovima. To je **gornja procena**, ne graf poziva: istoimene funkcije (npr. tri `commit`) dele broj, a pozivi kroz `data-action`, mape komandi ili callback ne ulaze. **0 nije dokaz da je funkcija mrtva** (SC-F06).

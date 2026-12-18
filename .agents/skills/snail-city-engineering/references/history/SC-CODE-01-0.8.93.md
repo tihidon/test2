@@ -26,9 +26,9 @@ Ovaj dokument **dopunjuje** postojeća pravila na nivou pisanja koda. Ne ponavlj
 
 | Postojeći standard | Šta već pokriva | Šta SC-CODE-01 dodaje |
 |---|---|---|
-| [PRAVILO-JEDAN-IZVOR-ISTINE](./PRAVILO-JEDAN-IZVOR-ISTINE.md) | vlasnici podataka, zabrana paralelnih autoriteta | primena SSOT na CSS selektore, tokene, escape i prevod |
-| [SC-PL-01 + CSS-01](./SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md) | layout, canvas resize, A/B/R merenje, Base64 u `var()` | pravila pisanja selektora, kaskade i animacija |
-| [SC-BRISANJE-3-PROVERE](./SC-BRISANJE-3-PROVERE.md) | tri provere pre brisanja | primena na CSS čišćenje (C11) |
+| [PRAVILO-JEDAN-IZVOR-ISTINE](../../../../../docs/tehnika/standardi/PRAVILO-JEDAN-IZVOR-ISTINE.md) | vlasnici podataka, zabrana paralelnih autoriteta | primena SSOT na CSS selektore, tokene, escape i prevod |
+| [SC-PL-01 + CSS-01](../../../../../docs/tehnika/standardi/SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md) | layout, canvas resize, A/B/R merenje, Base64 u `var()` | pravila pisanja selektora, kaskade i animacija |
+| [SC-BRISANJE-3-PROVERE](../../../../../docs/tehnika/standardi/SC-BRISANJE-3-PROVERE.md) | tri provere pre brisanja | primena na CSS čišćenje (C11) |
 | SC-AGENT-01 (projektni dokument, A01–A15) | proces, QA gate G0–G7, pristupačnost (A10), performanse (A11) | merljive granice za CSS/DOM/funkcije |
 | SC-ARCH-01 (projektni dokument) | struktura modula, kartica funkcije | pravila oblika i veličine funkcije |
 | SC-FUNC-01 §4 (projektni dokument, SC-F01–F08) | vlasnik, pozivaoci, lifecycle, brisanje funkcije | dubina, dužina, parametri, ternari |
@@ -281,7 +281,7 @@ Brojevi u tabeli su statički (§3). Zaključak o brzini sme da se izvede samo i
 
 ## 8. Alat i ratchet provera
 
-Alat: [`tools/sc-code-01/`](../../../tools/sc-code-01/) — samo čita HTML, ne menja kod i ne izvršava igru.
+Alat: [`tools/sc-code-01/`](../../../../../tools/sc-code-01/README.md) — samo čita HTML, ne menja kod i ne izvršava igru.
 
 ```bash
 # jednom, u privremenom folderu van repoa
@@ -391,7 +391,7 @@ Provereno 25.11.2026.
 - MDN — [Specificity](https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity): ID `1-0-0`, `!important` kao loša praksa uz obavezan komentar, `:where()` nulte specifičnosti (C05).
 - MDN — [Element.innerHTML, Security considerations](https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML#security_considerations): XSS rizik, `textContent` za čist tekst (D02).
 - Chrome — [Avoid an excessive DOM size](https://developer.chrome.com/docs/lighthouse/performance/dom-size): ~800 upozorenje, ~1.400 greška, praviti čvorove kad su potrebni (D05, D06).
-- Projektni: [PRAVILO-JEDAN-IZVOR-ISTINE](./PRAVILO-JEDAN-IZVOR-ISTINE.md), [SC-PL-01 + CSS-01](./SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md), [SC-BRISANJE-3-PROVERE](./SC-BRISANJE-3-PROVERE.md); projektni dokumenti SC-AGENT-01, SC-ARCH-01, SC-FUNC-01 (Claude projekat „APP SC 0.8.92-css-unified“).
+- Projektni: [PRAVILO-JEDAN-IZVOR-ISTINE](../../../../../docs/tehnika/standardi/PRAVILO-JEDAN-IZVOR-ISTINE.md), [SC-PL-01 + CSS-01](../../../../../docs/tehnika/standardi/SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md), [SC-BRISANJE-3-PROVERE](../../../../../docs/tehnika/standardi/SC-BRISANJE-3-PROVERE.md); projektni dokumenti SC-AGENT-01, SC-ARCH-01, SC-FUNC-01 (Claude projekat „APP SC 0.8.92-css-unified“).
 - Projektni pragovi (3 dela selektora, 60 linija, 4 parametra, dubina 3) su **odluka ovog standarda**, ne univerzalni web standard.
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>

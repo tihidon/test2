@@ -2,11 +2,11 @@
 
 > **Stanje identiteta (25.11.2026):** ovaj dokument navodi p1 (`2d66e55`, `index.html` SHA-256 `c19cc1ac…`). Izvršni kod na `main` je **p3** (`5b4b030`, SHA `594026b9…`, `VERSION = '0.8.92-css-unified-p3'`). Tvrdnje o proverama u ovom dokumentu važe za p1 i **nisu ponovo proverene na p3**. Merodavan izvor je [docs/README.md](https://github.com/tihidon/test1/blob/main/docs/README.md).
 
-> **Kopija za `tihidon/test1` (0.8.92-css-unified-p1).** Izvor: [snail-city-test@12f986c](https://github.com/tihidon/snail-city-test/blob/12f986c/docs/tehnika/standardi/SC-REND-01-CIST-KOD-I-RENDER.md) (grana otvorenog PR #12). Provereno prema test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026: dokument je i pisan nad test1; ponovo potvrđeni ratchet (`counts.sh` → RATCHET PASS prema baseline 0.8.92), N12 (`this.lost=false` posle petlje `uploadSky`), N01 (`commit()` → `Date.now()`), 5 izvršnih blokova. **Ispravljena dva netačna podatka:** broj verzijskih tačaka (šest, ne tri) i pozitivan nalaz: van compositora animiraju 3, ne 2 od 26 `@keyframes` (i `logo-fill` animira `clip-path`). Izmene u odnosu na izvor: ispravke u §0, §6 (N11, keyframes) i §10; uputstvo za pokretanje alata u §7. Pregled svih kopija: [docs/README.md](../../README.md).
+> **Kopija za `tihidon/test1` (0.8.92-css-unified-p1).** Izvor: [snail-city-test@12f986c](https://github.com/tihidon/snail-city-test/blob/12f986c/docs/tehnika/standardi/SC-REND-01-CIST-KOD-I-RENDER.md) (grana otvorenog PR #12). Provereno prema test1 `main` `2d66e55` (`index.html` SHA-256 `c19cc1ac…`) 25.11.2026: dokument je i pisan nad test1; ponovo potvrđeni ratchet (`counts.sh` → RATCHET PASS prema baseline 0.8.92), N12 (`this.lost=false` posle petlje `uploadSky`), N01 (`commit()` → `Date.now()`), 5 izvršnih blokova. **Ispravljena dva netačna podatka:** broj verzijskih tačaka (šest, ne tri) i pozitivan nalaz: van compositora animiraju 3, ne 2 od 26 `@keyframes` (i `logo-fill` animira `clip-path`). Izmene u odnosu na izvor: ispravke u §0, §6 (N11, keyframes) i §10; uputstvo za pokretanje alata u §7. Pregled svih kopija: [docs/README.md](../../../../docs/README.md).
 
 **Oznaka:** SC-REND-01 · **Revizija:** 1.1 · **Datum:** 25.11.2026.
 **Status:** USVOJENO 25.11.2026. (odluka vlasnika). Dokument i statički pregled; **runtime igre nije menjan, verzija igre se ne podiže** (SC-RAD-01 R05).
-**Izvor istine:** ovaj fajl (red 4 u hijerarhiji [SC-RAD-01 §2](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#2-hijerarhija-autoriteta)). Radna kopija za pregled vlasnika postoji u Claude Docs; izmena važi tek kada uđe u ovaj fajl kroz PR.
+**Izvor istine:** ovaj fajl (red 4 u hijerarhiji [SC-RAD-01 §2](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#2-hijerarhija-autoriteta)). Radna kopija za pregled vlasnika postoji u Claude Docs; izmena važi tek kada uđe u ovaj fajl kroz PR.
 **Modalitet:** **MORA** = uslov prihvatanja · **ZABRANJENO** = blokira merge · **PREPORUČENO** = kada se uklapa.
 
 Ovaj vodič popunjava rupe koje preostali standardi ne pokrivaju: **render petlja, GPU resursi, invalidacija prikaza i keša, izvor vremena i smer zavisnosti**, plus merljiva ograničenja za četiri greške — gomilanje, ponavljanje, invalidaciju i kontradikciju.
@@ -37,7 +37,7 @@ Ovaj vodič popunjava rupe koje preostali standardi ne pokrivaju: **render petlj
 | Verzija u kodu | `const VERSION = '0.8.92-css-unified-p1'`, naslov `Snail City 0.8.92` |
 | `sw.js` | `CACHE_NAME = 'snail-city-shell-0.8.92-css-unified-p1-r2'` |
 | Raspored | `index.html`, `sw.js`, `manifest.webmanifest`, `_headers`, `img/` (3 ikonice), `privacy.html`, `delete-account.html`, `docs/` |
-| `version.json` | **ne postoji** u test1; verzija je na šest mesta u `index.html` i `sw.js` (ispravka 25.11.2026, ranije „3 tačke“; vidi [SC-RAD-01 §3](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)) |
+| `version.json` | **ne postoji** u test1; verzija je na šest mesta u `index.html` i `sw.js` (ispravka 25.11.2026, ranije „3 tačke“; vidi [SC-RAD-01 §3](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#3-činjenice-o-kodu-koje-agent-mora-znati)) |
 | Izvršni kod | 8.332 linije kraće od 20.000 znakova; 23 linije ugrađenih resursa nose 6,77 MB |
 
 **Važenje za `main` 0.8.90 (ovaj repo):** brojevi iz §7 su isti na `main` `1e3258f` (`index.html` SHA-256 `a4d53277…a3bd7`), osim broja verzijskih CSS komentara (52 u 9 `<style>` blokova). N01 i N12 su pojedinačno potvrđeni i na `main`; ostali nalazi verovatno važe, ali nisu pojedinačno provereni.
@@ -47,8 +47,8 @@ Ovaj vodič popunjava rupe koje preostali standardi ne pokrivaju: **render petlj
 | Standard | Već pokriva | SC-REND-01 dodaje |
 | --- | --- | --- |
 | SC-AGENT-01 A06 (projektni dokument) | jedan rAF, render bez logike, contextlost, budžet tekstura (opšte) | konkretna pravila RN01–RN12 vezana za `schedule`/`loop`/`modules.renderer` |
-| [SC-CODE-01](./SC-CODE-01-CSS-DOM-FUNKCIJE.md) | oblik CSS/DOM/funkcija, ratchet alat | ratchet metrike za render, vreme i duplikate helpera (§7) |
-| [SC-RAD-01](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md) | postavka, izmena, brisanje | registar keševa i invalidatora (§5) |
+| [SC-CODE-01](../../../../docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md) | oblik CSS/DOM/funkcija, ratchet alat | ratchet metrike za render, vreme i duplikate helpera (§7) |
+| [SC-RAD-01](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md) | postavka, izmena, brisanje | registar keševa i invalidatora (§5) |
 | SC-FUNC-01 §5 (projektni dokument) | kontradikcije K01–K08 | nalazi N01–N12 (§6), bez preklapanja |
 | [SSOT](./PRAVILO-JEDAN-IZVOR-ISTINE.md) | vlasnici podataka | jedan izvor za vreme, reduced-motion i stanje ekrana koje render čita |
 
@@ -69,7 +69,7 @@ Svaka zabrana ima proverljivu definiciju i broj koji sme samo da pada (ratchet, 
 
 **Pravilo razlike:** nešto nije duplikat samo zato što ima isto ime u drugom modulu (`app.commit` ≠ storage `commit`, SC-F01). Duplikat je ista *odgovornost*, proverena čitanjem oba tela.
 
-**Pravilo dokaza:** nula pogodaka pretrage važi samo uz kontrolni pogodak iste komande ([SC-RAD-01 §6](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#6-brisanje-dokaz-po-vrsti)). Isto važi za alate: nula nalaza bez broja skeniranih fajlova nije dokaz (vidi legacy-scan u §6). Statički broj nije merenje performansi.
+**Pravilo dokaza:** nula pogodaka pretrage važi samo uz kontrolni pogodak iste komande ([SC-RAD-01 §6](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#6-brisanje-dokaz-po-vrsti)). Isto važi za alate: nula nalaza bez broja skeniranih fajlova nije dokaz (vidi legacy-scan u §6). Statički broj nije merenje performansi.
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>
 
@@ -231,7 +231,7 @@ Dvanaest brojeva dopunjuje 18 metrika SC-CODE-01 §8; svi smeju samo da padaju i
 | `cssHideInRace` | 5 | 5 | G | 1 (RK11) |
 | `cssHideScreenOpen` | 4 | 4 | G | 1 (RK11) |
 
-**Za test1:** komande su u [SC-CODE-01 §8](./SC-CODE-01-CSS-DOM-FUNKCIJE.md#8-alat-i-ratchet-provera) (blok „Za test1“).
+**Za test1:** komande su u [SC-CODE-01 §8](../../../../docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md#8-alat-i-ratchet-provera) (blok „Za test1“).
 
 ```bash
 tools/sc-rend-01/counts.sh index.html tools/sc-rend-01/baseline-0.8.90.txt
@@ -268,7 +268,7 @@ Prvo RK1 i RK2 (jeftini, nizak rizik); RK3 je po odluci vlasnika samo dokumentov
 
 ## 9. Kontrolna lista za PR (render i stanje)
 
-Dopunjuje [SC-CODE-01 §9](./SC-CODE-01-CSS-DOM-FUNKCIJE.md#9-kontrolna-lista-za-pr) i [SC-RAD-01 §7](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#7-kontrolna-lista-za-pr); ne ponavlja njihove stavke.
+Dopunjuje [SC-CODE-01 §9](../../../../docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md#9-kontrolna-lista-za-pr) i [SC-RAD-01 §7](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md#7-kontrolna-lista-za-pr); ne ponavlja njihove stavke.
 
 - [ ] RN01/RN02: nema novog `requestAnimationFrame`; svaka promena prikaza ide kroz `markMap()` ili `dirty=true; schedule()`.
 - [ ] RN03: `paintMap`/`paintRace` i nove paint funkcije ne pišu stanje, DOM ni tajmere.
@@ -317,7 +317,7 @@ Provereno 25.11.2026.
 
 - MDN — [WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices): blokirajući `getError`/`getParameter`/`readPixels`; obrada `webglcontextlost`; upload pre crtanja; atlas i manje draw poziva; promena veličine briše canvas, `ResizeObserver` callback ide posle rAF-a, `device-pixel-content-box` (RN04–RN09).
 - GoogleChrome — [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance): teme `performance` (long tasks, INP), `css` (design tokens), `accessibility`; CLI `search`/`retrieve`/`legacy-scan`.
-- Projektni: SC-AGENT-01 (A06, A10, A11), SC-ARCH-01, SC-FUNC-01 (K01–K08, SC-F01–F08) — projektni dokumenti; [SC-CODE-01](./SC-CODE-01-CSS-DOM-FUNKCIJE.md), [SC-RAD-01](./SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md), [SSOT](./PRAVILO-JEDAN-IZVOR-ISTINE.md), [PL-01/CSS-01](./SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md), [PW-01](https://github.com/tihidon/snail-city-test/blob/1e3258f/docs/tehnika/pwa-offline/SC-v0.8.90-STABLE-PW01-ANDROID.md).
+- Projektni: SC-AGENT-01 (A06, A10, A11), SC-ARCH-01, SC-FUNC-01 (K01–K08, SC-F01–F08) — projektni dokumenti; [SC-CODE-01](../../../../docs/tehnika/standardi/SC-CODE-01-CSS-DOM-FUNKCIJE.md), [SC-RAD-01](../../../../docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md), [SSOT](./PRAVILO-JEDAN-IZVOR-ISTINE.md), [PL-01/CSS-01](./SC-PL-01-LAYOUT-INVALIDATION-REVIEW-STANDARD.md), [PW-01](https://github.com/tihidon/snail-city-test/blob/1e3258f/docs/tehnika/pwa-offline/SC-v0.8.90-STABLE-PW01-ANDROID.md).
 - Kod: [tihidon/test1](https://github.com/tihidon/test1) `main` `2d66e558`; ovaj repo `main` `1e3258f`.
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>
