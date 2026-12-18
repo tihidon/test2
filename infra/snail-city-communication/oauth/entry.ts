@@ -1,6 +1,7 @@
 import { OAuthProvider, AuthorizationError, type OAuthHelpers, type AuthRequest } from "@cloudflare/workers-oauth-provider";
 import { WorkerEntrypoint } from "cloudflare:workers";
 import legacyWorker, { authorizedMcp } from "../worker.mjs";
+import { readSessionCookie, cookieHeader, clearCookie } from "./session-cookie.mjs";
 
 type AuthProps = { agentId: string; githubUserId: string };
 interface Env {
@@ -13,7 +14,6 @@ interface Env {
 const ROOT = "https://snail-city-communication.bojan-tihojevic.workers.dev";
 const RESOURCE = ROOT + "/mcp";
 const CALLBACK = ROOT + "/oauth/github/callback";
-const STATE_COOKIE = "__Host-sc_oauth";
 const FLOW_TTL_SECONDS = 600;
 const ALLOWED_SCOPES = new Set(["mcp:read", "mcp:write", "offline_access"]);
 const WRITE_TOOLS = new Set(["snail_send_message", "snail_ack", "snail_task_start", "snail_task_resolve"]);
@@ -27,17 +27,6 @@ function randomHex(bytes = 24): string {
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-}
-function readSessionCookie(request: Request): string | null {
-  const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)__Host-sc_oauth=([a-f0-9]{48})(?:;|$)/);
-  return match ? match[1] : null;
-}
-function cookieHeader(token: string): string {
-  return STATE_COOKIE + "=" + token + "; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Lax";
-}
-function clearCookie(): string {
-  return STATE_COOKIE + "=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax";
 }
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] || ch);
@@ -82,7 +71,7 @@ async function authorizeGet(request: Request, env: Env): Promise<Response> {
   }), { expirationTtl:FLOW_TTL_SECONDS });
   const reply = consentPage(client.clientName || "ChatGPT MCP client",state,allowed);
   const headers=new Headers(reply.headers);
-  headers.set("Set-Cookie",cookieHeader(session));
+  headers.set("Set-Cookie",cookieHeader(state,session));
   return new Response(reply.body, {status:reply.status, headers});
 }
 async function authorizePost(request: Request, env: Env): Promise<Response> {
@@ -93,14 +82,14 @@ async function authorizePost(request: Request, env: Env): Promise<Response> {
   const id=form.get("consent"), decision=form.get("decision");
   if (typeof id!=="string" || !/^[a-f0-9]{48}$/.test(id)) return jsonError(400, "invalid_state");
   const raw=await env.OAUTH_KV.get("sc:consent:"+id);
-  const session=readSessionCookie(request);
+  const session=readSessionCookie(request,id);
   if (!raw || !session) return jsonError(400, "invalid_session");
   const saved=JSON.parse(raw) as {parsed: AuthRequest; sessionHash:string};
   if ((await sha256(session)) !== saved.sessionHash) return jsonError(400, "invalid_session");
   await env.OAUTH_KV.delete("sc:consent:"+id);
   if (decision!=="approve") return jsonError(403,"consent_denied");
   const state=randomHex();
-  await env.OAUTH_KV.put("sc:github:"+state,JSON.stringify(saved),{expirationTtl:FLOW_TTL_SECONDS});
+  await env.OAUTH_KV.put("sc:github:"+state,JSON.stringify({...saved,consentId:id}),{expirationTtl:FLOW_TTL_SECONDS});
   const target=new URL("https://github.com/login/oauth/authorize");
   target.searchParams.set("client_id",env.GITHUB_CLIENT_ID!);
   target.searchParams.set("redirect_uri",CALLBACK);
@@ -111,12 +100,14 @@ async function authorizePost(request: Request, env: Env): Promise<Response> {
 async function githubCallback(request: Request, env: Env): Promise<Response> {
   if (!hasGitHubSecrets(env)) return jsonError(503,"github_oauth_app_not_configured");
   const params=new URL(request.url).searchParams, state=params.get("state"), code=params.get("code");
-  const session=readSessionCookie(request);
-  if (!state || !/^[a-f0-9]{48}$/.test(state) || !session) return jsonError(400,"invalid_state");
+  if (!state || !/^[a-f0-9]{48}$/.test(state)) return jsonError(400,"invalid_state");
   const raw=await env.OAUTH_KV.get("sc:github:"+state);
   if (!raw) return jsonError(400,"expired_state");
-  const saved=JSON.parse(raw) as {parsed: AuthRequest; sessionHash:string};
-  if ((await sha256(session)) !== saved.sessionHash) return jsonError(400,"invalid_session");
+  const saved=JSON.parse(raw) as {parsed: AuthRequest; sessionHash:string; consentId:string};
+  // Server-owned KV connects the GitHub state to its original browser flow.
+  if (!/^[a-f0-9]{48}$/.test(saved.consentId)) return jsonError(400,"invalid_session");
+  const session=readSessionCookie(request,saved.consentId);
+  if (!session || (await sha256(session)) !== saved.sessionHash) return jsonError(400,"invalid_session");
   await env.OAUTH_KV.delete("sc:github:"+state);
   if (params.has("error") || !code || !/^[A-Za-z0-9_-]{8,200}$/.test(code))
     return jsonError(400,"github_authorization_denied");
@@ -168,7 +159,7 @@ async function githubCallback(request: Request, env: Env): Promise<Response> {
     scope:granted,props:{agentId:agent.agent_id,githubUserId}
   });
   const headers=new Headers({"Location":redirectTo,"Cache-Control":"no-store"});
-  headers.append("Set-Cookie",clearCookie());
+  headers.append("Set-Cookie",clearCookie(saved.consentId));
   return new Response(null,{status:302,headers});
 }
 
