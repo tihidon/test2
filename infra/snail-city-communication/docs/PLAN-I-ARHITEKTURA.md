@@ -17,7 +17,7 @@ Stvarna sesija A → odobreni konektor → Worker → D1 inbox → stvarni konek
 3. Izolovani HTTP, DB, autorizacija i transakcioni testovi (DELIMIČNO).
 4. Pravo autentifikovano slanje A→B, idempotency, ACK, odgovor i restart (NOT RUN sa stvarnim agentima).
 5. Integracija postojećeg Site-a bez duplog state-a, bez klijentskog tokena (BLOCKED).
-6. Redigovani audit, SSOT i nezavisni D7 (NOT RUN kao zasebni agenti).
+6. Redigovani audit i SSOT; **interna D7 provera originalnih dokaza preko Reliability** (ne zahteva zaseban agent). Zasebni auditor/agentski ACK nisu potvrđeni; Site runtime D7 NOT RUN.
 7. **Razdvojiti izdanja:** Worker PR #38 je MERGED (`adf8780cdba3489edd340337ce84f61b63da0cde`), [post-merge main CI #50192288046](https://github.com/tihidon/test2/actions/runs/50192288046) SUCCESS i aktuelni Cloudflare Worker v15 na 100% (read-only API). Ovo **nije** uspešna stvarna agentska komunikacija, integracija postojećeg Site-a, Site QA, D7 ili D8. **Za Site:** aktuelni izvorni patch/upload, njegov build ID, prijavljeni Chromium dokaz, nezavisna kontrola i Site post-deploy PMV **NOT RUN**; dokumentacioni PR #43 ostaje Draft.
 
 Ne proglašavati završeno bez stvarnog nezavisnog agent-sesijskog odgovora i proverljivog Site prikaza.
