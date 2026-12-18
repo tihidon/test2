@@ -17,7 +17,7 @@
 
 ## 1. Metod i značenje rezultata
 
-- Generator [`docs/alati/sc-func-01-registar.cjs`](../../alati/README.md) parsira 5 izvršnih `<script>` blokova pomoću `acorn` 8.19.0 (bez izvršavanja, 0 grešaka parsiranja). `sw.js` nije obuhvaćen.
+- Generator [`docs/alati/sc-func-01-registar.cjs`](../../../../docs/alati/README.md) parsira 5 izvršnih `<script>` blokova pomoću `acorn` 8.19.0 (bez izvršavanja, 0 grešaka parsiranja). `sw.js` nije obuhvaćen.
 - Funkcijski čvor = deklaracija, izraz, arrow funkcija ili metoda. Ime se uzima iz deklaracije, promenljive, svojstva, metode ili dodele; ostalo je „anonimno“ (callbackovi) i broji se, ali se ne navodi u tabeli.
 - Modul je određen linijom dodele `modules.<ime>=`; funkcije pre prvog modula nose `id` bloka (`#sc-startup-trace`, `#sc-pwa-bootstrap`) ili `blok@L<linija>`.
 - **„Poziva po imenu“** broji mesta poziva sa istim imenom (`ime(` ili `x.ime(`) u svim izvršnim blokovima. To je **gornja procena**, ne graf poziva: istoimene funkcije (npr. tri `commit`) dele broj, a pozivi kroz `data-action`, mape komandi ili callback ne ulaze. **0 nije dokaz da je funkcija mrtva** (SC-F06).
@@ -53,7 +53,7 @@ Rezultat nad test1: **983 funkcijska čvora** (494 imenovana, 489 anonimnih) u 2
 | K07 | `scBuildVisualInstances` keš po identitetu `objects` | **važi:** `scVisualCache.objects===objects` | proveriti sve pisce `objects` (SC-REND-01 §5) |
 | K08 | web PWA naspram GML uputstava | **važi kao razlika platformi**, ne kontradikcija koda; GML pravila se ne primenjuju na ovaj build | — |
 
-Nalazi N01–N12 iz [SC-REND-01 §6](./SC-REND-01-CIST-KOD-I-RENDER.md#6-registar-nalaza-n01n12) se ne ponavljaju ovde.
+Nalazi N01–N12 iz [SC-REND-01 §6](../../../../docs/tehnika/standardi/SC-REND-01-CIST-KOD-I-RENDER.md#6-registar-nalaza-n01n12) se ne ponavljaju ovde.
 
 <sub>[↑ Sadržaj](#sadržaj)</sub>
 
