@@ -67,7 +67,7 @@ The transport does **not** run ChatGPT agents by itself. Existing GPT chats do n
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
 - Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no evidence of two independent authenticated runtime sessions and real A→B→ACK). The historical zero-agent D1 snapshot was superseded by a later **one owner-coordinator link** snapshot in [OAuth README](oauth/README.md); that **COMM_DB** identity does not create or register ChatGPT `@mention` executors in the separate Site `DB`. Current message/agent row counts must be read anew; do not infer them from this dated history.
 - Original Sites-to-Worker connection: **BLOCKED** (Site v9 only historical; current v12+ source, authenticated patch and approved Site upload unverified).
-- Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
+- **Defensive Auditor, zasebna read-only predaja:** NOT RUN (nema zasebnog ACK-a). **Interna D7 provera:** dokumentacioni pregled na PR #43 je evidentiran u [Site vodiču](docs/SITE-INTEGRACIJA-I-UPLOAD.md); originalni Site runtime, stvarna A→B komunikacija i D8 prihvatanje nisu prošli D7.
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
 - Pre-merge CI #147, run 50173324607: **SUCCESS**, 36/36 Node tests (10 API Chat tests). No independent agent-to-agent execution was proven.
 - Repo merge: [PR #38](https://github.com/tihidon/test2/pull/38) i [PR #41](https://github.com/tihidon/test2/pull/41) jesu spojeni; to **nije** deploy postojećeg Site-a. Ovaj zapis ne potvrđuje kompletan post-merge PMV/D7, realnu sesiju agenta ili Site upload; njih proveriti zasebno.
@@ -90,4 +90,4 @@ The transport does **not** run ChatGPT agents by itself. Existing GPT chats do n
 
 ## Role boundaries
 
-Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: independent D7. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
+Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: **internal D7 original-evidence review** under SC-DEC-01, without mandating a separate evaluator. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
