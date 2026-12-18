@@ -1,4 +1,8 @@
-# GitHub OAuth for Snail City MCP (review candidate)
+# GitHub OAuth for Snail City MCP
+
+> **Aktuelno stanje 18.12.2026:** PR #38 je spojen u `test2/main@adf8780cdba3489edd340337ce84f61b63da0cde`. Cloudflare Worker verzija **15** `d8086c79-5faf-4ade-ab6b-92d5e684036e` je objavljena na **100%** saobraćaja, deployment `85f8b8b6-a941-4872-b5cb-ad6faf9ab016`; verzija 13 `83b98cfe-eb82-40cd-a278-52923c9b2fc8` je zadržana na 0% kao rollback. Source bundle SHA-256 `38253090110b02a06ce535460cffff4cbfe867a460cfcd31eb8c9734e9b229ea`. [Pre-merge CI #199](https://github.com/tihidon/test2/actions/runs/50191710256) i [post-merge main CI](https://github.com/tihidon/test2/actions/runs/50192288046) su uspešni (48/48 Node, OAuth build, Chromium). Realni browser QA preko `Cloudflare-Workers-Version-Overrides`: dva paralelna consent toka nezavisno nastavljaju, nedostajući cookie se odbija sa 400, replay se odbija; posle objave GET `/health` 200, dva posebna per-flow kolačića i anonimni `/mcp` 401. Ovo ne dokazuje uspešnu **ljudsku GitHub prijavu**, izdavanje tokena ili A→B→ACK agenata. Poslednja provera D1/OAuth KV: **1 odobren agent/veza, 0 grants/tokens/messages/tasks**. Nezavisni D7 nije predat, što ostaje formalni QA nedostatak uz izričito vlasničko odobrenje CI-merge i nastavka implementacije. Odeljci koji opisuju "not deployed" ispod su *istorija ranijih QA checkpointa*, ne aktuelno stanje.
+
+
 
 ## Truth boundary
 
@@ -92,7 +96,7 @@ On active production Worker version `83b98cfe-eb82-40cd-a278-52923c9b2fc8`, a br
 - On `GET /oauth/github/callback`, validate GitHub state, load server-owned KV, recover the matching `consentId`, verify the original browser's matching cookie hash **before** consuming the one-time state; clear only that cookie after a successful authorization. Another flow's cookie is never accepted as fallback.
 - Tool and principle: GitHub commits on the existing QA branch; Node's built-in `node:test` for pure cookie helpers; Cloudflare OAuthProvider for authorization, PKCE and token validation; D1 link recheck. No new dependency and no extra service.
 
-### Uploaded QA version (not deployed)
+### Historical uploaded QA versions (superseded by production version 15)
 
 - **Current staged candidate:** Cloudflare **version 15** `d8086c79-5faf-4ade-ab6b-92d5e684036e` was uploaded from [Prototype CI #198](https://github.com/tihidon/test2/actions/runs/50191377094), SHA-256 `38253090110b02a06ce535460cffff4cbfe867a460cfcd31eb8c9734e9b229ea`, **48/48 Node PASS**, OAuth bundle PASS, Chromium smoke PASS, and exact ChatGPT CIMD allowlist plus per-flow cookies included. Read-back confirmed D1, OAuth KV, GitHub Client ID and protected Client Secret. **No traffic is deployed to v15.** The active production Worker remains v13 at 100%.
 - At 18 December 2026, Historical QA stage (superseded): Cloudflare version **14**, ID `9ea4d349-f573-490f-b858-855b28997a12`, was uploaded using **Upload Version** (not Deploy) with exact CI bundle SHA-256 `baff266f795032f5190d33c73541d32343dad9d901eb8fbf2a5ecf7b55144c03`. Read-back confirms `COMM_DB` D1, `OAUTH_KV`, `GITHUB_CLIENT_ID` plain text and `GITHUB_CLIENT_SECRET` secret_text; the active production Worker is still version 13 `83b98cfe-eb82-40cd-a278-52923c9b2fc8` at 100% traffic.
@@ -105,7 +109,7 @@ On active production Worker version `83b98cfe-eb82-40cd-a278-52923c9b2fc8`, a br
 
 - Before: [#15 live baseline](https://github.com/tihidon/test2/actions/runs/50189110855) **CONFIRMED FAIL** for two same-browser flows; second flow positive control 302.
 - After at source/CI level: [Prototype CI #188](https://github.com/tihidon/test2/actions/runs/50189277303) **46/46 Node tests PASS**, including four new cookie isolation/negative/security tests, OAuth bundle build PASS and existing Chromium smoke PASS. Output bundle SHA-256 `baff266f795032f5190d33c73541d32343dad9d901eb8fbf2a5ecf7b55144c03`.
-- The current live Worker **does not** include this per-flow patch. An actual remote candidate OAuth GET/POST/callback recheck plus production user GitHub authorization remains **NOT RUN**. Do not cite the baseline-live and candidate-unit PASS as a single live fixed-flow PASS.
+- At the earlier QA checkpoint, the then-live Worker **did not** include this per-flow patch; **this is no longer the current state**. An actual remote candidate OAuth GET/POST/callback recheck plus production user GitHub authorization remains **NOT RUN**. Do not cite the baseline-live and candidate-unit PASS as a single live fixed-flow PASS.
 - D7/independent defensive review and D8 remain NOT RUN; no automatic merge or release. Original failure evidence is preserved.
 
 ### Training case (proposal; not certified individual competence)

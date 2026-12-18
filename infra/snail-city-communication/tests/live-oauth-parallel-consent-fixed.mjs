@@ -1,16 +1,17 @@
-// Authorized post-review QA only. Requires the candidate Worker version in a
-// gradual deployment (it may receive 0% default traffic). Does not sign in as a
-// human, issue access tokens, send messages, or print cookies/codes/states.
-// For security, refuses to run unless the reviewer passes an exact version UUID.
+// Real HTTPS acceptance against active production, optionally pinning a reviewed
+// version in a gradual deployment via SNAIL_OAUTH_VERSION_OVERRIDE.
+// No human GitHub login, OAuth grant, message or private token is created.
+// Do not print cookie contents, consent IDs, state, codes or credentials.
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 
 const origin = "https://snail-city-communication.bojan-tihojevic.workers.dev";
-const version = process.env.SNAIL_OAUTH_VERSION_OVERRIDE;
-assert.match(version||"",/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i,
-  "Set SNAIL_OAUTH_VERSION_OVERRIDE to the reviewed version UUID");
-const override = 'snail-city-communication="' + version + '"';
-const baseHeaders = { "Cloudflare-Workers-Version-Overrides": override };
+const version = (process.env.SNAIL_OAUTH_VERSION_OVERRIDE || "").trim();
+if(version) assert.match(version,/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i,
+  "Version override must be the reviewed Worker UUID");
+const baseHeaders = version
+  ? { "Cloudflare-Workers-Version-Overrides": 'snail-city-communication="' + version + '"' }
+  : {};
 const clientUrl = "https://chatgpt.com/oauth/client.json";
 const clientRes = await fetch(clientUrl,{redirect:"manual",signal:AbortSignal.timeout(12000)});
 assert.equal(clientRes.status,200);
@@ -69,7 +70,7 @@ assert.equal(ap.target.hostname,"github.com");
 const bp=await postConsent(b,cookieJar);
 assert.equal(bp.status,302,"Parallel flow B must also succeed: "+bp.error);
 assert.equal(bp.target.hostname,"github.com");
-console.log("PASS two parallel consent forms independently redirect with exact version override");
+console.log("PASS two parallel consent forms independently redirect",version?"with reviewed version override":"on active production");
 const c=await getConsent(cookieJar);
 const wrong=await postConsent(c,b.cookiePair);
 assert.equal(wrong.status,400);
@@ -98,4 +99,4 @@ const inbox=await fetch(origin+"/v1/inbox",{
 });
 assert.equal(inbox.status,401);
 console.log("PASS anonymous REST inbox still denied");
-console.log("CANDIDATE POST-REVIEW LIVE CONTROL PASS; human OAuth and real agents remain NOT TESTED");
+console.log("LIVE CONCURRENT OAUTH ACCEPTANCE PASS; human OAuth and real agents remain NOT TESTED");
