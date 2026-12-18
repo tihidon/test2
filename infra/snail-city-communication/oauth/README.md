@@ -71,6 +71,12 @@ Generated `dist/worker.mjs` is not source; record size/SHA and compare with exac
 - **Public live QA:** [GitHub Actions #11](https://github.com/tihidon/test2/actions/runs/50187107747) performed real ChatGPT CIMD request → consent page → form POST → GitHub OAuth redirect → synthetic invalid code at the actual callback, with the same session cookie. Result: HTTP **400** `github_invalid_or_expired_code` (meaning GitHub accepted the Client ID/Secret pair and callback URL, and correctly refused the fake code). This is an intentionally negative proof and **does not authenticate a human or issue a token**.
 - **One real owner D1 identity** verified from the already connected GitHub account, but GitHub browser account selection/consent, successful real code exchange, ChatGPT access token, actual `snail_identity` tool and real two-agent A→B→ACK: **NOT RUN**. An old consent screen expires after 600 seconds; user must start a fresh ChatGPT OAuth flow rather than retrying stale state. Preserve PR as Draft; independent reviews unchanged.
 
+## OAuth client allowlist — security review candidate
+
+The only approved MCP OAuth client for this integration is the exact CIMD URL `https://chatgpt.com/oauth/client.json` (from the real ChatGPT metadata and the owner UI). `oauth/client-policy.mjs` fails closed for any other `client_id`, including lookalike hosts and URL suffixes. `entry.ts` applies this policy **before** `lookupClient()`, and rechecks both consent and GitHub callback persisted states so a flow opened under an older version cannot evade the restriction. Tests: `tests/oauth-client-policy.test.mjs` (valid and hostile client URLs), plus real production ChatGPT CIMD prelogin negative/positive controls.
+
+This is a **client-app** restriction; it does **not** authenticate a human GitHub account or agent, does not bypass PKCE or consent, and does not replace D1 `oauth_agent_links` authorization. DCR remains disabled. An alternate client must go through owner-reviewed code, independent QA, D7 and D8; never widen the allowlist via arbitrary user input.
+
 ## Concurrent OAuth browser sessions — QA candidate, 18.12.2026 CET
 
 **Owner of implementation:** existing `infra/snail-city-communication/oauth/entry.ts`; transport stays the SAME Worker and D1. This is a candidate for review, **not** a merged or production-deployed fix. Do not duplicate a session store or bypass GitHub OAuth.
