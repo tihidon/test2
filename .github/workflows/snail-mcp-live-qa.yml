@@ -26,3 +26,5 @@ jobs:
         run: node infra/snail-city-communication/tests/live-oauth-consent-preflight.mjs
       - name: Test consent click to public GitHub OAuth entry (no human login)
         run: node infra/snail-city-communication/tests/live-oauth-github-hop.mjs
+      - name: Reproduce parallel OAuth popup cookie collision (known-failure oracle)
+        run: node infra/snail-city-communication/tests/live-oauth-parallel-consent-regression.mjs
