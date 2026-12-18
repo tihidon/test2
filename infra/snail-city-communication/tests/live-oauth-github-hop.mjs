@@ -24,7 +24,8 @@ const html=await consent.text();
 const formId=html.match(/name="consent" value="([a-f0-9]{48})"/)?.[1];
 assert.ok(formId,"consent form must have a session-bound nonce");
 const cookie=consent.headers.get("set-cookie");
-assert.ok(cookie?.startsWith("__Host-sc_oauth="));
+assert.match(cookie || "", new RegExp("^__Host-sc_oauth_" + formId + "=[a-f0-9]{48};"));
+assert.match(cookie || "", /Secure; HttpOnly; SameSite=Lax/);
 const sessCookie=cookie.split(";")[0];
 const response=await fetch(root+"/authorize",{
   method:"POST",redirect:"manual",signal:AbortSignal.timeout(16000),
