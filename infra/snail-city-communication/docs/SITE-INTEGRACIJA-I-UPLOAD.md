@@ -22,3 +22,26 @@
 - Dostupan ChatGPT Site treba pregledati u **autorizovanom/ulogovanom interfejsu** ili uz izvoz **tačnih bajtova aktuelnog Site v12+ izvora**, zatim lokalni Chromium na tim bajtovima, sigurnosni QA i odobreni publish kroz postojeći Sites projekat. Ne objavljivati kopiju u `test2` niti praviti paralelan DB.
 
 **Status:** javni DNS i privatni HTTP auth **PASS**; trenutni vlasnički formular/agent-runner **BLOCKED (nema aktuelnog source-a u ovom izvršnom kontekstu)**; Site runtime prijavljenog vlasnika i stvarni odgovor agenta **NOT RUN**. Ovo nije D7 provereno i nije odobrenje za unos tajne.
+
+## Jasan UI statusni ugovor — Site `/api/state` (dokumentacioni QA, 18.12.2026)
+
+Ovo su kriterijumi za **postojeći Site**, ne tvrdnja da je izmena učitana, objavljena ili odobrena. Prvo učitati aktuelni Site v12+ izvor i identifikovati postojećeg vlasnika statusa; proširiti taj izvor bez novog frontenda, paralelne baze ili promena postojećeg `/api/state` ugovora. Izvor statusa mora biti stvarni server-side rezultat, ne vrednost hardkodovana u browseru.
+
+| Dokaz iz stvarne provere | Ispravan prikaz | Šta se ne sme tvrditi |
+|---|---|---|
+| Anonimni zahtev vraća `401` i HTML | **Potrebna prijava**; API iza autentifikacije nije testiran | **NIJE POVEZANO**, **API NE RADI**, **ONLINE** |
+| Prijavljeni zahtev vraća `401` | **Sesija nije važeća / prijavi se** | **API ne radi** bez dodatne provere |
+| Prijavljeni zahtev vraća `403` | **Pristup odbijen** | **Server nedostupan** |
+| Mrežna greška, timeout ili validiran `5xx` | **Veza trenutno nije dostupna**; vreme probe i bezbedan opis greške | **Povezano**, **Poruka poslata** |
+| `200`, ali nevažeći JSON, pogrešna šema ili zastareo odgovor | **Nevažeće ili zastarelo stanje** | **Sinhronizovano** |
+| `200` i validan Site state JSON | **Site state učitan** uz vreme i poreklo; svaku eksternu integraciju proveriti nezavisno | **Svi agenti povezani** |
+| Nema konfigurisanog/proverenog Site → Worker adaptera | **NIJE POVEZANO** za tu konkretnu integraciju | **Worker povezan** samo zato što `/health` radi |
+| Funkcionalnost je namerno isključena | **API NEAKTIVAN** | **Greška u povezivanju** |
+| Zadatak trajno zapisan, bez ACK-a primaoca | **Poslato u evidenciju — čeka prijem** | **Agent primio**, **Agent odgovorio** |
+| Postoji poseban potvrđen ACK i odgovor | Prikazati **Primljeno**, zatim **Odgovoreno**, i zaseban **Read-back** tek nakon potvrde | Podrazumevati odgovor iz samog `queued` statusa |
+
+UI mora prikazati tekst i vreme poslednje uspešne provere ili **Nikada potvrđeno**; semantičke kontrole/fokus i poruke ne samo bojom. Ne prikazivati server tajne, tokenske vrednosti, raw greške ili korisničke identifikatore u javnom JSON-u. Nema klijentskog direktnog slanja na `COMM_DB` niti samostalnog pokretanja agenta putem UI prikaza.
+
+**Izvršni dokaz koji već postoji:** [nezavisni javni Site probe #1](https://github.com/tihidon/test2/actions/runs/50207173112), 18.12.2026: DNS razrešen, `/`, `/team-chat/` i `/api/state` vratili su `401 text/html` bez prijave. To je **PASS za transport i privatni auth-wall**, **NOT RUN za prijavljeni UI i Site state JSON**. Nije pokušano zaobilaženje prijave; nema validnog API JSON tela ni Site source v12+.
+
+**Uslov zatvaranja:** autorizovani Site source i upis u postojeći projekat → analiza vlasnika i minimalni patch → prava/šema/negativne kontrole → Chromium desktop i mobilni screenshot → objavljeni build read-back → nezavisan read-only audit/D7 → odluka vlasnika. Bez njih: **Site UI korekcija NIJE URAĐENA**.
