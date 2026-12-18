@@ -93,6 +93,3 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 ## Role boundaries
 
 Architecture/Engineering: actual transport implementation and D1 migrations. Coordinator: actual ownership, task scope and evidence. Defensive Auditor: redacted static code and evidence, read-only and no execution. Reliability: independent D7. The owner makes D8 decision. A single model reading several profiles is not independent team execution.
-
-
-**Potvrđen status sajta:** Sites metapodaci identifikuju objavljenu verziju v12 i izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`. Read-only Sites inventar pokazao je postojeći binding `DB` i tabelu `team_tasks`; kolone i autorizacioni put nisu pročitani. Istorijski Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` nije izvor za v12 patch. Cilj je da se koristi postojeći Site DB i mapira `team_tasks`; trenutno nema potvrđenog Site DB injektora, UI povezivanja, upisa ili read-back-a. Cloudflare injektor koji je ovde dostupan cilja zasebnu `COMM_DB` bazu.
