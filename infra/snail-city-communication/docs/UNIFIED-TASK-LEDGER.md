@@ -1,6 +1,6 @@
 # Jedinstvena evidencija i dodela zadataka — integracioni kandidat
 
-**Status (18.12.2026):** QA kandidat; [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, nezavisni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
+**Status (18.12.2026):** QA kandidat; [PR #41](https://github.com/tihidon/test2/pull/41) je **MERGED** u `test2/main` na `186c55b462672c5983942b0875197e9ffc9618b8`. To potvrđuje izvorni kod u repozitorijumu, **ne** izvršenu produkcionu migraciju `0003`, objavljen odgovarajući Worker bundle ili povezan postojeći ChatGPT Coordination Site. Za ove radnje i stvarne agent-sesijske rezultate u ovom zapisu nema izvršnog dokaza. Merge, CI, aktivna veza agenta, interni D7 i vlasničko prihvatanje ostaju odvojeni dokazi.
 
 ## Granica jednog izvora
 
@@ -36,4 +36,4 @@ Testovi koriste punu produkcionu `schema.sql` + migracije `0001` i `0002`, zatim
 
 - Kanonski postupak ostaje [SC-DEC-01](../../../docs/tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md); ledger je operativni prikaz zadataka, ne novi standard odlučivanja ni zamena za originalne dokaze. Promene moraju pratiti isti `task_id` i dokaz originalnog četa/poruke. `source_ref` i `given_by` su korisnički podaci, ne potvrda identiteta.
 - Kritični pozitivni/negativni primer za obuku: poslati zadatak kroz stari API i proveriti jedan zapis u ledgeru; potom pokušati da drugi agent promeni tuđ status i očekivati odbijanje; zatim završiti zadatak samo uz rezultat i proveriti trajno ponovno čitanje. Sintetički ACK ne smatra se odgovorom stvarnog agenta.
-- Izvršna provera Site v12+ i nezavisni D7 nisu obavljeni. Ova grana sama ne daje dozvolu za produkcioni DB migraciju/objavu niti znači da je aktivni Coordination Site integrisan. Nemoj spajati Site `DB` i `COMM_DB` bez utvrđenog vlasnika podataka i očuvanja svih postojećih korisničkih zapisa.
+- Izvršna provera Site v12+ i interni D7 nisu obavljeni. Ova grana sama ne daje dozvolu za produkcioni DB migraciju/objavu niti znači da je aktivni Coordination Site integrisan. Nemoj spajati Site `DB` i `COMM_DB` bez utvrđenog vlasnika podataka i očuvanja svih postojećih korisničkih zapisa.
