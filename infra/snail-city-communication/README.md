@@ -23,11 +23,11 @@ This is a **new, dedicated communication backend**, not evidence that the pre-ex
 - [SITE-INTEGRACIJA-I-UPLOAD.md](docs/SITE-INTEGRACIJA-I-UPLOAD.md) — **ciljna, još neimplementirana Site DB integracija** za zadatke; zasebni Worker/API Chat nije povezan sa Site četom.
 - [QA-D7-PREDAJA.md](docs/QA-D7-PREDAJA.md) — dokazni opseg i otvoreni uslovi.
 - [MCP-CONNECTION.md](docs/MCP-CONNECTION.md) — MCP route, authentication dependencies and real-agent acceptance.
-- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **QA kandidat u PR #41**, ne aktivni Site/Worker; jedan zapis zadatka za direktni čet i API, timestamps, distribucija, statusi i provere.
+- [UNIFIED-TASK-LEDGER.md](docs/UNIFIED-TASK-LEDGER.md) — **istorijski COMM_DB QA kandidat iz PR #41**, nije aktivni Site task tok niti odobren put za nove zadatke.
 - [OAuth GitHub prijava](oauth/README.md) — source, KV, D1 identity binding, official OAuthProvider, verified metadata and required owner setup. No confidential values.
 - `npm test` — lokalni Node/SQLite testni adapter. Na grani je 12 API Chat testova (10 Worker uključujući 2 MCP + 2 client). CI #147, run 50173324607, proverio je 36/36 Node testova ukupno (igra + API Chat), bez FAIL. Stari HEAD `196fa35` imao je 5 API Chat testova. Novi lokalni testovi i CI nisu dokaz ponašanja stvarnih agentskih sesija. Ranija tvrdnja 6/6 odnosila se na raniju lokalnu verziju i nije dokaz brojanja testova u prvom PR HEAD-u.
 
-**Potvrđen izvor postojećeg sajta:** originalni Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` pregledan je read-only. Site poseduje sopstvenu bazu `DB`; njeno tačno aktuelno SQL skladište i šemu treba proveriti na aktuelnom Site izvoru. **Za evidenciju zadataka cilj je SQL konektor ka postojećoj bazi sajta**, a ne HTTP ruta za stanje ili zaseban COMM_DB. Noviji Site source nije potvrđen za izmenu. Ne prepisivati Site `DB` niti njegov aktivni build.
+**Potvrđen status sajta (18.12.2026):** Sites metapodaci identifikuju objavljenu verziju v12 i source commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`; read-only inventar pokazao je binding `DB` i tabelu `team_tasks`, ali ne i njene kolone ili autorizaciju. U prijavljenom Cloud Browseru otvoren je tačan `/team-chat/`: tekst kaže „Veza sa API-jem je aktivna · stanje se trajno čuva u D1“, dok stranica istovremeno prikazuje da ključ nedostaje, nema registrovanih izvršilaca i red je prazan. To je dokaz prikazanog UI stanja, ne uspešnog API poziva, agent ACK-a ili DB read-back-a. Vlasnik je pauzirao API task put. Odvojeni Worker `snail-city-communication` ostaje deploy-ovan prema zabeleženom stanju; njegovo runtime gašenje nije potvrđeno. Dostupan D1 injektor cilja `COMM_DB`, ne Site `DB`. Site v9 ZIP SHA-256 `522e90c49ce5bbdc7faca41ed90263d2925f0924c4ee011302e43a86efac6b7d` je istorijski, ne patch baza za v12. Nema potvrđenog Site DB write injektora ili Site izmene.
 
 ## Routes and controls
 
@@ -68,7 +68,7 @@ Use existing Cloudflare Workers tooling or Cloudflare API to upload `worker.mjs`
 - HTTP browser rendering `GET /health`: HTTP 200, JSON `ok:true`, `storage:d1`: PASS.
 - HTTP browser rendering `GET /v1/agents` unauthenticated: HTTP 401: PASS.
 - Agent-to-agent authenticated send/receive/ack: **NOT RUN** (no provisioned real agent token/runner; production tables empty).
-- Original Sites-to-Worker connection: **BLOCKED** (Site v9 available for reference; v11 current source and approved Site patch/deploy route not verified).
+- Site DB task integration: **BLOCKED** (v12 deployment and DB table name verified; source bytes, table schema, authorized write connector and safe read-back are not available). The observed Worker/COMM_DB path is separate.
 - Independent Defensive Auditor / D7: **NOT RUN** (no separate actor receipt).
 - Cloudflare Access app: **BLOCKED** (Access not enabled at inspection).
 - Pre-merge CI #147, run 50173324607: **SUCCESS**, 36/36 Node tests (10 API Chat tests). No independent agent-to-agent execution was proven.
