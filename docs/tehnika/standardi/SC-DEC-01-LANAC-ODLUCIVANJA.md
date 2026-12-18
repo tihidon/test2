@@ -29,6 +29,14 @@ Za sve uloge: u postojećem SC-DEC-01 zapisu evidentiraj svaku materijalnu anoma
 Za stvarno tržišno izdanje igre pravni specijalista utvrđuje obavezujuće zahteve tržišta, platforme ili ugovora. Zahtev, izvor i obim evidentira vlasnik u zapisu izdanja.
 
 
+### Owner update — uklonjena komunikaciona D1 baza i binding (18.12.2026)
+
+- **Vlasnička potvrda:** vlasnik je obrisao komunikacionu D1 bazu i Worker binding `COMM_DB`.
+- **Read-only Cloudflare read-back:** lista D1 baza u trenutno povezanom Cloudflare nalogu je prazna; podešavanja Workera `snail-city-communication` prikazuju `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` i `OAUTH_KV`, bez D1 binding-a i bez `COMM_DB`. Vrednosti tajni nisu čitane.
+- **Odvojeni Site DB:** Sites read-only inventar i dalje prikazuje binding `DB` i tabelu `team_tasks`; ovo nije Worker baza i ovde nije menjan Site DB.
+- **Domet:** ovo superseduje samo tvrdnje o trenutnom postojanju Worker `COMM_DB` baze/binding-a. Stariji nalazi i brojanja ostaju istorijski tačni za vreme kada su očitani. Ponašanje Worker ruta i agentska predaja posle uklanjanja **NOT RUN**.
+- **Naredni korak:** uskladiti aktivne izvore i ukloniti deklaraciju binding-a iz buduće deploy konfiguracije; bez redeploy-a, migracije, vraćanja baze ili D1 veze. Ovo nije D7/D8 prihvatanje.
+
 ### Sites API chat — ispravljen status i read-back 18.12.2026 (OBSERVED; status otvoren)
 
 Na objavljenom Site-u „Snail City 3D Coordination“, verzija 12, izvorni commit `943f4e3120dbd9750e9c8fa0636e5907e4efe02f`, read-only provera je zabeležila (D1 read-back izvršen 18.12.2026; tabele `coordination_state` i `team_tasks`):
