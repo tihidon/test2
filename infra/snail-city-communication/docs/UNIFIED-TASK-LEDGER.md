@@ -6,7 +6,7 @@
 
 ## Granica jednog izvora
 
-Zadaci koji su poslati kao stare API poruke i zadaci primljeni direktno u četu, preko sajta ili od vlasnika prikazuju se u jednom registru `tasks` u **postojećoj** komunikacionoj bazi `COMM_DB`. Istorija događaja je u `task_events`; stari transport `messages/task_receipts` ostaje i sinhronizuje se SQL triggerima. Ovo **ne znači** da je druga, postojeća baza Coordination Site-a integrisana: njen aktuelni kod još mora da se utvrdi pre povezivanja i UI izmene. Ne praviti treći registar niti mešati podatke bez migracije.
+Ovaj odeljak opisuje samo **istorijski COMM_DB kandidat**, ne aktivni Site task tok. Ne evidentirati nove Site zadatke u ovom COMM_DB ledgeru i ne predstavljati ga kao integrisanog sa Team Chat-om. Aktuelni Site v12 ima zasebni binding `DB` i postojeću tabelu `team_tasks`; njena šema nije pročitana i nema potvrđenog write injektora. Sledeći tehnički korak je bezbedno pribaviti tačan v12 source, pročitati šemu `team_tasks` i definisati mapiranje na nju. Ne uvoditi paralelnu tabelu, ne mešati fizičke baze.
 
 ## Minimalni ugovor
 
@@ -20,7 +20,7 @@ Svaka stavka ima sistemski `task_id` (UUID) i opciono **kanonski spoljni `canoni
 - Statusni tok: `recorded` → `assigned` → `received` → `running` → `resolved` / `unresolved` / `failed`. Ponovno dodeljivanje završene stavke uz novu verziju ostavlja istoriju netaknutom. `resolved`, `unresolved` i `failed` zahtevaju tekst rezultata/razlog; nijedna oznaka sama ne dokazuje nezavisni QA PASS.
 - Kod starog `/v1/messages` kanala statusi `queued` / `completed` mapiraju se na `assigned` / `resolved`. **Ne pozivati nove `assign/status` operacije nad legacy zapisom**; tu ostaju postojeći ACK/start/resolve API.
 
-**Pristup agenata:** iz MCP-a su dostupni `snail_ledger_tasks`, `snail_ledger_get`, `snail_ledger_create`, `snail_ledger_assign`, `snail_ledger_status`. OAuth `mcp:write` je obavezan za tri upisna alata; `mcp:read` dozvoljava samo čitanje. Stari `snail_tasks` i poruke ostaju nepromenjeni. Nijedan alat sam ne pokreće uspavanu ChatGPT sesiju. Upis u bazu nije isto što i stvarna predaja/ACK u postojećem četu.
+**Opisani MCP kandidata:** izvorna specifikacija definiše `snail_ledger_tasks`, `snail_ledger_get`, `snail_ledger_create`, `snail_ledger_assign` i `snail_ledger_status`; to ne dokazuje da su alati objavljeni, povezani ili dostupni konkretnim sesijama. U ovom izvršnom okruženju `snail_*` alati nisu izloženi. Čak i stvaran upis u COMM_DB nije isto što i predaja/ACK u postojećem četu; nijedan alat sam ne pokreće uspavanu sesiju.
 
 **Vremenska istorija:** pri migraciji starih poruka sačuvati njihov izvorni `created_at`, postojeći `received_at` i poznati završni datum iz `task_receipts.updated_at`; ne izmišljati vreme početka rada koje raniji sistem nije čuvao. Jedan `imported` događaj opisuje uvođenje zapisa, ne lažnu istoriju prethodnih prelaza.
 
