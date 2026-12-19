@@ -133,3 +133,17 @@ Za nastavak se pravi sledeći kandidat verzije na **postojećem Site projektu**.
 - Aktuelni source nije pročitan: raniji standardni TLS fetch prijavio je `SSL certificate problem: self-signed certificate in certificate chain`. TLS provera nije isključena. Nije izvršen test ruta, direktan read-after-write, test API izvršioca, write, deploy ili formalna D7/D8 kontrola.
 
 **Zaključak:** v13 UI trenutno razdvaja aktivnu Site/D1 vezu od pauziranih AI izvršilaca i nepovezanih ChatGPT agenata. SQL procedura ostaje uslovna dok source/schema/auth pregled ne utvrdi da li već postoji odgovarajuća implementacija.
+
+
+## Dopuna — Site v14 kandidat i ponovna CI provera (19.12.2026)
+
+Ova dopuna ažurira ranije statusne rečenice koje su govorile da Site source nije pregledan i da kandidat nije napravljen. Te tvrdnje su bile tačne u trenutku upisa, ali su sada prevaziđene.
+
+- Site v13 source checkpoint 664cc8362efd67f567f87a1a627aa5320a475489 otvoren je read-only. TLS provera ostala je uključena; odobreni CA bundle rešio je problem lanca sertifikata.
+- Kandidat je source commit 0c067a7fea82e1800af3728cb9460892d8fa1177, sačuvan kao Sites v14. Arhiva SHA-256: 71a3fbacc565d29b02983dda572ad32b06cd445f1b66385db8ac3470f3c6ab92; 6 fajlova, 225280 bajtova. Read-back potvrđuje deployment_id: null i nema kandidatnog screenshot-a. v13 ostaje poslednji potvrđeni live deployment.
+- Kandidatni diff menja navigacioni naziv i naslov u „Timski čet · Site DB“, početno stanje prikazuje kao proveru, a grešku kao nepotvrđen status. Nisu menjani API rute, DB šema/podaci, ključevi ni izvršioci. Build python3 scripts/build_worker.py je uspeo; git diff --check nije prijavio grešku. Funkcionalni testovi kandidata nisu pokrenuti.
+- Read-only Chromium pregled v13 pokazao je četiri postojeća sačuvana reda i nula registrovanih izvršilaca. Kandidat v14 nije vizuelno pregledan: lokalni preview nije bio dostupan cloud browser-u, a lokalni Chromium binarni fajl nije instaliran. Vizuelna QA v14 zato ostaje **NIJE URAĐENA**.
+- Team API izvršioci su pauzirani; nema agentskog ACK-a niti potvrđene nezavisne D7 kontrole. D8 odluka i objava nisu izvršene.
+- Ponovni CI pregled test2/main na commit-u 39eb85fac70d46699546d9cc366b6fe82437da50 vratio je Prototype checks run [#50436223451](https://github.com/tihidon/test2/actions/runs/50436223451) kao **success**. Job verify i koraci „Run game regressions“ i „Test the browser game“ su prošli. Ovo je CI za test2/main, ne runtime ili vizuelna QA potvrda Sites v14.
+
+**Trenutni status:** Site v14 kandidat je sačuvan, nije objavljen; v13 ostaje live. Kandidatni build je uspeo, ali funkcionalna/vizuelna QA, nezavisni D7 i vlasnička D8 odluka ostaju otvoreni.
