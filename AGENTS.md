@@ -21,7 +21,7 @@ Za kratke pozive grupa i multidisciplinarne zadatke učitaj [coordinate-team](.a
 > **QA kandidat, 28.11.2026:** [Obavezni preflight — Forced Download / Forced Read](docs/tehnika/standardi/SC-BEH-01-PONASANJE-AGENATA.md#obavezni-preflight--forced-download--forced-read-qa-kandidat-28112026). Za pilot primeni kompletno i sveže čitanje, task-specific rasuđivanje i izvršni dokaz do kraja; ne tretiraj kandidata kao aktiviran standard. Važeća pravila i dozvole ostaju nepromenjeni.
 
 1. Pročitaj [docs/README.md](docs/README.md) (indeks dokumenata i šta je proveren za ovaj kod).
-2. Pročitaj [SC-RAD-01](docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJA.md) §2 uz njegov status: hijerarhija je poreklom iz test1, a primena na test2 je dokumentacioni kandidat. Ne prenosi stari redosled autoriteta na test2; primenljivost proveri u [docs/README.md](docs/README.md) i [SC-AGENT-01](docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md).
+2. Pročitaj [SC-RAD-01](docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md) §2 uz njegov status: hijerarhija je poreklom iz test1, a primena na test2 je dokumentacioni kandidat. Ne prenosi stari redosled autoriteta na test2; primenljivost proveri u [docs/README.md](docs/README.md) i [SC-AGENT-01](docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md).
 3. Za pitanje šta je trenutno implementirano, proveri kod na tačnoj reviziji. Ako se kod i odobreni, primenljivi izvor razlikuju, zabeleži izvore, revizije i dokaze; razreši neslaganje po SC-AGENT-01 i postojećem SC-DEC-01, bez pretpostavke. Ne tretiraj trenutno ponašanje kao nameravano pravilo.
 
 ## Pravila
