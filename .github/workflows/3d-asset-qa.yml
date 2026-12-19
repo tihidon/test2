@@ -1,0 +1,56 @@
+name: 3D Asset QA - pilot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/alati/3d-qa/**'
+      - '.github/workflows/3d-asset-qa.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/alati/3d-qa/**'
+      - '.github/workflows/3d-asset-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Install pinned QA dependencies outside the game
+        run: |
+          mkdir -p "$RUNNER_TEMP/sc3d-node" "$RUNNER_TEMP/sc3d-evidence"
+          cp docs/alati/3d-qa/package*.json "$RUNNER_TEMP/sc3d-node/"
+          npm ci --prefix "$RUNNER_TEMP/sc3d-node" --ignore-scripts --no-audit --no-fund
+          python -m venv "$RUNNER_TEMP/sc3d-venv"
+          "$RUNNER_TEMP/sc3d-venv/bin/python" -m pip install --require-hashes --only-binary=:all: --no-deps -r docs/alati/3d-qa/requirements-linux.txt
+          "$RUNNER_TEMP/sc3d-venv/bin/python" -m pip check
+      - name: Khronos validator - positive and negative GLB controls
+        run: |
+          set -o pipefail
+          export NODE_PATH="$RUNNER_TEMP/sc3d-node/node_modules"
+          node docs/alati/3d-qa/validate-glb.cjs --self-test | tee "$RUNNER_TEMP/sc3d-evidence/gltf-validator.json"
+      - name: OpenCV - existing pixel diagnostic controls
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/sc3d-venv/bin/python" docs/alati/3d-qa/frame-probe.py --self-test | tee "$RUNNER_TEMP/sc3d-evidence/opencv.json"
+      - name: Preserve synthetic QA reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sc3d-synthetic-evidence
+          path: ${{ runner.temp }}/sc3d-evidence/
+          retention-days: 7
+          if-no-files-found: warn
