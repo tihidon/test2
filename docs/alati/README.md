@@ -20,7 +20,7 @@ Aktuelne izvršne provere su [tests/structure.check.mjs](../../tests/structure.c
 
 ## Spoljni QA alat — Snail City Scanner V4.1 LAB
 
-[**Vodič za agente: SCANNER-V4.1-LAB.md**](SCANNER-V4.1-LAB.md) opisuje ulazni GLB, dijagnostičke izlaze, ograničenja i tumačenje rezultata. Vodič je dokumentacija spoljnog LAB alata; **Scanner V4.1 nije deo izvršnog koda web igre test2** i ne zamenjuje test2 Node/Chromium provere.
+[**Održavani vodič za agente — Snail City Scanner V4.1 LAB (`agenti`)](https://github.com/tihidon/agenti/blob/main/agenti-GPT/docs/qa/SNAIL-CITY-SCANNER-V4.1-LAB.md) je jedini puni vodič za ulazni GLB, komande, dijagnostičke izlaze, ograničenja i tumačenje rezultata. `agenti` je privatni repo: pristup zahteva odgovarajuće ovlašćenje. Ovaj test2 indeks samo upućuje na vlasnika i sažima granice; ne održavati drugu kopiju. **Scanner V4.1 nije deo izvršnog koda igre** i ne zamenjuje Node/Chromium provere.
 
 - Originalni paket i prateći QA zapisi ostaju u postojećem Library/Space izvoru iznad; arhiva se ne kopira u repo.
 - Ulazni GLB je neizmenjen, ali GUI može sačuvati JSON, a scan --deep-out pravi rezultate u izabranom novom direktorijumu. To je read-only prema modelu, ne read-only prema celom disku.
