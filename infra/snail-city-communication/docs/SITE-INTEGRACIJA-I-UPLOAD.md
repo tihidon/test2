@@ -23,7 +23,11 @@ Izveštaj navodi javni model parametar `SC_AGENT_MODEL=gpt-4.1-mini`; to i posto
 
 ## Izvorni dokaz i QA granice
 
-Site v13 source bajtovi i serverska autorizacija nisu pregledani u ovom zapisu; metadata identifikuje v13 source commit `664cc8362efd67f567f87a1a627aa5320a475489`. Vlasnik je odlučio da se nastavi izradom sledeće verzije postojećeg Site projekta, bez traženja arhive v13. v13 ostaje referentni live baseline dok kandidat ne prođe postojeće provere. Source treba otvoriti kroz zvanični postojeći Site source-repository workflow uz uključenu TLS proveru; ne graditi preko istorijskog v9 LAB paketa. Dok tačan source, šema, dozvole i bezbedan read-back nisu potvrđeni, ne menjati Site kod, bazu ni objavu. Bez toga nema izvršnog ili produkcionog prolaza. API/OAuth/Worker kod i COMM_DB evidencija opisuju istorijski, uklonjeni Worker D1 transport. Za stvarno izvršene naknadne ograničene Worker HTTP provere i neizvršene kontrole vidi [MCP-CONNECTION.md](MCP-CONNECTION.md); one nisu Site route/source QA. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima i proverava ih samo u sintetičkom testu; to nije iscrpan inventar svih prilagođenih/preimenovanih registara niti živi Site šema/auth test. Pre mapiranja treba nezavisno pregledati čitav stvarni Site schema inventory.
+Sites metapodaci identifikuju live v13 source commit `664cc8362efd67f567f87a1a627aa5320a475489`. Njegov Git source je otvoren read-only uz uključenu TLS proveru; pregledani su Team Chat UI i serverska obrada `GET /api/team/state`. To ne potvrđuje da su objavljeni bajtovi identični checkout-u, niti dokazuje autorizaciju, produkcijsku D1 šemu/dozvole, read-after-write ili ponašanje runtime-a.
+
+Kandidat v14 i njegov source/build identitet, sačuvani paket, `deployment_id: null` i otvorene QA/D7/D8 stavke evidentirani su u dopuni na kraju ovog vodiča. v13 ostaje poslednji potvrđeni live deployment. Kandidat nije objavljen. Ne tražiti v13 arhivu i ne graditi preko istorijskog v9 LAB paketa.
+
+API/OAuth/Worker kod i COMM_DB evidencija odnose se na istorijski, uklonjeni Worker D1 transport. Za njegove ograničene naknadne HTTP provere i neizvršene kontrole vidi [MCP-CONNECTION.md](MCP-CONNECTION.md); one nisu dokaz Site route/auth QA. QA ZIP preflight navodi `team_tasks` među poznatim konfliktnim imenima u sintetičkom testu; to nije iscrpan inventar živog Site schema/auth stanja. Ne menjati Site bazu niti tajne bez posebnog odobrenog QA opsega i dokaza.
 
 ## Provera javnog transporta Site-a — 18.12.2026 (read-only)
 
