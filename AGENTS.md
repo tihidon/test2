@@ -22,7 +22,7 @@ Za kratke pozive grupa i multidisciplinarne zadatke učitaj [coordinate-team](.a
 
 1. Pročitaj [docs/README.md](docs/README.md) (indeks dokumenata i šta je proveren za ovaj kod).
 2. Pročitaj [SC-RAD-01](docs/tehnika/standardi/SC-RAD-01-POSTAVKA-IZMENA-BRISANJE.md) §2 (hijerarhija autoriteta) i [SC-AGENT-01](docs/tehnika/standardi/SC-AGENT-01-OBAVEZNI-STANDARD-AGENATA.md) (postupak i QA gate-ovi).
-3. Kad se dokument i kod ne slažu, važi kod. Neslaganje prijavi, ne pretpostavljaj.
+3. Za pitanje šta je trenutno implementirano, proveri kod na tačnoj reviziji. Ako se kod i odobreni, primenljivi izvor razlikuju, zabeleži izvore, revizije i dokaze; razreši neslaganje po SC-AGENT-01 i postojećem SC-DEC-01, bez pretpostavke. Ne tretiraj trenutno ponašanje kao nameravano pravilo.
 
 ## Pravila
 
