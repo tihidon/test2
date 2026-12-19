@@ -120,7 +120,7 @@ Dok ne postoje potvrđena registracija, dozvole, konfiguracija i stvarni poziv, 
 
 ## Odluka vlasnika — sledeća verzija postojećeg Site-a (19.12.2026)
 
-Za nastavak se pravi sledeći kandidat verzije na **postojećem Site projektu**. Nije potrebno tražiti niti rekonstruisati source arhivu v13. v13 metadata i UI ostaju istorijski/live baseline dok nova verzija nije pregledana i objavljena. Source se uzima kroz postojeći Sites source-repository workflow uz TLS proveru; trenutni audit beleži da standardni Git pristup ranije nije prošao zbog CA greške, pa checkout i izrada kandidata još nisu dokazani. Ne koristiti v9 LAB derivative kao zamenu: audit beleži da mu nedostaju aktuelne Team Chat rute/tabele. Nema izmene produkcijskog koda, baze ili deploy-a ovim dokumentacionim dopunama.
+Vlasnik je izabrao kandidat sledeće verzije na postojećem Site projektu. Arhiva v13 nije potrebna, a v9-derived LAB nije baza kandidata. U trenutku ove odluke v13 je bio live baseline, a source checkout i kandidat nisu bili dokazani; taj status je kasnije promenjen. Trenutni kandidat v14, source/build identitet, TLS-validiran pristup i otvorene QA/D7/D8 stavke navedeni su u odeljku „Dopuna — Site v14 kandidat i ponovna CI provera“ i u ažuriranim redovima S1–S3 iznad. v13 ostaje poslednji potvrđeni live deployment; v14 nije objavljen. Bezbednosna granica ostaje: nema izmene Site DB podataka ili tajni.
 
 ## Live read-only checkpoint — Site v13 (18.12.2026)
 
