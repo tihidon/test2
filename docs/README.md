@@ -4,9 +4,9 @@ Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487
 
 ## LAB pregled: Scanner V4.2-A (preview, ne produkcija)
 
-- [WebGL2 pregled Scanner V4.2-A](../src/scanner-preview/index.html) — statički LAB adapter: otvara **lokalno izabrani** GLB, prikazuje mesh, primitive, X-ray/poligone i presečni clip bez slanja fajla na server.
+- [WebGL2 pregled Scanner V4.2-A](../src/src/scanner-preview/index.html) — statički LAB adapter: otvara **lokalno izabrani** GLB, prikazuje mesh, primitive, X-ray/poligone i presečni clip bez slanja fajla na server.
 - [Izvor i granice scanner-preview-a](../src/scanner-preview/README.md) — HTML, odvojeni CSS i JavaScript; potpuno Python skeniranje, skin/morph evaluacija, prohodnost džepova i kolizione sertifikacije ostaju u **lokalnom V4.2-A Core**; nisu funkcije web preview-a.
-- [Izolovan Cloudflare preview](https://lab-scanner-v42a-web-preview.test2-e20.pages.dev/scanner-preview/index.html) — status QA kandidat, nije produkcija; novi GLB nije javno postavljen. [Koordinacioni zapis](https://github.com/tihidon/test2/issues/1#issuecomment-7925758369).
+- [Izolovan Cloudflare preview](https://lab-scanner-v42a-web-preview.test2-e20.pages.dev/src/scanner-preview/index.html) — status QA kandidat, nije produkcija; novi GLB nije javno postavljen. [Koordinacioni zapis](https://github.com/tihidon/test2/issues/1#issuecomment-7925758369).
 
 ## Važeći ulazi za test2
 
