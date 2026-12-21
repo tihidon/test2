@@ -10,7 +10,7 @@
 
 ## Pokretanje
 
-Otvori `/scanner-preview/index.html` u preview Cloudflare Pages grani. Izaberi svoj GLB: čita se lokalno (`File.arrayBuffer()`); ne šalje se serveru. U Canvas-u možeš rotirati/zumirati, uključiti geometrijske poligone/X-ray i površinski clip, preuzeti JSON inventar.
+Otvori `/src/scanner-preview/index.html` u preview Cloudflare Pages grani. Izaberi svoj GLB: čita se lokalno (`File.arrayBuffer()`); ne šalje se serveru. U Canvas-u možeš rotirati/zumirati, uključiti geometrijske poligone/X-ray i površinski clip, preuzeti JSON inventar.
 
 ## Granice istine
 
