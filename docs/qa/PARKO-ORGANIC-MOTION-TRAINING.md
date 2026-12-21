@@ -1,5 +1,7 @@
 # Parko: obuka dizajnera za organski izlazak i povratak
 
+Radni tehnički dogovor o obliku i fiksnim merama nalazi se u [Parko — zajednički tehnički pravac](PARKO-ZAJEDNICKI-TEHNICKI-PRAVAC.md). Taj dokument propisuje cilj i proveru, ali ne dokazuje da je model ili fizički QA završen.
+
 Radni modul po SC-KG-01, ne nova verzija modela niti formalna kvalifikacija. Dizajner sam postavlja dijagnozu, bira tehniku i gradi probu. Mentor proverava dokaze, ne daje gotov model. Rendering proverava izvezeni GLB; auditor traži kontraprimer, bez modelovanja. Ne predstavljaj jednog izvršioca sa više profila kao nezavisne agente. Ne menjaj kanon, igru ili privatni pregled ovom vežbom.
 
 ## 1. Reci šta gledalac treba da vidi pre nego što otvoriš editor
