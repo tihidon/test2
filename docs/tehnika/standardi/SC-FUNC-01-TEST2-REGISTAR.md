@@ -8,7 +8,7 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | Scope | Files | Functions (all, including anonymous) | Call sites | Resolved targets | Callback references |
 |---|---:|---:|---:|---:|---:|
 | public | 2 | 0 | 0 | 0 | 0 |
-| production | 33 | 264 | 1015 | 446 | 112 |
+| production | 33 | 263 | 1012 | 446 | 111 |
 | lab | 1 | 31 | 217 | 123 | 21 |
 
 ## Source identity (SHA-256)
@@ -32,8 +32,7 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | src/game/state.mjs | 90525cdf092d15999a33a9d78ebac1fd43742b7ab52c5faf0fde2f277effaf3f |
 | src/game/timebreaker.mjs | cddcd7d2d2728c12e9d7b757296e1e77fc34dc24731d6e4b8babd792c05dd9ca |
 | src/game/wallet.mjs | b53dbd3ff4c5ef26eed04ddd2eda5e84dce99fb9a54a89b520896d5e38b9c3d0 |
-| src/scanner-preview/index.html | 0e4d38521459d27d92112f3879f7ecc130ed21b5fc3180c9438b15c398b9815d |
-| src/scanner-preview/viewer.mjs | 1865c471224af9b16065700209b4bd2dd04c741f64c1a47caf3e7fef5bcf47f2 |
+| src/scanner-preview/index.html | 2c9b733802d3b4363dd6f9ddec994787422534b86cc4d3469dcaa29345112816 |
 | src/storage/save.mjs | 392e91e4bb3e675232eaef0f7591fc8d71fc0815393e9fc6fd74f2ca932a1b18 |
 | src/ui/arena.mjs | e4f935b1e671abd00166fecf34d5088d022a629ee94152443cba557e3ab9ff16 |
 | src/ui/breeding.mjs | bb36aeac7efb52cadda840cbeea4ea3ea728763583b5812e4b908ceb12a2a130 |
@@ -43,6 +42,7 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | src/ui/navigation.mjs | 6b2f01818f3ad36ff054789b38c4f8899a9153a086a9d8aceaf18ed1c47c6b64 |
 | src/ui/progression.mjs | 001c9a1e5e4f531064e8472157c7c9800804d82c53ab52c282b4a1f53c841392 |
 | src/ui/race.mjs | ddb76a6a7d11da3a6a394e6ee848491b05e8e4a85d9a500e47ceeb04db519511 |
+| src/ui/scanner-preview/viewer.mjs | 634bdf25cf173380aecdbdb9f8d0b24c840a9d9366b7c68f88c5cb5dddb1e191 |
 | src/ui/shop.mjs | 5b66d7bc3391769b309d6060bcc6ef118fafcfabdd0d427fdb85d882af942088 |
 | src/ui/show.mjs | 91ebbd2f9fffefc2bd95ff0cbe9a7c43b27d6e70f6bbd2d65591abdefd06ea7f |
 | src/ui/snail-select.mjs | c4b1c3ab828bf9f9f2db753487b631bc12ad86381d55c386dca0680a2f7e6c9e |
@@ -762,285 +762,6 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | changeBalances@L41:8 | L49:25 | Error | ? |  |
 | changeBalances@L41:8 | L49:35 | insufficientBalanceMessage | src/game/wallet.mjs::insufficientBalanceMessage@L20:1 |  |
 
-## src/scanner-preview/viewer.mjs
-
-| Function (qualified) | Lines | Parameters | Incoming resolved calls / callbacks |
-|---|---|---|---:|
-| $@L3:9 | 3-3 | x | 34 / 0 |
-| showError@L5:1 | 5-5 | e | 2 / 0 |
-| ident@L6:13 | 6-6 | - | 0 / 0 |
-| multiply@L7:1 | 7-7 | a, b | 1 / 0 |
-| trs@L8:1 | 8-9 | n | 2 / 0 |
-| transform@L10:1 | 10-10 | m, x, y, z | 1 / 0 |
-| parseGLB@L11:1 | 11-16 | buffer | 1 / 0 |
-| parseGLB.read@L13:12 | 13-13 | id | 2 / 0 |
-| parseGLB.<callback>@L14:50 | 14-14 | n, i | 0 / 1 |
-| parseGLB.<callback>.<callback>@L14:82 | 14-14 | ch | 0 / 1 |
-| parseGLB.world@L14:129 | 14-14 | i | 2 / 0 |
-| parseGLB.<callback>@L15:506 | 15-15 | _, i | 0 / 1 |
-| shader@L17:1 | 17-17 | type, src | 2 / 0 |
-| initialize@L18:1 | 18-18 | - | 1 / 0 |
-| formatBounds@L20:1 | 20-20 | values | 2 / 0 |
-| formatBounds.<callback>@L20:49 | 20-20 | value | 0 / 1 |
-| clearBuffers@L21:1 | 21-21 | - | 1 / 0 |
-| makeBuffer@L22:1 | 22-22 | array | 2 / 0 |
-| update@L23:1 | 23-24 | model, sha | 1 / 0 |
-| update.<callback>@L23:71 | 23-23 | p, i | 0 / 1 |
-| update.<callback>@L23:393 | 23-23 | n, x | 0 / 1 |
-| update.<callback>@L23:461 | 23-23 | x | 0 / 1 |
-| update.<callback>@L23:515 | 23-23 | _, i | 0 / 1 |
-| update.<callback>.<callback>@L23:554 | 23-23 | m | 0 / 1 |
-| update.<callback>@L23:613 | 23-23 | a, b | 0 / 1 |
-| update.<callback>@L23:759 | 23-23 | x, i | 0 / 1 |
-| update.<callback>@L23:823 | 23-23 | x, i | 0 / 1 |
-| update.<callback>@L24:302 | 24-24 | p | 0 / 1 |
-| draw@L25:1 | 25-26 | - | 10 / 0 |
-| draw.<callback>@L26:497 | 26-26 | x | 0 / 1 |
-| <callback>@L27:37 | 27-27 | e | 0 / 1 |
-| <callback>.<callback>@L27:397 | 27-27 | x | 0 / 1 |
-| <assigned>@L28:67 | 28-28 | - | 0 / 0 |
-| <assigned>@L29:20 | 29-29 | - | 0 / 0 |
-| <assigned>@L29:85 | 29-29 | - | 0 / 0 |
-| <assigned>@L29:141 | 29-29 | - | 0 / 0 |
-| <assigned>@L29:207 | 29-29 | - | 0 / 0 |
-| <assigned>@L29:330 | 29-29 | - | 0 / 0 |
-| <assigned>@L30:23 | 30-30 | e | 0 / 0 |
-| <assigned>@L30:122 | 30-30 | e | 0 / 0 |
-| <assigned>@L30:359 | 30-30 | - | 0 / 0 |
-| <callback>@L30:414 | 30-30 | e | 0 / 1 |
-| <assigned>@L31:23 | 31-31 | - | 0 / 0 |
-| <assigned>.<callback>@L31:383 | 31-31 | - | 0 / 1 |
-
-| Caller | Site | Callee expression | Resolved target or ? | Callback references |
-|---|---|---|---|---|
-| $@L3:9 | L3:12 | document.getElementById | ? |  |
-| <module> | L3:43 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L3:43 | $('gl').getContext | ? |  |
-| showError@L5:1 | L5:23 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| showError@L5:1 | L5:46 | String | ? |  |
-| showError@L5:1 | L5:68 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| ident@L6:13 | L6:17 | Float32Array | ? |  |
-| multiply@L7:1 | L7:32 | Float32Array | ? |  |
-| trs@L8:1 | L8:36 | Float32Array | ? |  |
-| trs@L8:1 | L9:9 | Float32Array | ? |  |
-| parseGLB@L11:1 | L11:35 | DataView | ? |  |
-| parseGLB@L11:1 | L11:76 | d.getUint32 | ? |  |
-| parseGLB@L11:1 | L11:110 | d.getUint32 | ? |  |
-| parseGLB@L11:1 | L11:135 | d.getUint32 | ? |  |
-| parseGLB@L11:1 | L11:181 | Error | ? |  |
-| parseGLB@L11:1 | L12:34 | d.getUint32 | ? |  |
-| parseGLB@L11:1 | L12:59 | d.getUint32 | ? |  |
-| parseGLB@L11:1 | L12:114 | Error | ? |  |
-| parseGLB@L11:1 | L12:177 | JSON.parse | ? |  |
-| parseGLB@L11:1 | L12:188 | TextDecoder | ? |  |
-| parseGLB@L11:1 | L12:188 | new TextDecoder().decode | ? |  |
-| parseGLB@L11:1 | L12:213 | Uint8Array | ? |  |
-| parseGLB@L11:1 | L12:270 | DataView | ? |  |
-| parseGLB@L11:1 | L12:324 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:59 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:195 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:306 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:412 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:528 | Float32Array | ? |  |
-| parseGLB.read@L13:12 | L13:663 | Error | ? |  |
-| parseGLB.read@L13:12 | L13:737 | blob.getFloat32 | ? |  |
-| parseGLB.read@L13:12 | L13:784 | blob.getUint32 | ? |  |
-| parseGLB.read@L13:12 | L13:830 | blob.getUint16 | ? |  |
-| parseGLB.read@L13:12 | L13:853 | blob.getUint8 | ? |  |
-| parseGLB@L11:1 | L14:36 | nodes.forEach | ? | arg1: src/scanner-preview/viewer.mjs::parseGLB.<callback>@L14:50 |
-| parseGLB.<callback>@L14:50 | L14:57 | (n.children\|\|[]).forEach | ? | arg1: src/scanner-preview/viewer.mjs::parseGLB.<callback>.<callback>@L14:82 |
-| parseGLB.world@L14:129 | L14:178 | trs | src/scanner-preview/viewer.mjs::trs@L8:1 |  |
-| parseGLB.world@L14:129 | L14:192 | multiply | src/scanner-preview/viewer.mjs::multiply@L7:1 |  |
-| parseGLB.world@L14:129 | L14:201 | world | src/scanner-preview/viewer.mjs::parseGLB.world@L14:129 |  |
-| parseGLB.world@L14:129 | L14:219 | trs | src/scanner-preview/viewer.mjs::trs@L8:1 |  |
-| parseGLB@L11:1 | L15:223 | world | src/scanner-preview/viewer.mjs::parseGLB.world@L14:129 |  |
-| parseGLB@L11:1 | L15:388 | read | src/scanner-preview/viewer.mjs::parseGLB.read@L13:12 |  |
-| parseGLB@L11:1 | L15:447 | read | src/scanner-preview/viewer.mjs::parseGLB.read@L13:12 |  |
-| parseGLB@L11:1 | L15:466 | Float32Array.from | ? | arg2: src/scanner-preview/viewer.mjs::parseGLB.<callback>@L15:506 |
-| parseGLB@L11:1 | L15:537 | Error | ? |  |
-| parseGLB@L11:1 | L15:588 | Float32Array | ? |  |
-| parseGLB@L11:1 | L15:656 | transform | src/scanner-preview/viewer.mjs::transform@L10:1 |  |
-| parseGLB@L11:1 | L15:695 | points.set | ? |  |
-| parseGLB@L11:1 | L15:738 | Math.min | ? |  |
-| parseGLB@L11:1 | L15:765 | Math.max | ? |  |
-| parseGLB@L11:1 | L15:800 | Float32Array | ? |  |
-| parseGLB@L11:1 | L15:836 | Float32Array | ? |  |
-| parseGLB@L11:1 | L15:1004 | Error | ? |  |
-| parseGLB@L11:1 | L15:1039 | faces.set | ? |  |
-| parseGLB@L11:1 | L15:1049 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1080 | faces.set | ? |  |
-| parseGLB@L11:1 | L15:1090 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1123 | faces.set | ? |  |
-| parseGLB@L11:1 | L15:1133 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1180 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1190 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1220 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1230 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1262 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1272 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1304 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1314 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1346 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1356 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1389 | lines.set | ? |  |
-| parseGLB@L11:1 | L15:1399 | points.subarray | ? |  |
-| parseGLB@L11:1 | L15:1474 | parts.push | ? |  |
-| parseGLB@L11:1 | L16:24 | Error | ? |  |
-| shader@L17:1 | L17:35 | gl.createShader | ? |  |
-| shader@L17:1 | L17:57 | gl.shaderSource | ? |  |
-| shader@L17:1 | L17:80 | gl.compileShader | ? |  |
-| shader@L17:1 | L17:104 | gl.getShaderParameter | ? |  |
-| shader@L17:1 | L17:153 | Error | ? |  |
-| shader@L17:1 | L17:159 | gl.getShaderInfoLog | ? |  |
-| initialize@L18:1 | L18:36 | Error | ? |  |
-| initialize@L18:1 | L18:88 | gl.createProgram | ? |  |
-| initialize@L18:1 | L18:107 | gl.attachShader | ? |  |
-| initialize@L18:1 | L18:125 | shader | src/scanner-preview/viewer.mjs::shader@L17:1 |  |
-| initialize@L18:1 | L18:520 | gl.attachShader | ? |  |
-| initialize@L18:1 | L18:538 | shader | src/scanner-preview/viewer.mjs::shader@L17:1 |  |
-| initialize@L18:1 | L18:907 | gl.linkProgram | ? |  |
-| initialize@L18:1 | L18:929 | gl.getProgramParameter | ? |  |
-| initialize@L18:1 | L18:976 | Error | ? |  |
-| initialize@L18:1 | L18:982 | gl.getProgramInfoLog | ? |  |
-| initialize@L18:1 | L18:1166 | gl.getAttribLocation | ? |  |
-| initialize@L18:1 | L18:1195 | gl.getUniformLocation | ? |  |
-| formatBounds@L20:1 | L20:38 | values.map | ? | arg1: src/scanner-preview/viewer.mjs::formatBounds.<callback>@L20:49 |
-| formatBounds@L20:1 | L20:38 | values.map(value=>value.toFixed(3)).join | ? |  |
-| formatBounds.<callback>@L20:49 | L20:56 | value.toFixed | ? |  |
-| clearBuffers@L21:1 | L21:53 | gl.deleteBuffer | ? |  |
-| clearBuffers@L21:1 | L21:80 | gl.deleteBuffer | ? |  |
-| makeBuffer@L22:1 | L22:36 | gl.createBuffer | ? |  |
-| makeBuffer@L22:1 | L22:54 | gl.bindBuffer | ? |  |
-| makeBuffer@L22:1 | L22:87 | gl.bufferData | ? |  |
-| update@L23:1 | L23:28 | clearBuffers | src/scanner-preview/viewer.mjs::clearBuffers@L21:1 |  |
-| update@L23:1 | L23:55 | model.parts.map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:71 |
-| update.<callback>@L23:71 | L23:93 | makeBuffer | src/scanner-preview/viewer.mjs::makeBuffer@L22:1 |  |
-| update.<callback>@L23:71 | L23:121 | makeBuffer | src/scanner-preview/viewer.mjs::makeBuffer@L22:1 |  |
-| update@L23:1 | L23:196 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L23:366 | (model.j.skins\|\|[]).reduce | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:393 |
-| update@L23:1 | L23:432 | (model.j.animations\|\|[]).map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:461 |
-| update@L23:1 | L23:499 | model.parts.map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:515 |
-| update@L23:1 | L23:499 | model.parts.map((_,i)=>{const p=model.j.meshes.flatMap(m=>m.primitives)[i];return p?.targets?.length\|\|0;}).reduce | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:613 |
-| update.<callback>@L23:515 | L23:531 | model.j.meshes.flatMap | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>.<callback>@L23:554 |
-| update@L23:1 | L23:746 | model.lo.map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:759 |
-| update@L23:1 | L23:798 | Math.max | ? |  |
-| update@L23:1 | L23:810 | model.hi.map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L23:823 |
-| update@L23:1 | L24:1 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:24 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:86 | sha.slice | ? |  |
-| update@L23:1 | L24:105 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:263 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:286 | state.parts.map | ? | arg1: src/scanner-preview/viewer.mjs::update.<callback>@L24:302 |
-| update@L23:1 | L24:286 | state.parts.map(p=>`${p.name}: ${p.triangles.toLocaleString('sr-RS')} trouglova`).join | ? |  |
-| update.<callback>@L24:302 | L24:319 | p.triangles.toLocaleString | ? |  |
-| update@L23:1 | L24:380 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:409 | model.vtotal.toLocaleString | ? |  |
-| update@L23:1 | L24:465 | model.fcount.toLocaleString | ? |  |
-| update@L23:1 | L24:526 | formatBounds | src/scanner-preview/viewer.mjs::formatBounds@L20:1 |  |
-| update@L23:1 | L24:556 | formatBounds | src/scanner-preview/viewer.mjs::formatBounds@L20:1 |  |
-| update@L23:1 | L24:597 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:626 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| update@L23:1 | L24:663 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| draw@L25:1 | L25:55 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| draw@L25:1 | L25:73 | Math.min | ? |  |
-| draw@L25:1 | L25:107 | Math.max | ? |  |
-| draw@L25:1 | L25:120 | Math.round | ? |  |
-| draw@L25:1 | L25:153 | Math.max | ? |  |
-| draw@L25:1 | L25:166 | Math.round | ? |  |
-| draw@L25:1 | L25:250 | gl.viewport | ? |  |
-| draw@L25:1 | L25:271 | gl.clearColor | ? |  |
-| draw@L25:1 | L25:302 | gl.clear | ? |  |
-| draw@L25:1 | L25:382 | gl.enable | ? |  |
-| draw@L25:1 | L25:407 | gl.enable | ? |  |
-| draw@L25:1 | L25:427 | gl.blendFunc | ? |  |
-| draw@L25:1 | L25:477 | gl.useProgram | ? |  |
-| draw@L25:1 | L25:524 | gl.uniform3fv | ? |  |
-| draw@L25:1 | L25:561 | gl.uniform2f | ? |  |
-| draw@L25:1 | L25:641 | gl.uniform2f | ? |  |
-| draw@L25:1 | L25:673 | gl.uniform1f | ? |  |
-| draw@L25:1 | L25:711 | gl.uniform1i | ? |  |
-| draw@L25:1 | L25:731 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| draw@L25:1 | L25:766 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| draw@L25:1 | L25:782 | gl.uniform1i | ? |  |
-| draw@L25:1 | L25:808 | gl.uniform1f | ? |  |
-| draw@L25:1 | L25:896 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| draw@L25:1 | L26:23 | gl.depthMask | ? |  |
-| draw@L25:1 | L26:113 | gl.uniform3fv | ? |  |
-| draw@L25:1 | L26:142 | gl.uniform1i | ? |  |
-| draw@L25:1 | L26:255 | gl.bindBuffer | ? |  |
-| draw@L25:1 | L26:292 | gl.enableVertexAttribArray | ? |  |
-| draw@L25:1 | L26:331 | gl.vertexAttribPointer | ? |  |
-| draw@L25:1 | L26:405 | gl.disable | ? |  |
-| draw@L25:1 | L26:431 | gl.blendFunc | ? |  |
-| draw@L25:1 | L26:465 | gl.uniform3fv | ? |  |
-| draw@L25:1 | L26:486 | p.tint.map | ? | arg1: src/scanner-preview/viewer.mjs::draw.<callback>@L26:497 |
-| draw@L25:1 | L26:514 | gl.enable | ? |  |
-| draw@L25:1 | L26:539 | gl.blendFunc | ? |  |
-| draw@L25:1 | L26:590 | gl.drawArrays | ? |  |
-| draw@L25:1 | L26:676 | gl.depthMask | ? |  |
-| draw@L25:1 | L26:695 | gl.disable | ? |  |
-| <module> | L27:1 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L27:1 | $('file').addEventListener | ? | arg2: src/scanner-preview/viewer.mjs::<callback>@L27:37 |
-| <callback>@L27:37 | L27:88 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <callback>@L27:37 | L27:114 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <callback>@L27:37 | L27:181 | Error | ? |  |
-| <callback>@L27:37 | L27:275 | f.arrayBuffer | ? |  |
-| <callback>@L27:37 | L27:299 | parseGLB | src/scanner-preview/viewer.mjs::parseGLB@L11:1 |  |
-| <callback>@L27:37 | L27:323 | Array.from | ? |  |
-| <callback>@L27:37 | L27:323 | Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf))).map | ? | arg1: src/scanner-preview/viewer.mjs::<callback>.<callback>@L27:397 |
-| <callback>@L27:37 | L27:323 | Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf))).map(x=>x.toString(16).padStart(2,'0')).join | ? |  |
-| <callback>@L27:37 | L27:334 | Uint8Array | ? |  |
-| <callback>@L27:37 | L27:355 | crypto.subtle.digest | ? |  |
-| <callback>.<callback>@L27:397 | L27:400 | x.toString | ? |  |
-| <callback>.<callback>@L27:397 | L27:400 | x.toString(16).padStart | ? |  |
-| <callback>@L27:37 | L27:441 | update | src/scanner-preview/viewer.mjs::update@L23:1 |  |
-| <callback>@L27:37 | L27:467 | showError | src/scanner-preview/viewer.mjs::showError@L5:1 |  |
-| <module> | L28:16 | document.querySelectorAll | ? |  |
-| <assigned>@L28:67 | L28:113 | document.querySelectorAll | ? |  |
-| <assigned>@L28:67 | L28:154 | x.classList.toggle | ? |  |
-| <assigned>@L28:67 | L28:191 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L29:1 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:20 | L29:59 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L29:67 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:85 | L29:116 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L29:124 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:141 | L29:180 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L29:188 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:207 | L29:255 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L29:263 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L29:287 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L29:311 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:330 | L29:335 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:330 | L29:364 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L29:330 | L29:385 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L30:1 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L30:23 | L30:60 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L30:23 | L30:60 | $('gl').setPointerCapture | ? |  |
-| <module> | L30:100 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L30:122 | L30:202 | Math.max | ? |  |
-| <assigned>@L30:122 | L30:216 | Math.min | ? |  |
-| <assigned>@L30:122 | L30:307 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L30:315 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L30:335 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L30:381 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <module> | L30:381 | $('gl').addEventListener | ? | arg2: src/scanner-preview/viewer.mjs::<callback>@L30:414 |
-| <callback>@L30:414 | L30:418 | e.preventDefault | ? |  |
-| <callback>@L30:414 | L30:448 | Math.max | ? |  |
-| <callback>@L30:414 | L30:461 | Math.min | ? |  |
-| <callback>@L30:414 | L30:483 | Math.exp | ? |  |
-| <callback>@L30:414 | L30:509 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L31:1 | $ | src/scanner-preview/viewer.mjs::$@L3:9 |  |
-| <assigned>@L31:23 | L31:61 | Blob | ? |  |
-| <assigned>@L31:23 | L31:71 | JSON.stringify | ? |  |
-| <assigned>@L31:23 | L31:245 | URL.createObjectURL | ? |  |
-| <assigned>@L31:23 | L31:273 | document.createElement | ? |  |
-| <assigned>@L31:23 | L31:362 | a.click | ? |  |
-| <assigned>@L31:23 | L31:372 | setTimeout | ? | arg1: src/scanner-preview/viewer.mjs::<assigned>.<callback>@L31:383 |
-| <assigned>.<callback>@L31:383 | L31:387 | URL.revokeObjectURL | ? |  |
-| <module> | L32:5 | initialize | src/scanner-preview/viewer.mjs::initialize@L18:1 |  |
-| <module> | L32:18 | draw | src/scanner-preview/viewer.mjs::draw@L25:1 |  |
-| <module> | L32:35 | showError | src/scanner-preview/viewer.mjs::showError@L5:1 |  |
-
 ## src/storage/save.mjs
 
 | Function (qualified) | Lines | Parameters | Incoming resolved calls / callbacks |
@@ -1344,6 +1065,281 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | createRaceView.render@L21:11 | L29:33 | snailOptionLabel | src/ui/snail-select.mjs::snailOptionLabel@L34:8 |  |
 | createRaceView.render@L21:11 | L32:7 | setViewProperty | src/ui/view-properties.mjs::setViewProperty@L2:8 |  |
 | createRaceView.focusTitle@L38:15 | L39:7 | title.focus | ? |  |
+
+## src/ui/scanner-preview/viewer.mjs
+
+| Function (qualified) | Lines | Parameters | Incoming resolved calls / callbacks |
+|---|---|---|---:|
+| $@L3:9 | 3-3 | x | 34 / 0 |
+| showError@L5:1 | 5-5 | e | 2 / 0 |
+| ident@L6:13 | 6-6 | - | 0 / 0 |
+| multiply@L7:1 | 7-7 | a, b | 1 / 0 |
+| trs@L8:1 | 8-9 | n | 2 / 0 |
+| transform@L10:1 | 10-10 | m, x, y, z | 1 / 0 |
+| parseGLB@L11:1 | 11-16 | buffer | 1 / 0 |
+| parseGLB.read@L13:12 | 13-13 | id | 2 / 0 |
+| parseGLB.<callback>@L14:50 | 14-14 | n, i | 0 / 1 |
+| parseGLB.<callback>.<callback>@L14:82 | 14-14 | ch | 0 / 1 |
+| parseGLB.world@L14:129 | 14-14 | i | 2 / 0 |
+| parseGLB.<callback>@L15:506 | 15-15 | _, i | 0 / 1 |
+| shader@L17:1 | 17-17 | type, src | 2 / 0 |
+| initialize@L18:1 | 18-18 | - | 1 / 0 |
+| formatBounds@L20:1 | 20-20 | values | 2 / 0 |
+| formatBounds.<callback>@L20:49 | 20-20 | value | 0 / 1 |
+| clearBuffers@L21:1 | 21-21 | - | 1 / 0 |
+| makeBuffer@L22:1 | 22-22 | array | 2 / 0 |
+| update@L23:1 | 23-24 | model, sha | 1 / 0 |
+| update.<callback>@L23:71 | 23-23 | p, i | 0 / 1 |
+| update.<callback>@L23:393 | 23-23 | n, x | 0 / 1 |
+| update.<callback>@L23:461 | 23-23 | x | 0 / 1 |
+| update.<callback>@L23:515 | 23-23 | _, i | 0 / 1 |
+| update.<callback>.<callback>@L23:554 | 23-23 | m | 0 / 1 |
+| update.<callback>@L23:613 | 23-23 | a, b | 0 / 1 |
+| update.<callback>@L23:759 | 23-23 | x, i | 0 / 1 |
+| update.<callback>@L23:823 | 23-23 | x, i | 0 / 1 |
+| update.<callback>@L24:302 | 24-24 | p | 0 / 1 |
+| draw@L25:1 | 25-26 | - | 10 / 0 |
+| draw.<callback>@L26:497 | 26-26 | x | 0 / 1 |
+| <callback>@L27:37 | 27-27 | e | 0 / 1 |
+| <callback>.<callback>@L27:397 | 27-27 | x | 0 / 1 |
+| <assigned>@L28:67 | 28-28 | - | 0 / 0 |
+| <assigned>@L29:20 | 29-29 | - | 0 / 0 |
+| <assigned>@L29:85 | 29-29 | - | 0 / 0 |
+| <assigned>@L29:141 | 29-29 | - | 0 / 0 |
+| <assigned>@L29:207 | 29-29 | - | 0 / 0 |
+| <assigned>@L29:330 | 29-29 | - | 0 / 0 |
+| <assigned>@L30:23 | 30-30 | e | 0 / 0 |
+| <assigned>@L30:122 | 30-30 | e | 0 / 0 |
+| <assigned>@L30:359 | 30-30 | - | 0 / 0 |
+| <callback>@L30:414 | 30-30 | e | 0 / 1 |
+| <assigned>@L31:23 | 31-31 | - | 0 / 0 |
+
+| Caller | Site | Callee expression | Resolved target or ? | Callback references |
+|---|---|---|---|---|
+| $@L3:9 | L3:12 | document.getElementById | ? |  |
+| <module> | L3:43 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L3:43 | $('gl').getContext | ? |  |
+| showError@L5:1 | L5:23 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| showError@L5:1 | L5:46 | String | ? |  |
+| showError@L5:1 | L5:68 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| ident@L6:13 | L6:17 | Float32Array | ? |  |
+| multiply@L7:1 | L7:32 | Float32Array | ? |  |
+| trs@L8:1 | L8:36 | Float32Array | ? |  |
+| trs@L8:1 | L9:9 | Float32Array | ? |  |
+| parseGLB@L11:1 | L11:35 | DataView | ? |  |
+| parseGLB@L11:1 | L11:76 | d.getUint32 | ? |  |
+| parseGLB@L11:1 | L11:110 | d.getUint32 | ? |  |
+| parseGLB@L11:1 | L11:135 | d.getUint32 | ? |  |
+| parseGLB@L11:1 | L11:181 | Error | ? |  |
+| parseGLB@L11:1 | L12:34 | d.getUint32 | ? |  |
+| parseGLB@L11:1 | L12:59 | d.getUint32 | ? |  |
+| parseGLB@L11:1 | L12:114 | Error | ? |  |
+| parseGLB@L11:1 | L12:177 | JSON.parse | ? |  |
+| parseGLB@L11:1 | L12:188 | TextDecoder | ? |  |
+| parseGLB@L11:1 | L12:188 | new TextDecoder().decode | ? |  |
+| parseGLB@L11:1 | L12:213 | Uint8Array | ? |  |
+| parseGLB@L11:1 | L12:270 | DataView | ? |  |
+| parseGLB@L11:1 | L12:324 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:59 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:195 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:306 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:412 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:528 | Float32Array | ? |  |
+| parseGLB.read@L13:12 | L13:663 | Error | ? |  |
+| parseGLB.read@L13:12 | L13:737 | blob.getFloat32 | ? |  |
+| parseGLB.read@L13:12 | L13:784 | blob.getUint32 | ? |  |
+| parseGLB.read@L13:12 | L13:830 | blob.getUint16 | ? |  |
+| parseGLB.read@L13:12 | L13:853 | blob.getUint8 | ? |  |
+| parseGLB@L11:1 | L14:36 | nodes.forEach | ? | arg1: src/ui/scanner-preview/viewer.mjs::parseGLB.<callback>@L14:50 |
+| parseGLB.<callback>@L14:50 | L14:57 | (n.children\|\|[]).forEach | ? | arg1: src/ui/scanner-preview/viewer.mjs::parseGLB.<callback>.<callback>@L14:82 |
+| parseGLB.world@L14:129 | L14:178 | trs | src/ui/scanner-preview/viewer.mjs::trs@L8:1 |  |
+| parseGLB.world@L14:129 | L14:192 | multiply | src/ui/scanner-preview/viewer.mjs::multiply@L7:1 |  |
+| parseGLB.world@L14:129 | L14:201 | world | src/ui/scanner-preview/viewer.mjs::parseGLB.world@L14:129 |  |
+| parseGLB.world@L14:129 | L14:219 | trs | src/ui/scanner-preview/viewer.mjs::trs@L8:1 |  |
+| parseGLB@L11:1 | L15:223 | world | src/ui/scanner-preview/viewer.mjs::parseGLB.world@L14:129 |  |
+| parseGLB@L11:1 | L15:388 | read | src/ui/scanner-preview/viewer.mjs::parseGLB.read@L13:12 |  |
+| parseGLB@L11:1 | L15:447 | read | src/ui/scanner-preview/viewer.mjs::parseGLB.read@L13:12 |  |
+| parseGLB@L11:1 | L15:466 | Float32Array.from | ? | arg2: src/ui/scanner-preview/viewer.mjs::parseGLB.<callback>@L15:506 |
+| parseGLB@L11:1 | L15:537 | Error | ? |  |
+| parseGLB@L11:1 | L15:588 | Float32Array | ? |  |
+| parseGLB@L11:1 | L15:656 | transform | src/ui/scanner-preview/viewer.mjs::transform@L10:1 |  |
+| parseGLB@L11:1 | L15:695 | points.set | ? |  |
+| parseGLB@L11:1 | L15:738 | Math.min | ? |  |
+| parseGLB@L11:1 | L15:765 | Math.max | ? |  |
+| parseGLB@L11:1 | L15:800 | Float32Array | ? |  |
+| parseGLB@L11:1 | L15:836 | Float32Array | ? |  |
+| parseGLB@L11:1 | L15:1004 | Error | ? |  |
+| parseGLB@L11:1 | L15:1039 | faces.set | ? |  |
+| parseGLB@L11:1 | L15:1049 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1080 | faces.set | ? |  |
+| parseGLB@L11:1 | L15:1090 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1123 | faces.set | ? |  |
+| parseGLB@L11:1 | L15:1133 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1180 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1190 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1220 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1230 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1262 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1272 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1304 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1314 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1346 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1356 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1389 | lines.set | ? |  |
+| parseGLB@L11:1 | L15:1399 | points.subarray | ? |  |
+| parseGLB@L11:1 | L15:1474 | parts.push | ? |  |
+| parseGLB@L11:1 | L16:24 | Error | ? |  |
+| shader@L17:1 | L17:35 | gl.createShader | ? |  |
+| shader@L17:1 | L17:57 | gl.shaderSource | ? |  |
+| shader@L17:1 | L17:80 | gl.compileShader | ? |  |
+| shader@L17:1 | L17:104 | gl.getShaderParameter | ? |  |
+| shader@L17:1 | L17:153 | Error | ? |  |
+| shader@L17:1 | L17:159 | gl.getShaderInfoLog | ? |  |
+| initialize@L18:1 | L18:36 | Error | ? |  |
+| initialize@L18:1 | L18:88 | gl.createProgram | ? |  |
+| initialize@L18:1 | L18:107 | gl.attachShader | ? |  |
+| initialize@L18:1 | L18:125 | shader | src/ui/scanner-preview/viewer.mjs::shader@L17:1 |  |
+| initialize@L18:1 | L18:520 | gl.attachShader | ? |  |
+| initialize@L18:1 | L18:538 | shader | src/ui/scanner-preview/viewer.mjs::shader@L17:1 |  |
+| initialize@L18:1 | L18:907 | gl.linkProgram | ? |  |
+| initialize@L18:1 | L18:929 | gl.getProgramParameter | ? |  |
+| initialize@L18:1 | L18:976 | Error | ? |  |
+| initialize@L18:1 | L18:982 | gl.getProgramInfoLog | ? |  |
+| initialize@L18:1 | L18:1166 | gl.getAttribLocation | ? |  |
+| initialize@L18:1 | L18:1195 | gl.getUniformLocation | ? |  |
+| formatBounds@L20:1 | L20:38 | values.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::formatBounds.<callback>@L20:49 |
+| formatBounds@L20:1 | L20:38 | values.map(value=>value.toFixed(3)).join | ? |  |
+| formatBounds.<callback>@L20:49 | L20:56 | value.toFixed | ? |  |
+| clearBuffers@L21:1 | L21:53 | gl.deleteBuffer | ? |  |
+| clearBuffers@L21:1 | L21:80 | gl.deleteBuffer | ? |  |
+| makeBuffer@L22:1 | L22:36 | gl.createBuffer | ? |  |
+| makeBuffer@L22:1 | L22:54 | gl.bindBuffer | ? |  |
+| makeBuffer@L22:1 | L22:87 | gl.bufferData | ? |  |
+| update@L23:1 | L23:28 | clearBuffers | src/ui/scanner-preview/viewer.mjs::clearBuffers@L21:1 |  |
+| update@L23:1 | L23:55 | model.parts.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:71 |
+| update.<callback>@L23:71 | L23:93 | makeBuffer | src/ui/scanner-preview/viewer.mjs::makeBuffer@L22:1 |  |
+| update.<callback>@L23:71 | L23:121 | makeBuffer | src/ui/scanner-preview/viewer.mjs::makeBuffer@L22:1 |  |
+| update@L23:1 | L23:196 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L23:366 | (model.j.skins\|\|[]).reduce | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:393 |
+| update@L23:1 | L23:432 | (model.j.animations\|\|[]).map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:461 |
+| update@L23:1 | L23:499 | model.parts.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:515 |
+| update@L23:1 | L23:499 | model.parts.map((_,i)=>{const p=model.j.meshes.flatMap(m=>m.primitives)[i];return p?.targets?.length\|\|0;}).reduce | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:613 |
+| update.<callback>@L23:515 | L23:531 | model.j.meshes.flatMap | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>.<callback>@L23:554 |
+| update@L23:1 | L23:746 | model.lo.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:759 |
+| update@L23:1 | L23:798 | Math.max | ? |  |
+| update@L23:1 | L23:810 | model.hi.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L23:823 |
+| update@L23:1 | L24:1 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:24 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:86 | sha.slice | ? |  |
+| update@L23:1 | L24:105 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:263 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:286 | state.parts.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::update.<callback>@L24:302 |
+| update@L23:1 | L24:286 | state.parts.map(p=>`${p.name}: ${p.triangles.toLocaleString('sr-RS')} trouglova`).join | ? |  |
+| update.<callback>@L24:302 | L24:319 | p.triangles.toLocaleString | ? |  |
+| update@L23:1 | L24:380 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:409 | model.vtotal.toLocaleString | ? |  |
+| update@L23:1 | L24:465 | model.fcount.toLocaleString | ? |  |
+| update@L23:1 | L24:526 | formatBounds | src/ui/scanner-preview/viewer.mjs::formatBounds@L20:1 |  |
+| update@L23:1 | L24:556 | formatBounds | src/ui/scanner-preview/viewer.mjs::formatBounds@L20:1 |  |
+| update@L23:1 | L24:597 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:626 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| update@L23:1 | L24:663 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| draw@L25:1 | L25:55 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| draw@L25:1 | L25:73 | Math.min | ? |  |
+| draw@L25:1 | L25:107 | Math.max | ? |  |
+| draw@L25:1 | L25:120 | Math.round | ? |  |
+| draw@L25:1 | L25:153 | Math.max | ? |  |
+| draw@L25:1 | L25:166 | Math.round | ? |  |
+| draw@L25:1 | L25:250 | gl.viewport | ? |  |
+| draw@L25:1 | L25:271 | gl.clearColor | ? |  |
+| draw@L25:1 | L25:302 | gl.clear | ? |  |
+| draw@L25:1 | L25:382 | gl.enable | ? |  |
+| draw@L25:1 | L25:407 | gl.enable | ? |  |
+| draw@L25:1 | L25:427 | gl.blendFunc | ? |  |
+| draw@L25:1 | L25:477 | gl.useProgram | ? |  |
+| draw@L25:1 | L25:524 | gl.uniform3fv | ? |  |
+| draw@L25:1 | L25:561 | gl.uniform2f | ? |  |
+| draw@L25:1 | L25:641 | gl.uniform2f | ? |  |
+| draw@L25:1 | L25:673 | gl.uniform1f | ? |  |
+| draw@L25:1 | L25:711 | gl.uniform1i | ? |  |
+| draw@L25:1 | L25:731 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| draw@L25:1 | L25:766 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| draw@L25:1 | L25:782 | gl.uniform1i | ? |  |
+| draw@L25:1 | L25:808 | gl.uniform1f | ? |  |
+| draw@L25:1 | L25:896 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| draw@L25:1 | L26:23 | gl.depthMask | ? |  |
+| draw@L25:1 | L26:113 | gl.uniform3fv | ? |  |
+| draw@L25:1 | L26:142 | gl.uniform1i | ? |  |
+| draw@L25:1 | L26:255 | gl.bindBuffer | ? |  |
+| draw@L25:1 | L26:292 | gl.enableVertexAttribArray | ? |  |
+| draw@L25:1 | L26:331 | gl.vertexAttribPointer | ? |  |
+| draw@L25:1 | L26:405 | gl.disable | ? |  |
+| draw@L25:1 | L26:431 | gl.blendFunc | ? |  |
+| draw@L25:1 | L26:465 | gl.uniform3fv | ? |  |
+| draw@L25:1 | L26:486 | p.tint.map | ? | arg1: src/ui/scanner-preview/viewer.mjs::draw.<callback>@L26:497 |
+| draw@L25:1 | L26:514 | gl.enable | ? |  |
+| draw@L25:1 | L26:539 | gl.blendFunc | ? |  |
+| draw@L25:1 | L26:590 | gl.drawArrays | ? |  |
+| draw@L25:1 | L26:676 | gl.depthMask | ? |  |
+| draw@L25:1 | L26:695 | gl.disable | ? |  |
+| <module> | L27:1 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L27:1 | $('file').addEventListener | ? | arg2: src/ui/scanner-preview/viewer.mjs::<callback>@L27:37 |
+| <callback>@L27:37 | L27:88 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <callback>@L27:37 | L27:114 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <callback>@L27:37 | L27:181 | Error | ? |  |
+| <callback>@L27:37 | L27:275 | f.arrayBuffer | ? |  |
+| <callback>@L27:37 | L27:299 | parseGLB | src/ui/scanner-preview/viewer.mjs::parseGLB@L11:1 |  |
+| <callback>@L27:37 | L27:323 | Array.from | ? |  |
+| <callback>@L27:37 | L27:323 | Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf))).map | ? | arg1: src/ui/scanner-preview/viewer.mjs::<callback>.<callback>@L27:397 |
+| <callback>@L27:37 | L27:323 | Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf))).map(x=>x.toString(16).padStart(2,'0')).join | ? |  |
+| <callback>@L27:37 | L27:334 | Uint8Array | ? |  |
+| <callback>@L27:37 | L27:355 | crypto.subtle.digest | ? |  |
+| <callback>.<callback>@L27:397 | L27:400 | x.toString | ? |  |
+| <callback>.<callback>@L27:397 | L27:400 | x.toString(16).padStart | ? |  |
+| <callback>@L27:37 | L27:441 | update | src/ui/scanner-preview/viewer.mjs::update@L23:1 |  |
+| <callback>@L27:37 | L27:467 | showError | src/ui/scanner-preview/viewer.mjs::showError@L5:1 |  |
+| <module> | L28:16 | document.querySelectorAll | ? |  |
+| <assigned>@L28:67 | L28:113 | document.querySelectorAll | ? |  |
+| <assigned>@L28:67 | L28:154 | x.classList.toggle | ? |  |
+| <assigned>@L28:67 | L28:191 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L29:1 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:20 | L29:59 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L29:67 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:85 | L29:116 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L29:124 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:141 | L29:180 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L29:188 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:207 | L29:255 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L29:263 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L29:287 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L29:311 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:330 | L29:335 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:330 | L29:364 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L29:330 | L29:385 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L30:1 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L30:23 | L30:60 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L30:23 | L30:60 | $('gl').setPointerCapture | ? |  |
+| <module> | L30:100 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L30:122 | L30:202 | Math.max | ? |  |
+| <assigned>@L30:122 | L30:216 | Math.min | ? |  |
+| <assigned>@L30:122 | L30:307 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L30:315 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L30:335 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L30:381 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <module> | L30:381 | $('gl').addEventListener | ? | arg2: src/ui/scanner-preview/viewer.mjs::<callback>@L30:414 |
+| <callback>@L30:414 | L30:418 | e.preventDefault | ? |  |
+| <callback>@L30:414 | L30:448 | Math.max | ? |  |
+| <callback>@L30:414 | L30:461 | Math.min | ? |  |
+| <callback>@L30:414 | L30:483 | Math.exp | ? |  |
+| <callback>@L30:414 | L30:509 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L31:1 | $ | src/ui/scanner-preview/viewer.mjs::$@L3:9 |  |
+| <assigned>@L31:23 | L31:61 | JSON.stringify | ? |  |
+| <assigned>@L31:23 | L31:205 | document.createElement | ? |  |
+| <assigned>@L31:23 | L31:279 | encodeURIComponent | ? |  |
+| <assigned>@L31:23 | L31:356 | a.click | ? |  |
+| <module> | L32:5 | initialize | src/ui/scanner-preview/viewer.mjs::initialize@L18:1 |  |
+| <module> | L32:18 | draw | src/ui/scanner-preview/viewer.mjs::draw@L25:1 |  |
+| <module> | L32:35 | showError | src/ui/scanner-preview/viewer.mjs::showError@L5:1 |  |
 
 ## src/ui/shop.mjs
 
