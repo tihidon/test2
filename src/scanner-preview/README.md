@@ -5,7 +5,7 @@
 ## Originalni izvori
 - `index.html`: semantički UI, input izabranog lokalnog `.glb`.
 - `style.css`: odvojeni responzivni UI stilovi, bez framework/CDN zavisnosti.
-- `viewer.js`: WebGL2 renderer i read-only browser glTF 2.0 GLB inventar.
+- `viewer.mjs`: WebGL2 renderer i read-only browser glTF 2.0 GLB inventar, učitan kao ES modul.
 - `qa/test_parser.js` u lokalnom QA paketu: verifikacija sa stvarnim M1 V27 i nevažećim ulazom.
 
 ## Pokretanje
