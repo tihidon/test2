@@ -42,7 +42,7 @@ Exact AST body matches preserve identifiers and operators; they require review, 
 | src/ui/navigation.mjs | 6b2f01818f3ad36ff054789b38c4f8899a9153a086a9d8aceaf18ed1c47c6b64 |
 | src/ui/progression.mjs | 001c9a1e5e4f531064e8472157c7c9800804d82c53ab52c282b4a1f53c841392 |
 | src/ui/race.mjs | ddb76a6a7d11da3a6a394e6ee848491b05e8e4a85d9a500e47ceeb04db519511 |
-| src/ui/scanner-preview/viewer.mjs | 634bdf25cf173380aecdbdb9f8d0b24c840a9d9366b7c68f88c5cb5dddb1e191 |
+| src/ui/scanner-preview/viewer.mjs | e3762797131d0c4ae273c02f462ebe12dcd7aa303b185607307d132885d02413 |
 | src/ui/shop.mjs | 5b66d7bc3391769b309d6060bcc6ef118fafcfabdd0d427fdb85d882af942088 |
 | src/ui/show.mjs | 91ebbd2f9fffefc2bd95ff0cbe9a7c43b27d6e70f6bbd2d65591abdefd06ea7f |
 | src/ui/snail-select.mjs | c4b1c3ab828bf9f9f2db753487b631bc12ad86381d55c386dca0680a2f7e6c9e |
