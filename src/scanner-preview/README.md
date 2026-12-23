@@ -30,6 +30,8 @@ Node parser test prošao na realnom GLB: 2 mesh-a / 3 primitive / 16.405 triangl
 
 **Odvojena lokalna provera izvornog GLB-a (samo u ovlašćenom browseru):** `SCANNER_ORIGINAL_GLB=/privatna/putanja/M1_V93_HUMP_v27.glb SCANNER_CAPTURE_DIR=/privatni/qa python tests/scanner_preview_smoke.py` uz lokalni HTTP server iz korena `test2`; opcioni `SCANNER_PREVIEW_ORIGIN` postavlja lokaciju servera. Skripta proverava očekivani SHA-256 i inventar 2 mesh / 3 primitive / 16.405 trouglova, snimak se čuva isključivo lokalno. Ne dodavati originalni GLB ili njegov snimak u javne CI artefakte. Ako browser administrator blokira lokalne rute, rezultat ostaje **BLOCKED**, ne prikazati ga kao PASS.
 
+**Cloudflare izvor objave (readback 23.12.2026):** poslednji identifikovani uspešan *preview* deployment u Pages projektu `test2` ima ID `6736ec40-aa4c-44da-82c5-0196d13191e8`, alias `lab-scanner-v42a-web-preview.test2-e20.pages.dev` i povezan je sa **starijim git commitom `83d788f708c717c082471c33b4a7f9fcfa740d13`**. To nije objava tekućeg PR HEAD-a niti dokaz interaktivnog rada originalnog GLB-a. Novi deployment nije pokrenut ovom QA izmenom; identitet sledeće objave potrebno je posebno proveriti.
+
 ## Rollback
 
 Obrisati preview granu ili vratiti samo njene fajlove. `main` i produkcijska igra su neizmenjeni. Draft PR ne mergovati bez D7/D8.
