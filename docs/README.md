@@ -2,6 +2,14 @@
 
 Aktivni projekat: `tihidon/test2`. Pregledana baza `f374b733baf1196102bf7c5c8487ac3066f787e9` (0.1.0); sve naredne provere ponovo vezati za stvarni commit. `test1` je istorijski izvor po odluci vlasnika. Ovaj indeks je mapa primenljivosti postojećih dokumenata, ne novi standard niti promena statusa kandidata.
 
+## LAB pregled: Scanner V4.2-A (preview, ne produkcija)
+
+- [WebGL2 pregled Scanner V4.2-A](../src/scanner-preview/index.html) — statički LAB adapter: otvara **lokalno izabrani** GLB, prikazuje mesh, primitive, X-ray/poligone i presečni clip bez slanja fajla na server.
+- [Izvor i granice scanner-preview-a](../src/scanner-preview/README.md) — HTML, odvojeni CSS i JavaScript; potpuno Python skeniranje, skin/morph evaluacija, prohodnost džepova i kolizione sertifikacije ostaju u **lokalnom V4.2-A Core**; nisu funkcije web preview-a.
+- [Izolovan Cloudflare preview](https://lab-scanner-v42a-web-preview.test2-e20.pages.dev/src/scanner-preview/index.html) — status QA kandidat, nije produkcija; novi GLB nije javno postavljen. [Koordinacioni zapis](https://github.com/tihidon/test2/issues/1#issuecomment-7925758369).
+
+**QA granica (23.12.2026):** [PR #50](https://github.com/tihidon/test2/pull/50) i [održavani Scanner README](../src/scanner-preview/README.md) razlikuju Chromium PASS na *sintetičkom* GLB-u (uključujući proverene WebGL piksele) od **neizvršenog Chromium prikaza originalnog M1 V27**. Cloudflare alias potiče od starije preview revizije, a trenutni PR je i dalje QA kandidat; ni CI ni postojeći deployment nisu odobrenje za merge, produkciju ili anatomski PASS. Za originalne logove i trenutni commit prati PR/README, ne prepisuj ih u ovaj indeks.
+
 ## Važeći ulazi za test2
 
 | Dokument | Odgovornost |

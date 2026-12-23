@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snail City | Scanner V4.2-A | LAB preview</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div><strong>SNAIL CITY</strong><small>Scanner V4.2-A · LAB preview · samo lokalni GLB</small></div><span class="pill">PREVIEW / BEZ UPLOAD-A</span></header>
+<main>
+<aside>
+<h1>Pregled stvarne geometrije</h1>
+<label class="upload"><strong>Izaberi .glb sa svog uređaja</strong><small>Model ostaje u browseru; nema slanja fajla.</small><input id="file" type="file" accept=".glb,model/gltf-binary"></label>
+<div class="card"><h2>Inventar GLB-a</h2><div class="info" id="identity">Nije učitan model.</div><div class="info" id="stats"></div></div>
+<div class="card"><h2>Prikaz</h2><div class="grid" style="margin-top:9px"><button data-view="solid" class="selected">3D površina</button><button data-view="wire">Poligoni</button><button data-view="xray">X-ray</button><button data-view="layer">Slojevi</button></div></div>
+<div class="card"><h2>Ugao</h2><div class="grid" style="margin-top:9px"><button id="front">Spreda +X</button><button id="side">Sa boka +Z</button><button id="top">Odozgo +Y</button><button id="reset">Reset</button></div></div>
+<div class="card"><div class="line"><label for="clip">Preslik površina</label><input id="clip" type="checkbox"></div><div class="line" style="margin-top:10px"><label for="axis">Ravan</label><select id="axis"><option value="0">X</option><option value="1">Y</option><option value="2" selected>Z</option></select></div><div class="line" style="margin-top:10px"><label for="depth">Dubina</label><output id="depthNumber">50%</output></div><input type="range" id="depth" min="0" max="100" step="1" value="50" style="width:100%"></div>
+<button id="download" disabled>Sačuvaj JSON inventara</button>
+<div id="error" role="alert"></div>
+<div class="warn">Ovo je <b>web pregled geometrije</b>, ne kompletan Python skener. Ne izračunava skinned animacije, dubinu anatomskih džepova ili kolizije. Za to koristi lokalni V4.2-A Core. X-ray i preseci ne dokazuju funkcionalan džep.</div>
+</aside>
+<section class="workspace">
+<div class="line"><div><h2>Stvarni mesh i svi prikazani slojevi</h2><small>Mišem rotiraj · točkićem približi · dugmad menjaju kameru</small></div><span class="pill" id="status">ČEKA GLB</span></div>
+<div class="canvasWrap"><canvas id="gl"></canvas><div class="empty" id="empty">Izaberi originalni GLB za stvaran 3D prikaz. Nije umetnuta izmišljena geometrija.</div></div>
+<div class="twocol"><div class="card"><h2>Delovi modela</h2><div class="info" id="parts" style="margin-top:9px">—</div></div><div class="card"><h2>Geometrija</h2><div class="info" id="geometry" style="margin-top:9px">—</div></div></div>
+<footer><a href="https://github.com/tihidon/test2/issues/1#issuecomment-7925758369" target="_blank" rel="noopener">Izvorna LAB predaja</a> · read-only · source model ostaje nepromenjen · preview nije produkcijski scanner</footer>
+</section>
+</main>
+<script type="module" src="../ui/scanner-preview/viewer.mjs"></script>
+</body>
+</html>
