@@ -26,6 +26,10 @@ Važeći normativni izvori su `test2/AGENTS.md`, `docs/README.md`, `docs/tehnika
 
 Node parser test prošao na realnom GLB: 2 mesh-a / 3 primitive / 16.405 triangles. Provera nevalidnog GLB-a prošla. Browser/Chromium zahtevi prema lokalnom HTTP-u bili su blokirani administrativnim pravilom `ERR_BLOCKED_BY_ADMINISTRATOR`; interaktivni Chromium PASS nije utvrđen. Cloudflare Pages deployment status se proverava zasebno. Izvorni QA zahtevi za potpuno skeniranje i dalje se izvršavaju lokalno kroz Python Core.
 
+**Dodatni Chromium CI — 23.12.2026:** namenski `tests/scanner_preview_smoke.py` izvršava se u istom postojećem CI Chromium koraku *posle* smoke testa igre. Na [PR #50 HEAD `649d7f1a`](https://github.com/tihidon/test2/commit/649d7f1a61a2eb98242b6f79bb6e85b41c4eb2f3), [run #51392467020](https://github.com/tihidon/test2/actions/runs/51392467020) je **completed/success**; originalni job log potvrđuje `SCANNER_PREVIEW_SYNTHETIC_CHROMIUM_PASS` i `SCANNER_PREVIEW_ORIGINAL_NOT_RUN`. Kontrole: namerno neispravan GLB, stvarni minimalni glTF 2.0 GLB generisan u testu, WebGL2, kamere/prikazi/clip, JSON SHA i inventar, bez spoljnog mrežnog zahteva. To je interaktivni browser test *sintetičkog kontrolnog modela*, ne potvrda originalnog M1 V27 niti produkcionog preview URL-a.
+
+**Odvojena lokalna provera izvornog GLB-a (samo u ovlašćenom browseru):** `SCANNER_ORIGINAL_GLB=/privatna/putanja/M1_V93_HUMP_v27.glb SCANNER_CAPTURE_DIR=/privatni/qa python tests/scanner_preview_smoke.py` uz lokalni HTTP server iz korena `test2`; opcioni `SCANNER_PREVIEW_ORIGIN` postavlja lokaciju servera. Skripta proverava očekivani SHA-256 i inventar 2 mesh / 3 primitive / 16.405 trouglova, snimak se čuva isključivo lokalno. Ne dodavati originalni GLB ili njegov snimak u javne CI artefakte. Ako browser administrator blokira lokalne rute, rezultat ostaje **BLOCKED**, ne prikazati ga kao PASS.
+
 ## Rollback
 
 Obrisati preview granu ili vratiti samo njene fajlove. `main` i produkcijska igra su neizmenjeni. Draft PR ne mergovati bez D7/D8.
