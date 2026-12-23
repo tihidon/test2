@@ -84,6 +84,23 @@ def check_browser():
         assert inventory["sha256"] == hashlib.sha256(synthetic).hexdigest()
         assert (inventory["meshes"], inventory["primitives"], inventory["triangles"]) == (1, 1, 1)
         assert inventory["vertices"] == 3
+        # Verify actual WebGL output pixels, not only the WebGL2 context and UI state.
+        # The viewer requests preserveDrawingBuffer, so this reads the drawn frame.
+        samples = page.evaluate("""() => {
+            const canvas = document.querySelector('#gl');
+            const gl = canvas.getContext('webgl2');
+            const pixel = new Uint8Array(4);
+            return [[.50, .50], [.48, .52], [.52, .52], [.50, .42], [.50, .58]].map(([x, y]) => {
+                gl.readPixels(Math.floor((canvas.width - 1) * x),
+                              Math.floor((canvas.height - 1) * y),
+                              1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+                return Array.from(pixel);
+            });
+        }""")
+        assert any(max(sample[:3]) > 55 for sample in samples), (
+            f"Synthetic GLB uploaded, but canvas shows only the dark clear color: {samples}"
+        )
+        print("SCANNER_PREVIEW_SYNTHETIC_PIXELS_PASS")
         for view in ("wire", "xray", "layer", "solid"):
             page.locator(f'[data-view="{view}"]').click()
             expect(page.locator(f'[data-view="{view}"]')).to_have_class("selected")
