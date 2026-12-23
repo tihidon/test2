@@ -2,6 +2,18 @@
 
 Aktuelne izvršne provere su [tests/structure.check.mjs](../../tests/structure.check.mjs), [Node regresije](../../tests/) i [tests/browser_smoke.py](../../tests/browser_smoke.py), pokrenute prema [postojećem CI](../../.github/workflows/prototype-checks.yml). Komande u [README](../../README.md). Nema potvrđene instalacije starih alata za monolit, watchdog, Python split/build ili ratchet. Ne prijavljivati njihov PASS. Za novu tehniku ili alat važi SC-KG-01.
 
+## Aktuelni dokazni status — 23.12.2026. (read-only rescan)
+
+**Pravila i operativni kanal:** [SC-DEC-01](../tehnika/standardi/SC-DEC-01-LANAC-ODLUCIVANJA.md) je kanonski vlasnik predaje. **Stari privatni CHECKOUT Page i `/api/checkout-pilot` nisu operativni agentski komunikacioni kanali, statusi niti obavezan ulaz.** Linkovi na C41/C42 i Site v9/v10 ispod su samo *datirani istorijski QA dokazi*; ne predstavljaju aktivne zadatke, API chat, novu Site objavu ili izvršenu predaju. Novi API chat ostaje zaseban sistem dok identitet, autentifikacija i prijem nisu praktično potvrđeni.
+
+**Aktuelni Team identitet:** postojeći privatni [Snail City Agent Team](https://chatgpt.com/plugins/Plugin_c95bf3e2e8d48191ae8bfad540bd55ab) je **0.7.48**, release `splugrel_6b25de0b0d6c8191bce2f01da1c88b0d`. Održavani [agenti paket i dokazni README](https://github.com/tihidon/agenti/blob/a8abf6cbfd7525e02e39e756f04cfd05364b3ad2/agenti-GPT/plugins/snail-city-agent-team/README.md) sadrži **115/115 distribucionih putanja**, među njima **22 skill ulaza**. Rescan 23.12. očitao je **109/109 tekstualnih Git blob SHA podudaranja** prema tekstu objavljenog plugina i uspešno učitavanje **22/22** skill ulaza. Šest WebP fajlova ima iste putanje i veličine, ali **binarna byte-parity prema objavi NIJE POTVRĐENA**. Sadržaj nije dokaz praktičnog rada 22 izvršioca, D7 ili produkcijskog deploy-a.
+
+**Zaseban Defensive Auditor:** objavljeno izdanje **0.1.20**, release `splugrel_6b2599efe3e481918500e52747b91ba5` (šest dostupnih tekstualnih datoteka u paketu, zaseban read-only QA pilot). Njegov uspešan `skills__read` nije interna D7 sertifikacija. Važeća ograničenja i statička, redigovana predaja su u kanonskom SC-DEC-01 i objavljenom profilu.
+
+**CI granica (23.12.):** `test2/main@c243eb194ca18fc1f6be3852397149c894149438` ima [Prototype checks #339](https://github.com/tihidon/test2/actions/runs/50439805820) i [MCP live OAuth QA #140](https://github.com/tihidon/test2/actions/runs/50439805752) **success**. `agenti/main@a8abf6cbfd7525e02e39e756f04cfd05364b3ad2` ima [Agent Team package structure QA #63](https://github.com/tihidon/agenti/actions/runs/50436182972) **success**. Ovi jobovi potvrđuju samo svoj ugovoreni opseg, ne Site komunikaciju, nezavisno ponašanje agenata, fiziku Parka ili Browser QA Scanner V4.2-A.
+
+**Istorijski zapis ispod:** podatke iz 16.12. ne prepisivati kao da su sadašnje objave. Posebno je Team 0.7.41 tamo istorijski checkpoint; današnji aktivni izvor je održavani Team 0.7.48 README iznad. Datirane arhive ostaju netaknute.
+
 ## Sken alata i Site izvora — 16.12.2026. (QA, bez deploy-a)
 
 **Vlasnik pravila:** `test2/AGENTS.md`, SC-BEH-01, SC-DEC-01 i SC-PMV-01. Ovo je datirani dokazni dodatak **postojećem** indeksu alata, a ne novi registar, standard ili aktivacija. Izvorne ZIP-ove i granice zadataka vodi postojeći [CHECKOUT C41/C42](https://chatgpt.com/space/page_5cf105a6199c81918cdab8c3ff550ef2). `test1` ostaje istorijski.
