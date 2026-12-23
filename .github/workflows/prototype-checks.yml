@@ -66,3 +66,19 @@ jobs:
             echo "::error title=Chromium smoke test failed::$detail"
             exit 1
           fi
+          # Exercise the isolated WebGL viewer in Chromium (synthetic GLB only).
+          # Never store the owner's private original model in CI.
+          if "$RUNNER_TEMP/snail-test/bin/python" tests/scanner_preview_smoke.py > "$RUNNER_TEMP/scanner-preview-smoke.log" 2>&1; then
+            cat "$RUNNER_TEMP/scanner-preview-smoke.log"
+          else
+            cat "$RUNNER_TEMP/scanner-preview-smoke.log"
+            {
+              echo '### Scanner preview Chromium smoke failure'
+              echo '```text'
+              tail -n 40 "$RUNNER_TEMP/scanner-preview-smoke.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            detail=$(tail -n 28 "$RUNNER_TEMP/scanner-preview-smoke.log" | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=Scanner preview Chromium smoke failed::$detail"
+            exit 1
+          fi
